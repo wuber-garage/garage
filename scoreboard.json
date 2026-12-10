@@ -3096,6 +3096,29 @@
     }
    },
    "when": "2026-12-10 21:21 UTC"
+  },
+  {
+   "id": "20261210-155847-s7",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Map/Map.lua",
+   "idea": "stack of 20261210-040927-29 + 20261210-051033-41 + 20261210-065817-65: Cache the \"Wuber only\" pill's fixed size and short-circuit `WindowCoversPillHome`, track the hover tag and corner button visibili",
+   "result": "broken",
+   "why": "the suite did not finish (46 parts reported)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 557970.4
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 333831.7
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 21:48 UTC"
   }
  ],
  "goal": "desync",
