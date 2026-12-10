@@ -1,0 +1,7 @@
+{
+ "id": "20261210-044701-36-g",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Rows.lua",
+ "idea": "Cache each row's last painted inputs and layout widths in D.PaintRow so unchanged repaints (and right-hand timer ticks that keep the same width) skip redundant widget setters, layRow, and fits calls.",
+ "added_so_far": 0
+}
