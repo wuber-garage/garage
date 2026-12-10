@@ -1,0 +1,7 @@
+{
+ "id": "20261210-070030-66",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Theme/Forms.lua",
+ "idea": "Defer `T.Scroll:Snap()` (and its `collectRows` tree walk and `Resnap` work) while the scroll frame is hidden, flushing when it becomes visible or when its rows/stops/scroll position are queried.",
+ "added_so_far": 0
+}
