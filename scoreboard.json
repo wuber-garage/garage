@@ -1057,6 +1057,29 @@
     }
    },
    "when": "2026-12-10 05:16 UTC"
+  },
+  {
+   "id": "20261210-040919-25r",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Core/Runtime.lua",
+   "idea": "Cache W.UnitName results for player, party1..4, and raid1..40 after login and invalidate on roster/name/world events to avoid repeated UnitName calls.",
+   "result": "reject",
+   "why": "suite part 27: 187 passed, 1 failed; untouched 188 passed, 0 failed",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 524055.7
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 345759.6
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 05:51 UTC"
   }
  ],
  "goal": "calls-and-messages",
