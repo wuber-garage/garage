@@ -1,0 +1,7 @@
+{
+ "id": "20261210-040927-29",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Map/Map.lua",
+ "idea": "Cache the \"Wuber only\" pill's fixed width and height and short-circuit edge checks in `WindowCoversPillHome` to avoid calling `GetWidth`, `GetHeight`, and unneeded frame edge getters (`GetLeft`, `GetT",
+ "added_so_far": 0
+}
