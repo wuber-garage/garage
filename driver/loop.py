@@ -25,7 +25,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-from scorer import calls, rules
+from scorer import calls, desync, rules
 from . import agent_errors, answer, prompting
 
 REPO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -38,6 +38,8 @@ BURST_WAIT_SECONDS = 60
 BURST_RETRIES = 5
 BATCH = 4
 PARALLEL = 1
+DESYNC_HEAD = ("Measured in the fake game (whole rides between a rider and a driver window, with lost, doubled, late "
+               "and out-of-order addon messages and a /reload or logout mid-ride), the untouched addon:")
 RESULT_WORDS = {"keep": "kept", "reject": "rejected", "drop": "dropped", "broken": "no verdict",
                 "promising": "promising"}
 
@@ -502,12 +504,16 @@ class Driver:
         try:
             waiting = [i["idea"] for i in state["promising"] if i["file"] == rel]
             hot = []
+            head = prompting.HOT_HEAD
             spots = base.get("hot", {}).get(rel) if isinstance(base, dict) and isinstance(base.get("hot"), dict) else None
-            if spots:
+            if spots and (goal or {}).get("scorer") == "desync":
+                head = DESYNC_HEAD
+                hot = desync.summary_lines(base) + desync.hot_lines(spots)
+            elif spots:
                 hot = calls.hot_lines(spots, prompting.current_text(self.repo, self.cfg["source_tree"], rel))
             return prompting.build_prompt(self.repo, self.cfg["source_tree"], rel,
                                           file_state(state, rel)["ideas"] + waiting,
-                                          page=(goal or {}).get("prompt", "prompt.md"), hot=hot)
+                                          page=(goal or {}).get("prompt", "prompt.md"), hot=hot, hot_head=head)
         except prompting.Refused as e:
             raise Stop("refused to build the prompt: %s" % e)
 
@@ -574,8 +580,9 @@ class Driver:
         paths = [(os.path.join(self.repo, "scorer", "measure.py"), "")]
         if goal and goal.get("scorer"):
             h.update(b"\0goal\0" + goal["id"].encode())
-            paths += [(os.path.join(self.repo, "scorer", "calls.py"), "calls.py"),
-                      (os.path.join(self.repo, "scorer", "calls.lua"), "calls.lua")]
+            name = goal["scorer"]
+            paths += [(os.path.join(self.repo, "scorer", name + ".py"), name + ".py"),
+                      (os.path.join(self.repo, "scorer", name + ".lua"), name + ".lua")]
         for path, label in paths + [(winner, rel)]:
             if os.path.exists(path):
                 with open(path, "rb") as fh:

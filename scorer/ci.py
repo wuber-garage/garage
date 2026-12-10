@@ -17,7 +17,7 @@ import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
-from . import calls, measure, rules
+from . import calls, desync, measure, rules
 
 OUT = "out"
 PARTS_PER_GROUP = 2
@@ -110,9 +110,25 @@ def uses_calls(goal):
     return goal.get("scorer") == "calls"
 
 
+def uses_desync(goal):
+    """Goal 3 is scored by scorer/desync.py (whole rides with faults on the addon-message path)."""
+    return goal.get("scorer") == "desync"
+
+
 def measure_tree(name):
     tree = os.path.join("work", name)
     goal, meta, _ = goal_and_meta()
+    if uses_desync(goal):
+        if name == "base":
+            # a base run also says, for every file of the goal, what it handles and how many bad endings it touches
+            got = desync.measure_tree(tree)
+            got["hot"] = desync.hot_spots(got, [f["path"] for f in goal.get("files", [])])
+            save("measure-base.json", got)
+            return
+        # the untouched tree is played again in this job, beside the change (same runner, same sessions)
+        save("measure-base-here.json", desync.measure_tree(os.path.join("work", "base")))
+        save("measure-%s.json" % name, desync.measure_tree(tree))
+        return
     if uses_calls(goal):
         if name == "base":
             # a base run also finds the busiest functions of every file of the goal, for the coding agent's prompt
@@ -148,11 +164,13 @@ def numbers():
     goal, _, _ = goal_and_meta()
     base = load_json("variant/base.json")
     judge_ = judge
-    if uses_calls(goal):
-        judge_ = calls.judge
+    if uses_calls(goal) or uses_desync(goal):
+        judge_ = desync.judge if uses_desync(goal) else calls.judge
         here = os.path.join(OUT, "measure-base-here.json")
         if os.path.exists(here):
             base = load_json(here)
+        elif uses_desync(goal):
+            raise SystemExit("no measurement of the untouched tree in this job")
     got = judge_(goal, base, load_json(os.path.join(OUT, "measure-variant.json")))
     save("numbers.json", got)
 

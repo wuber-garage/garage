@@ -71,9 +71,16 @@ def test_goal_2_has_its_own_prompt_page_and_rules():
     assert calls["guards"]["suite"] and calls["guards"]["seen_by_players"]
 
 
-def test_goal_3_waits_and_says_what_it_needs():
-    d = by_id(real_goals(), "desync")
-    assert d["state"] == "waiting" and "reload" in d["needs"]
+def test_goal_3_is_ready_and_goal_4_waits():
+    g = real_goals()
+    assert by_id(g, "desync")["state"] == "ready" and by_id(g, "feature")["state"] == "waiting"
+
+
+def desync_waiting():
+    """The real goals with goal 3 set back to waiting (a goal that still needs building after a used-up one)."""
+    g = copy.deepcopy(real_goals())
+    by_id(g, "desync")["state"] = "waiting"
+    return g
 
 
 # ---- moving on
@@ -120,13 +127,25 @@ def test_49_rejects_do_not_move_on():
 
 
 def test_a_used_up_goal_before_a_waiting_one_says_it_needs_building():
+    g = desync_waiting()
+    state = loop.fresh_state()
+    loop.next_target(g, state)
+    state["rejects_in_a_row"] = 50
+    with pytest.raises(loop.Stop, match=r"goal 2 \(calls-and-messages\) used up, goal 3 \(desync\) needs building"):
+        loop.next_target(g, state)
+    assert "calls-and-messages" in state["exhausted"]
+    with pytest.raises(loop.Stop, match="needs building"):  # and stays so
+        loop.next_target(g, state)
+
+
+def test_with_the_real_goals_a_used_up_goal_2_moves_on_to_goal_3():
     state = loop.fresh_state()
     loop.next_target(real_goals(), state)
     state["rejects_in_a_row"] = 50
-    with pytest.raises(loop.Stop, match=r"goal 2 \(calls-and-messages\) used up, goal 3 \(desync\) needs building"):
-        loop.next_target(real_goals(), state)
-    assert "calls-and-messages" in state["exhausted"]
-    with pytest.raises(loop.Stop, match="needs building"):  # and stays so
+    goal, entry = loop.next_target(real_goals(), state)
+    assert goal["id"] == "desync" and entry["path"] == goal["files"][0]["path"]
+    state["rejects_in_a_row"] = 50
+    with pytest.raises(loop.Stop, match=r"goal 3 \(desync\) used up, goal 4 \(feature\) needs building"):
         loop.next_target(real_goals(), state)
 
 
@@ -236,11 +255,12 @@ def test_ideas_of_the_live_goal_stay(tmp_path):
 
 def test_write_batch_logs_a_used_up_goal(tmp_path):
     d, logs = driver(tmp_path)
+    g = desync_waiting()
     state = loop.fresh_state()
-    loop.next_target(real_goals(), state)
+    loop.next_target(g, state)
     state["rejects_in_a_row"] = 50
     with pytest.raises(loop.Stop, match="needs building"):
-        d.write_batch("some-org", real_goals(), state)
+        d.write_batch("some-org", g, state)
     assert any("calls-and-messages is used up" in line for line in logs)
     assert "calls-and-messages" in d.load_state()["exhausted"]
 

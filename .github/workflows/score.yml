@@ -18,7 +18,7 @@ jobs:
   measure:
     if: ${{ !startsWith(github.ref_name, 'suite/') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90  # a desync variant plays about 1,200 whole rides (the untouched tree and the change)
     steps:
       - uses: actions/checkout@v7
         with:

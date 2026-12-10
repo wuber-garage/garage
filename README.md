@@ -2,10 +2,9 @@
 
 A practice garage for [Wuber](https://github.com/WuberAddon/wuber) (a World of Warcraft addon, GPL-3.0).
 
-A coding agent suggests one small change to one file so Wuber asks less of the game: fewer calls into the game's
-functions (setters such as SetText and SetPoint, reads such as GetText and IsShown) and fewer or shorter addon messages.
-This repository tests and scores it on GitHub's standard runners. Players must see no change at all. (The first goal,
-less garbage in memory, is done.)
+A coding agent suggests one small change to one file of Wuber, for the goal being worked on (see below), and this
+repository tests and scores it on GitHub's standard runners. Players must see no change at all (for the desync goal:
+none except fewer broken rides).
 
 - It never writes to Wuber. It reads Wuber at one pinned commit (see `goals.json`).
 - Changes come in batches (4 by default), each for a different file, written by several agents at once
@@ -17,9 +16,11 @@ less garbage in memory, is done.)
 - A kept change is copied into `winners/`. It reaches Wuber only as an ordinary pull request that someone reviews.
 - Results: [SCOREBOARD.md](SCOREBOARD.md).
 
-Goals, in order: memory (done); fewer game calls and messages (running, `scorer/calls.py` and `scorer/calls.lua`);
-lost or late messages; one feature; UI proposals. A goal that uses up its trial (50 rejects in a row for goal 2) is
-marked used up and the loop moves on to the next ready goal; it stops when none is left. The later goals wait for their
-tools.
+Goals, in order: memory (done); fewer game calls and messages (used up, `scorer/calls.py` and `scorer/calls.lua`);
+desync: fewer rides that end badly when addon messages are lost, doubled, late or out of order, or a player reloads or
+logs out mid-ride (running, `scorer/desync.py` and `scorer/desync.lua`: whole rides in Wuber's own fake game with a
+seeded fault mix, scored by bad sessions per 1,000); one feature; UI proposals. A goal that uses up its trial (50 rejects
+in a row) is marked used up and the loop moves on to the next ready goal; it stops when none is left. The later goals
+wait for their tools.
 
 Setting it up: [SETUP.md](SETUP.md).

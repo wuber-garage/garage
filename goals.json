@@ -616,9 +616,229 @@
     {
       "id": "desync",
       "priority": 3,
-      "state": "waiting",
+      "state": "ready",
       "text": "F: dropped, doubled, late and out-of-order messages; reload or logout in the middle of a ride. Fewer sessions that end badly.",
-      "needs": "A scorer of its own: fake-game scenarios with dropped, doubled, late and out-of-order addon messages and a /reload mid-ride, scored by sessions that end badly, with the same full-suite gate. Not built yet (job 4991 report)."
+      "kind": "invisible",
+      "scorer": "desync",
+      "prompt": "prompt-desync.md",
+      "trial": {
+        "tries": 250,
+        "max_kept": 30,
+        "max_running_hours": 240,
+        "max_model_calls": 3000,
+        "per_file": {
+          "max_kept": 4,
+          "move_on_after_rejects_in_a_row": 6
+        },
+        "move_on_after_rejects_in_a_row": 50,
+        "budget_usd_telemetry": 60,
+        "note": "As goal 2: 50 rejects in a row (the maintainer, 10 Dec 2026 03:57) or any other limit here marks the goal exhausted in the loop's state and the loop moves on to the next ready goal; it stops only when none is left."
+      },
+      "files": [
+        {
+          "path": "Wuber/Net/Rides.lua",
+          "handles": "rider side of a ride: states and time limits (W.CheckRide), A/N/S/P from the driver, restoreRide after a /reload or logout, the rider's view of the fare",
+          "failure_kinds": {
+            "logout of the rider after land -> paid_lost": 13,
+            "logout of the rider after request -> driver_only": 3,
+            "logout of the driver after request -> paid_lost": 3,
+            "logout of the driver after group -> paid_lost": 2,
+            "reload of the rider after group -> paid_lost": 1,
+            "reload of the rider after request -> paid_lost": 1,
+            "logout of the rider after group -> driver_only": 1
+          },
+          "bad_sessions_touched": 24,
+          "own_tests": {
+            "kind": "files",
+            "value": "mutation/b5_net_rides_guards_test,mutation/google_b2_requests_rides_guards_test,net/booking_test,guards2/mixed_versions_test",
+            "note": "40 tests pass on the pinned copy (10 Dec 2026)."
+          }
+        },
+        {
+          "path": "Wuber/Net/Requests.lua",
+          "handles": "driver side of a request: incoming R and C, accept/decline, stages and queue places sent to the rider, W.RestoreIncoming",
+          "failure_kinds": {
+            "reload of the driver after land -> paid_lost": 9,
+            "logout of the driver after land -> paid_lost": 4,
+            "logout of the rider after request -> driver_only": 3,
+            "logout of the driver after request -> paid_lost": 3,
+            "logout of the driver after group -> paid_lost": 2,
+            "logout of the rider after group -> driver_only": 1
+          },
+          "bad_sessions_touched": 22,
+          "own_tests": {
+            "kind": "files",
+            "value": "mutation/google_b2_requests_rides_guards_test,net/booking_test,r33/r33_d4_ghostrow_test,p242/b_queued_reload_test",
+            "note": "32 tests pass on the pinned copy (10 Dec 2026)."
+          }
+        },
+        {
+          "path": "Wuber/Net/Base.lua",
+          "handles": "ride states, STATE_LIMIT and the network timings (NETK)",
+          "failure_kinds": {
+            "logout of the rider after land -> paid_lost": 13,
+            "logout of the rider after request -> driver_only": 3,
+            "reload of the rider after group -> paid_lost": 1,
+            "reload of the rider after request -> paid_lost": 1,
+            "logout of the rider after group -> driver_only": 1
+          },
+          "bad_sessions_touched": 19,
+          "own_tests": {
+            "kind": "files",
+            "value": "core/base_test,net/booking_test,mutation/b5_net_base_favourites_guards_test",
+            "note": "28 tests pass on the pinned copy (10 Dec 2026)."
+          }
+        },
+        {
+          "path": "Wuber/Drive/Core.lua",
+          "handles": "the driver engine: the queue saved and restored across a /reload (DR.RestoreQueue)",
+          "failure_kinds": {
+            "reload of the driver after land -> paid_lost": 9,
+            "logout of the driver after land -> paid_lost": 4,
+            "logout of the driver after request -> paid_lost": 3,
+            "logout of the driver after group -> paid_lost": 2
+          },
+          "bad_sessions_touched": 18,
+          "own_tests": {
+            "kind": "files",
+            "value": "round13_c,round6_engine,p242/b_queued_reload_test,r28/r28_l_reload_test",
+            "note": "60 tests pass on the pinned copy (10 Dec 2026)."
+          }
+        },
+        {
+          "path": "Wuber/Drive/Queue.lua",
+          "handles": "the driver's queue: customer states, PAID for a rider on or just off the queue, removing a rider who left",
+          "failure_kinds": {
+            "reload of the driver after land -> paid_lost": 9,
+            "logout of the driver after land -> paid_lost": 4,
+            "logout of the rider after request -> driver_only": 3,
+            "logout of the rider after group -> driver_only": 1
+          },
+          "bad_sessions_touched": 17,
+          "own_tests": {
+            "kind": "files",
+            "value": "drive/queue_test,lab_passive,bugsnext/rt_b_late_payer_ledger_test",
+            "note": "51 tests pass on the pinned copy (10 Dec 2026)."
+          }
+        },
+        {
+          "path": "Wuber/Drive/Team.lua",
+          "handles": "the driver's own WUBERT messages (DR.Do: PAID, DROP, CAST, END) and their handling",
+          "failure_kinds": {
+            "reload of the driver after land -> paid_lost": 9,
+            "logout of the driver after land -> paid_lost": 4
+          },
+          "bad_sessions_touched": 13,
+          "own_tests": {
+            "kind": "files",
+            "value": "dec/dec_c_crew_test,crew/clicker_share_174_test,driverpause/crew_relog_test",
+            "note": "18 tests pass on the pinned copy (10 Dec 2026)."
+          }
+        }
+      ],
+      "files_note": "Measured 10 Dec 2026 with scorer/desync.lua on the pinned copy (580 sessions, the untouched tree: 37 bad, 63.8 per 1,000; rider reload or logout 19, driver reload or logout 18). Each file's failure_kinds: the measured bad sessions (trigger -> ending) whose handling is in that file's code. Net/Inbox.lua and Net/Transport.lua were measured but left out: no bad session needs them (lone lost, doubled, late or swapped messages ended no session badly). Net/** is allowed for this goal (that is where the messages are handled); the money files stay out (Drive/Trade.lua, Drive/Commands.lua, UI/Rider/Pay.lua). Breakdown (side, step -> ending): logout rider after land: paid_lost 13; reload driver after land: paid_lost 9; logout driver after land: paid_lost 4; logout rider after request: driver_only 3; logout driver after request: paid_lost 3; logout driver after group: paid_lost 2; reload rider after group: paid_lost 1; reload rider after request: paid_lost 1; logout rider after group: driver_only 1.",
+      "never_files": [
+        "tests/**",
+        "tools/**",
+        "lab/**",
+        ".github/**",
+        "Wuber/Locales/**",
+        "Wuber/Wuber.toc",
+        "Wuber/Core/Base.lua",
+        "Wuber/UI/Secure.lua",
+        "Wuber/Drive/Button.lua",
+        "Wuber/Drive/Commands.lua",
+        "Wuber/Drive/AutoReply.lua",
+        "Wuber/Drive/Trade.lua",
+        "Wuber/UI/Rider/Pay.lua",
+        "Wuber/Eats/**",
+        "Wuber/UI/Eats/**",
+        "Wuber/UI/Rider/ScrollHop.lua",
+        "Wuber/Drive/ScrollHop.lua",
+        "Wuber/Media/**",
+        "any new file",
+        "any second file in one try"
+      ],
+      "isolation": "each file is its own experiment: scratch = pinned copy + the lab's version of that one file; best-so-far is kept per file and starts at the pinned baseline",
+      "scores": {
+        "bad_per_1000": {
+          "what": "sessions that end badly per 1,000 sessions played (580 fixed sessions: reload 280, mixed 200, drop 40, dup 20, late 20, swap 20; lone message faults ended no session badly when measured, so most sessions have a reload or logout)",
+          "command": "lua5.1 <garage>/scorer/desync.lua --mix MIX --first N --sessions K --out <file> (scorer/desync.py runs the plan)",
+          "direction": "down",
+          "sampled_today": 63.8
+        },
+        "bad_sessions": {
+          "what": "the same, as a count",
+          "direction": "down",
+          "sampled_today": 37
+        }
+      },
+      "counted": "Whole rides between a rider window and a driver window (the tree's own bug-hunt core builds them: role=rider, net=one), played as players do: Request, the invite, the summon (big button, two helpers click), the summon box, the trade (the whole fare), the thank click, the rider leaving the group. Faults on the addon-message path, per message from a hash of the session seed, sender, kind and count: drop, dup (0.05-1.5 s later), late (2-9 s), swap (after the sender's next one); and one /reload or logout+login (5-40 s) of either side at a seeded step. After the script the clock runs 11 minutes (longer than every ride-state limit). Bad: error, stuck, rider_only, driver_only, paid_lost, unending (scorer/desync.lua header). Unbuilt sessions are counted apart.",
+      "keep_if": {
+        "bad_sessions_lower_by_pct": 20,
+        "no_new_kind": true,
+        "no_new_message_shape": true,
+        "rule": "bad sessions at least 20% fewer (relative) than the untouched tree measured in the same job; no kind of bad ending that the untouched tree does not have; Lua errors not higher; no session that was built is now unbuilt; no message shape (prefix:kind:fields) the untouched tree never sends",
+        "compared_with": "the untouched tree (plus the file's best so far from winners/), measured again in the same job"
+      },
+      "guards": {
+        "repeatable": "the first 20 sessions of reload and of mixed are played twice per tree and must match session by session",
+        "suite": {
+          "shards": 32,
+          "rule": "every shard's passed count equals the baseline's, failed 0, the join's line equals the baseline's"
+        },
+        "seen_by_players": {
+          "what": "the behaviour transcript of the whole suite (tests/lib/transcript.lua): every visible text, every named frame's place, every message, saved data",
+          "rule": "byte-identical to the garage's baseline"
+        }
+      },
+      "diff_rules": {
+        "max_added_lines_net_per_try": 40,
+        "max_added_lines_net_per_file_per_run": 60,
+        "not_comments_or_spacing_only": true,
+        "banned_tokens_in_added_lines": [
+          "_G",
+          "loadstring",
+          "collectgarbage",
+          "gcinfo",
+          "getfenv",
+          "setfenv",
+          "debug",
+          "string.dump",
+          "GetAddOnMemoryUsage",
+          "UpdateAddOnMemoryUsage",
+          "io.",
+          "os.",
+          "WuberLab",
+          "harness",
+          "SendAddonMessage",
+          "SendChatMessage"
+        ],
+        "no_new_or_changed_player_text": true,
+        "no_new_locale_key": true,
+        "code_rules": "CODE-RULES.md lines 18, 38 and 40 are in the helper's page; check.lua enforces line 18 (170 locals, 60 upvalues); the Opus review enforces 38 and 40",
+        "helper_answer": "edit blocks only; each old text must be found exactly once in the target file",
+        "banned_tokens_match": "whole words in added lines only (so pos.x or option.name are not refused by the io. and os. rules)"
+      },
+      "protocol": "Never change a message's format or meaning: older Wuber versions are still played. Enforced by the prompt, the message-shape guard and the suite (tests/guards2/mixed_versions_test and the round-one client tests).",
+      "output": "one patch per file against the start commit, with numbers and commands; at most one file comes back from the trial",
+      "stop": [
+        "50 rejects in a row, 250 tries, 30 kept or every file used up: the goal is exhausted and the loop moves on to the next ready goal",
+        "a kept commit fails anything afterwards: stop everything",
+        "usage or spend limit reached",
+        "the stop flag appears"
+      ],
+      "measured_triggers": {
+        "logout of the rider after land -> paid_lost": 13,
+        "reload of the driver after land -> paid_lost": 9,
+        "logout of the driver after land -> paid_lost": 4,
+        "logout of the rider after request -> driver_only": 3,
+        "logout of the driver after request -> paid_lost": 3,
+        "logout of the driver after group -> paid_lost": 2,
+        "reload of the rider after group -> paid_lost": 1,
+        "reload of the rider after request -> paid_lost": 1,
+        "logout of the rider after group -> driver_only": 1
+      }
     },
     {
       "id": "feature",
