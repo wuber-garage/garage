@@ -1,0 +1,7 @@
+{
+ "id": "20261210-033601-16",
+ "goal": "memory",
+ "file": "Wuber/Core/Places.lua",
+ "idea": "Cache each place's normalised name on `W.PLACES` at load time and remove the per-place temporary tables, `W.NormPlace` calls, `:sub` substrings, and `add` closure in `W.FindPlace` and `W.SearchPlaces`",
+ "added_so_far": 0
+}
