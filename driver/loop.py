@@ -723,7 +723,9 @@ class Driver(retest.Retester):
             with open(path, "wb") as fh:
                 fh.write(text.encode("utf-8", "surrogateescape"))
         self.git("add", "--", *files)
-        self.git("commit", "-m", message)
+        if self.git("diff", "--cached", "--name-only"):
+            self.git("commit", "-m", message)
+        # else: the files were already up to date (nothing to commit): carry on, never stop the loop for it
         self.push(org, "HEAD:refs/heads/main")
         if bank_files:
             state["bank_files"] = {}
