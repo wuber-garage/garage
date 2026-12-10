@@ -2850,6 +2850,29 @@
     }
    },
    "when": "2026-12-10 17:56 UTC"
+  },
+  {
+   "id": "20261210-044701-36-r5",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Rows.lua",
+   "idea": "repair of 20261210-044701-36: Also include Pioneer status, source label, font size, and text-measurement state in the D.PaintRow paint cache so unchanged repaints still skip redundant widget calls wit",
+   "result": "promising",
+   "why": "calls_driver 570572.5 -> 478296.4 a minute; calls_rider 346446 -> 301347.4 a minute",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 478296.4
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 301347.4
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 18:06 UTC"
   }
  ],
  "goal": "desync",
