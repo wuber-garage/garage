@@ -1,0 +1,7 @@
+{
+ "id": "20261210-055548-46-r1",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Theme/Tokens.lua",
+ "idea": "repair of 20261210-055548-46: Step directly to the next distinct snapped scale size in `T.Fit` and `realFit` and avoid redundant `IsTruncated` checks across `realFit` and `Box.grow` so fitting never r",
+ "added_so_far": 0
+}
