@@ -1,9 +1,17 @@
 # Scoreboard
 
-Goal calls-and-messages: 56 tries, 1 kept. Goal memory before it: 13 tries, 0 kept.
+Goal calls-and-messages: 64 tries, 1 kept. Goal memory before it: 13 tries, 0 kept.
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-10 11:55 UTC | calls-and-messages | Wuber/Theme/Forms.lua | rejected | calls_driver 570572.5, 567031.4; calls_rider 346446.0, 346446.0; msg_bytes 309.6, 309.6 | Skip redundant `ClearAllPoints`, `SetPoint`, `GetHeight`, and `EdgeFade:Update` calls in `T.Scroll` when the content offset, snapped rows, and view height have  | no session's calls lower by 3% and message bytes not lower by 5% (driver 570572.5 -> 567031.4, rider 346446 -> 346446) |
+| 2026-12-10 11:55 UTC | calls-and-messages | Wuber/Theme/Tokens.lua | rejected | calls_driver 570572.5, 561604.8; calls_rider 346446.0, 341449.8; msg_bytes 309.6, 309.6 | Track anchor points (`SetPoint`, `ClearAllPoints`, `SetAllPoints`) on `T.Text` font strings so `roomOf` and `Box.pad` skip redundant `GetNumPoints` and `GetPoin | no session's calls lower by 3% and message bytes not lower by 5% (driver 570572.5 -> 561604.8, rider 346446 -> 341449.8) |
+| 2026-12-10 11:55 UTC | calls-and-messages | Wuber/UI/Driver/Draw.lua | rejected | calls_driver 570572.5, 559376.5; calls_rider 346446.0, 346446.0; msg_bytes 309.6, 309.6 | Cache control visibility and button/clock states on `v` in `drawControls` so unchanged refreshes skip redundant `setShown`, `SetLabel`, `SetActive`, `SetStyle`, | no session's calls lower by 3% and message bytes not lower by 5% (driver 570572.5 -> 559376.5, rider 346446 -> 346446) |
+| 2026-12-10 11:49 UTC | calls-and-messages | Wuber/UI/Window.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-10 11:49 UTC | calls-and-messages | Wuber/UI/Driver/Rows.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-10 11:48 UTC | calls-and-messages | Wuber/UI/Toasts.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-10 11:48 UTC | calls-and-messages | Wuber/Core/Runtime.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-10 11:48 UTC | calls-and-messages | Wuber/FX/Effects.lua | rejected |  | none | none: the helper found nothing to change |
 | 2026-12-10 07:53 UTC | calls-and-messages | Wuber/Core/Runtime.lua | kept | calls_driver 570572.5, 527863.3; calls_rider 346446.0, 340705.4; msg_bytes 309.6, 309.6 | Cache W.UnitName, W.InCombat, W.InGroup, and W.InInstance only for the duration of a single OnEvent, W.After, W.Every, or W.Fire dispatch (clearing on exit, W.T | calls_driver 570572.5 -> 527863.3 a minute |
 | 2026-12-10 07:38 UTC | calls-and-messages | Wuber/UI/Window.lua | rejected | calls_driver 570572.5, 570135.7; calls_rider 346446.0, 345073.5; msg_bytes 309.6, 309.6 | In `UI.HeadHit` and `cutOff`, defer reading `win`'s rect until a control is visible, stop `cutOff`'s parent walk at `ui.win`, and skip `top:GetWidth()` and `UI. | no session's calls lower by 3% and message bytes not lower by 5% (driver 570572.5 -> 570135.7, rider 346446 -> 345073.5) |
 | 2026-12-10 07:38 UTC | calls-and-messages | Wuber/UI/Driver/Rows.lua | rejected |  | Pre-check candidate status forms against r.what's width with T.TextWidth in pickWhat (and pass the first form's text to layRow) so D.PaintRow and D.PaintRaidRow | own tests differ: {'passed': 7, 'failed': 1, 'pending': 0, 'skipped': 82}, untouched {'passed': 8, 'failed': 0, 'pending': 0, 'skipped': 82} |

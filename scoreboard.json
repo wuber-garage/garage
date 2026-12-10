@@ -1,5 +1,5 @@
 {
- "tries": 56,
+ "tries": 64,
  "kept": 1,
  "history": [
   {
@@ -1739,6 +1739,125 @@
     }
    },
    "when": "2026-12-10 07:53 UTC"
+  },
+  {
+   "id": "20261210-114805-79",
+   "goal": "calls-and-messages",
+   "file": "Wuber/FX/Effects.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-10 11:48 UTC"
+  },
+  {
+   "id": "20261210-114807-85",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Core/Runtime.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-10 11:48 UTC"
+  },
+  {
+   "id": "20261210-114814-80",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Toasts.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-10 11:48 UTC"
+  },
+  {
+   "id": "20261210-114900-84",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Rows.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-10 11:49 UTC"
+  },
+  {
+   "id": "20261210-114906-83",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Window.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-10 11:49 UTC"
+  },
+  {
+   "id": "20261210-114954-81",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Draw.lua",
+   "idea": "Cache control visibility and button/clock states on `v` in `drawControls` so unchanged refreshes skip redundant `setShown`, `SetLabel`, `SetActive`, `SetStyle`, `SetTextColor`, `SetAlpha`, `SetText`, ",
+   "result": "reject",
+   "why": "no session's calls lower by 3% and message bytes not lower by 5% (driver 570572.5 -> 559376.5, rider 346446 -> 346446)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 559376.5
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 346446.0
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 11:55 UTC"
+  },
+  {
+   "id": "20261210-115035-82",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Theme/Tokens.lua",
+   "idea": "Track anchor points (`SetPoint`, `ClearAllPoints`, `SetAllPoints`) on `T.Text` font strings so `roomOf` and `Box.pad` skip redundant `GetNumPoints` and `GetPoint` game calls (and skip `roomOf` in `T.F",
+   "result": "reject",
+   "why": "no session's calls lower by 3% and message bytes not lower by 5% (driver 570572.5 -> 561604.8, rider 346446 -> 341449.8)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 561604.8
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 341449.8
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 11:55 UTC"
+  },
+  {
+   "id": "20261210-115151-78",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Theme/Forms.lua",
+   "idea": "Skip redundant `ClearAllPoints`, `SetPoint`, `GetHeight`, and `EdgeFade:Update` calls in `T.Scroll` when the content offset, snapped rows, and view height have not changed.",
+   "result": "reject",
+   "why": "no session's calls lower by 3% and message bytes not lower by 5% (driver 570572.5 -> 567031.4, rider 346446 -> 346446)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 567031.4
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 346446.0
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 11:55 UTC"
   }
  ],
  "goal": "calls-and-messages",
