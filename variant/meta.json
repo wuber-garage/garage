@@ -1,0 +1,7 @@
+{
+ "id": "20261210-162543-s5",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Rows.lua",
+ "idea": "stack of 20261210-055709-48 + 20261210-040825-24 + 20261210-063052-60: Pass known row/widget widths, text width, and chip visibility flags through row layout, skip unchanged ClearAllPoints/SetPoint ca",
+ "added_so_far": 0
+}
