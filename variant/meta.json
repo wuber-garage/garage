@@ -1,0 +1,7 @@
+{
+ "id": "20261210-165416-s6",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Drive/Core.lua",
+ "idea": "stack of 20261210-051035-38 + 20261210-065740-62: Skip `issecretvalue` in `knownSpell()` when `C_Spell.GetSpellInfo` returns non-nil, only call `C_Spell.GetSpellName` in `DR.Ritual()` when needed, and",
+ "added_so_far": 0
+}
