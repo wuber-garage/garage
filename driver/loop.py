@@ -56,6 +56,10 @@ class Skip(Exception):
     """This variant is given up; the loop goes on."""
 
 
+class DayUsed(Stop):
+    """Today's tries are used: the loop waits for tomorrow (suites of waiting changes still run)."""
+
+
 class NoAnswer(Stop):
     """No agent answered this one prompt. The loop ends only if none of the round's prompts was answered."""
 
@@ -757,7 +761,7 @@ class Driver:
             state.update(day=today, tries_today=0)
         per_day = self.cfg.get("tries_per_day", 30)
         if state["tries_today"] >= per_day:
-            raise Stop("today's %d tries are used" % state["tries_today"])
+            raise DayUsed("today's %d tries are used" % state["tries_today"])
         try:
             goal, _ = next_target(goals, state)
         finally:
@@ -1197,7 +1201,12 @@ class Driver:
         state["pending"] = upgrade_pending(state["pending"])
         self.retire_stale(goals, state)
         if not state["pending"] and not self.bank_round(org, goals, state):
-            nothing = self.write_batch(org, goals, state)
+            try:
+                nothing = self.write_batch(org, goals, state)
+            except DayUsed:
+                if not state["promising"]:
+                    raise
+                nothing = "skip"  # no new ideas today, but the waiting changes still get their suite runs
             if nothing and not state["promising"]:
                 return nothing
         pending = state["pending"]
@@ -1243,6 +1252,13 @@ class Driver:
             self.save_state(state)
             self.log("dropped %d ideas of retired goals" % len(dropped))
 
+    @staticmethod
+    def until_tomorrow():
+        """Seconds until a minute past local midnight (the day of tries_per_day is the local date)."""
+        now = datetime.datetime.now()
+        midnight = datetime.datetime.combine(now.date() + datetime.timedelta(days=1), datetime.time(0, 1))
+        return max(60, int((midnight - now).total_seconds()))
+
     def note_stop(self, why):
         """The reason the loop ended, for the status page."""
         state = self.load_state()
@@ -1257,7 +1273,15 @@ class Driver:
                 self.save_state(state)
         try:
             while True:
-                self.one_try()
+                try:
+                    self.one_try()
+                except DayUsed as e:
+                    if once:
+                        raise
+                    wait = self.until_tomorrow()
+                    self.log("%s: waiting %d min for tomorrow" % (e, wait // 60))
+                    self.nap(wait)
+                    continue
                 if once:
                     return 0
                 self.nap(self.cfg.get("pause_between_tries_seconds", 60))

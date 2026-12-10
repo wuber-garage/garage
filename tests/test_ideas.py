@@ -301,6 +301,32 @@ def test_a_stale_idea_ends_and_counts(tmp_path):
     assert state["bank"]["a"]["status"] == "stale" and state["rejects_in_a_row"] == 1
 
 
+def test_when_the_day_is_used_waiting_changes_still_get_their_suite(tmp_path):
+    g = Garage(tmp_path, ["clears", "clears"], tries_per_day=2, suite={"v1": FAIL})
+    g.d.one_try()  # v1 and v2 clear the bar: v1 gets the suite (fails, banked), v2 waits
+    s = g.d.load_state()
+    s["bank_today"], s["bank_day"] = 99, __import__("time").strftime("%Y-%m-%d")  # no second chances today either
+    g.d.save_state(s)
+    assert [i["id"] for i in s["promising"]] in (["v2"], ["v1"])
+    g.d.one_try()
+    assert len([b for b in g.pushed if b.startswith("suite/")]) == 2
+    with pytest.raises(loop.DayUsed):
+        g.d.one_try()
+
+
+def test_the_loop_waits_for_tomorrow_instead_of_stopping(tmp_path):
+    g = Garage(tmp_path, [], tries_per_day=0)
+    naps = []
+
+    def nap(seconds):
+        naps.append(seconds)
+        raise loop.Paused("flag")
+
+    g.d.nap = nap
+    g.d.loop()
+    assert naps and naps[0] >= 60 and g.d.load_state()["stopped"] is None
+
+
 # ---- the gate names the failing tests
 
 def test_failure_lines_are_read_from_a_run():
