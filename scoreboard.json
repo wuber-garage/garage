@@ -1574,6 +1574,29 @@
     }
    },
    "when": "2026-12-10 07:04 UTC"
+  },
+  {
+   "id": "20261210-044556-34",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Theme/Tokens.lua",
+   "idea": "Cache immutable widget `GetObjectType()` results per object in `T.Try` to eliminate ~33,800 redundant `GetObjectType` game calls per minute.",
+   "result": "reject",
+   "why": "suite part 23: 188 passed, 1 failed; untouched 189 passed, 0 failed",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 536797.6
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 346446.0
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 07:30 UTC"
   }
  ],
  "goal": "calls-and-messages",
