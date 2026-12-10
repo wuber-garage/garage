@@ -3050,6 +3050,29 @@
     }
    },
    "when": "2026-12-10 20:31 UTC"
+  },
+  {
+   "id": "20261210-040924-28r-g",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Core/Places.lua",
+   "idea": "Skip C_Map.GetPlayerMapPosition and pos:GetXY in W.DestHere when the player's map is a capital city (whose whole map is that city) or a map with no towns or dungeons in W.PLACES.",
+   "result": "keep",
+   "why": "calls_driver 570572.5 -> 545820.5 a minute; calls_rider 346446 -> 333870.8 a minute",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 545820.5
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 333870.8
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 20:53 UTC"
   }
  ],
  "goal": "desync",
@@ -3060,7 +3083,7 @@
   },
   "calls-and-messages": {
    "tries": 77,
-   "kept": 2
+   "kept": 3
   }
  },
  "exhausted": {

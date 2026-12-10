@@ -1,9 +1,10 @@
 # Scoreboard
 
-Goal desync: 21 tries, 0 kept. Goal memory before it: 13 tries, 0 kept. Goal calls-and-messages before it: 77 tries, 2 kept.
+Goal desync: 21 tries, 0 kept. Goal memory before it: 13 tries, 0 kept. Goal calls-and-messages before it: 77 tries, 3 kept.
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-10 20:53 UTC | calls-and-messages | Wuber/Core/Places.lua | kept | calls_driver 570572.5, 545820.5; calls_rider 346446.0, 333870.8; msg_bytes 309.6, 309.6 | Skip C_Map.GetPlayerMapPosition and pos:GetXY in W.DestHere when the player's map is a capital city (whose whole map is that city) or a map with no towns or dun | calls_driver 570572.5 -> 545820.5 a minute; calls_rider 346446 -> 333870.8 a minute |
 | 2026-12-10 20:31 UTC | calls-and-messages | Wuber/Drive/Core.lua | dropped | calls_driver 570572.5, 547464.7; calls_rider 346446.0, 323196.0; msg_bytes 309.6, 309.6 | Cache the player's class in DR.Class() after login (keyed on UnitClass and W.myKey, and cleared on login) to avoid repeated UnitClass("player") calls. | its goal (calls-and-messages) was retired before the result was read |
 | 2026-12-10 20:12 UTC | calls-and-messages | Wuber/UI/Driver/Rows.lua | rejected | calls_driver 570572.5, 532572.4; calls_rider 346446.0, 326039.2; msg_bytes 309.6, 309.6 | repair of 20261210-073349-72: Add a 20% + 4px slack to pickWhat's T.TextWidth pre-check so forms close to r.what's width are verified with SetText/IsTruncated/T | suite part 1: what players see differs |
 | 2026-12-10 19:23 UTC | desync | Wuber/Drive/Core.lua | rejected |  | none | none: the helper found nothing to change |
