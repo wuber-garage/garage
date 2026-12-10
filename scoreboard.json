@@ -1,5 +1,5 @@
 {
- "tries": 64,
+ "tries": 72,
  "kept": 1,
  "history": [
   {
@@ -1881,6 +1881,125 @@
     }
    },
    "when": "2026-12-10 12:16 UTC"
+  },
+  {
+   "id": "20261210-121801-86",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Drive/Core.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-10 12:18 UTC"
+  },
+  {
+   "id": "20261210-121813-91",
+   "goal": "calls-and-messages",
+   "file": "Wuber/FX/Effects.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-10 12:18 UTC"
+  },
+  {
+   "id": "20261210-121821-88",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Core/Places.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-10 12:18 UTC"
+  },
+  {
+   "id": "20261210-121900-89",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Map/Map.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-10 12:19 UTC"
+  },
+  {
+   "id": "20261210-121946-87",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Minimap.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-10 12:19 UTC"
+  },
+  {
+   "id": "20261210-121927-92",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Toasts.lua",
+   "idea": "Skip the per-word probe measurement loop and UIParent width lookup in toastWiden when the toast text's unbounded width already fits within the text room, reuse that unbounded width in toastTextLines, ",
+   "result": "reject",
+   "why": "no session's calls lower by 3% and message bytes not lower by 5% (driver 570572.5 -> 570572.5, rider 346446 -> 346446)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 570572.5
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 346446.0
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 12:24 UTC"
+  },
+  {
+   "id": "20261210-121959-93",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Draw.lua",
+   "idea": "Cache the slot's text, bar colour, hero look, word/bar visibility, and skip visibility on `v.slot`, `v.hero`, and `v` in `slotWords` and `drawSlot` so unchanged refreshes skip redundant `SetText`, `T.",
+   "result": "reject",
+   "why": "no session's calls lower by 3% and message bytes not lower by 5% (driver 570572.5 -> 564082, rider 346446 -> 346143.9)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 564082.0
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 346143.9
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 12:24 UTC"
+  },
+  {
+   "id": "20261210-122145-90",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Theme/Forms.lua",
+   "idea": "Hook `OnSizeChanged` on `T.Scroll` frames and throttle the fallback `GetHeight` check in `T.Scroll`'s `OnUpdate` to every 0.2 s instead of calling `GetHeight` every frame while snapped rows are active",
+   "result": "reject",
+   "why": "no session's calls lower by 3% and message bytes not lower by 5% (driver 570572.5 -> 570272.5, rider 346446 -> 346446)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 570272.5
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 346446.0
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 12:24 UTC"
   }
  ],
  "goal": "calls-and-messages",

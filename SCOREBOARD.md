@@ -1,9 +1,17 @@
 # Scoreboard
 
-Goal calls-and-messages: 64 tries, 1 kept. Goal memory before it: 13 tries, 0 kept.
+Goal calls-and-messages: 72 tries, 1 kept. Goal memory before it: 13 tries, 0 kept.
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-10 12:24 UTC | calls-and-messages | Wuber/Theme/Forms.lua | rejected | calls_driver 570572.5, 570272.5; calls_rider 346446.0, 346446.0; msg_bytes 309.6, 309.6 | Hook `OnSizeChanged` on `T.Scroll` frames and throttle the fallback `GetHeight` check in `T.Scroll`'s `OnUpdate` to every 0.2 s instead of calling `GetHeight` e | no session's calls lower by 3% and message bytes not lower by 5% (driver 570572.5 -> 570272.5, rider 346446 -> 346446) |
+| 2026-12-10 12:24 UTC | calls-and-messages | Wuber/UI/Driver/Draw.lua | rejected | calls_driver 570572.5, 564082.0; calls_rider 346446.0, 346143.9; msg_bytes 309.6, 309.6 | Cache the slot's text, bar colour, hero look, word/bar visibility, and skip visibility on `v.slot`, `v.hero`, and `v` in `slotWords` and `drawSlot` so unchanged | no session's calls lower by 3% and message bytes not lower by 5% (driver 570572.5 -> 564082, rider 346446 -> 346143.9) |
+| 2026-12-10 12:24 UTC | calls-and-messages | Wuber/UI/Toasts.lua | rejected | calls_driver 570572.5, 570572.5; calls_rider 346446.0, 346446.0; msg_bytes 309.6, 309.6 | Skip the per-word probe measurement loop and UIParent width lookup in toastWiden when the toast text's unbounded width already fits within the text room, reuse  | no session's calls lower by 3% and message bytes not lower by 5% (driver 570572.5 -> 570572.5, rider 346446 -> 346446) |
+| 2026-12-10 12:19 UTC | calls-and-messages | Wuber/UI/Minimap.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-10 12:19 UTC | calls-and-messages | Wuber/UI/Map/Map.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-10 12:18 UTC | calls-and-messages | Wuber/Core/Places.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-10 12:18 UTC | calls-and-messages | Wuber/FX/Effects.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-10 12:18 UTC | calls-and-messages | Wuber/Drive/Core.lua | rejected |  | none | none: the helper found nothing to change |
 | 2026-12-10 12:16 UTC | calls-and-messages | Wuber/Theme/Forms.lua | rejected | calls_driver 570572.5, 537505.8; calls_rider 346446.0, 346446.0; msg_bytes 309.6, 309.6 | In `collectRows`, avoid `GetObjectType` calls on textures and plain frames by checking `type(r.GetText) == "function"` first, skip `GetChildren`/`IsShown` in `r | suite part 23: 188 passed, 1 failed; untouched 189 passed, 0 failed |
 | 2026-12-10 11:55 UTC | calls-and-messages | Wuber/Theme/Forms.lua | rejected | calls_driver 570572.5, 567031.4; calls_rider 346446.0, 346446.0; msg_bytes 309.6, 309.6 | Skip redundant `ClearAllPoints`, `SetPoint`, `GetHeight`, and `EdgeFade:Update` calls in `T.Scroll` when the content offset, snapped rows, and view height have  | no session's calls lower by 3% and message bytes not lower by 5% (driver 570572.5 -> 567031.4, rider 346446 -> 346446) |
 | 2026-12-10 11:55 UTC | calls-and-messages | Wuber/Theme/Tokens.lua | rejected | calls_driver 570572.5, 561604.8; calls_rider 346446.0, 341449.8; msg_bytes 309.6, 309.6 | Track anchor points (`SetPoint`, `ClearAllPoints`, `SetAllPoints`) on `T.Text` font strings so `roomOf` and `Box.pad` skip redundant `GetNumPoints` and `GetPoin | no session's calls lower by 3% and message bytes not lower by 5% (driver 570572.5 -> 561604.8, rider 346446 -> 341449.8) |
