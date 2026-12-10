@@ -1,0 +1,7 @@
+{
+ "id": "20261210-033615-21",
+ "goal": "memory",
+ "file": "Wuber/Drive/Queue.lua",
+ "idea": "Cache DR.Market channel-match results per watchChannels setting (capped at 64 entries) to avoid allocating lowercased/trimmed strings and a gmatch closure on every CHAT_MSG_CHANNEL event.",
+ "added_so_far": 0
+}
