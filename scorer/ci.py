@@ -17,7 +17,7 @@ import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
-from . import measure, rules
+from . import calls, measure, rules
 
 OUT = "out"
 PARTS_PER_GROUP = 2
@@ -105,8 +105,19 @@ def cheap():
     result(True, "rules, check.lua and %d own tests pass" % counts["base"]["passed"])
 
 
+def uses_calls(goal):
+    """Goal 2 is scored by scorer/calls.py; the memory goal by scorer/measure.py."""
+    return goal.get("scorer") == "calls"
+
+
 def measure_tree(name):
     tree = os.path.join("work", name)
+    goal, meta, _ = goal_and_meta()
+    if uses_calls(goal):
+        # a base run also finds the busiest functions of every file of the goal, for the coding agent's prompt
+        targets = [f["path"] for f in goal.get("files", [])] if name == "base" else None
+        save("measure-%s.json" % name, calls.measure_tree(tree, targets))
+        return
     runs = [measure.measure(tree, 4), measure.measure(tree, 4)]
     save("measure-%s.json" % name, {"runs": runs, "long": measure.confirm_extra(tree)})
 
@@ -127,7 +138,8 @@ def judge(goal, base, variant):
 
 def numbers():
     goal, _, _ = goal_and_meta()
-    got = judge(goal, load_json("variant/base.json"), load_json(os.path.join(OUT, "measure-variant.json")))
+    judge_ = calls.judge if uses_calls(goal) else judge
+    got = judge_(goal, load_json("variant/base.json"), load_json(os.path.join(OUT, "measure-variant.json")))
     save("numbers.json", got)
 
 

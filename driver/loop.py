@@ -25,7 +25,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-from scorer import rules
+from scorer import calls, rules
 from . import agent_errors, answer, prompting
 
 REPO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -135,42 +135,100 @@ def busy_runs(runs, now):
 
 
 def fresh_state():
+    """tries, kept, rejects_in_a_row and files count for the goal being worked on ("goal"); a goal's counts move to
+    past_goals when the next goal starts. exhausted: goals that used up their trial (not goals.json's hand-set state)."""
     return {"tries": 0, "kept": 0, "rejects_in_a_row": 0, "broken_in_a_row": 0, "files": {}, "seen": [],
-            "history": [], "pending": None, "promising": [], "base_run": None, "day": "", "tries_today": 0}
+            "history": [], "pending": None, "promising": [], "base_run": None, "day": "", "tries_today": 0,
+            "goal": None, "past_goals": {}, "exhausted": {}, "stopped": None}
 
 
 def file_state(state, path):
     return state["files"].setdefault(path, {"kept": 0, "rejects_in_a_row": 0, "added": 0, "ideas": [], "done": False})
 
 
+COUNTERS = ("tries", "kept", "rejects_in_a_row", "files")
+
+
+def switch_goal(state, goal_id):
+    """Makes goal_id the goal the counters belong to. The old goal's counters are kept in past_goals."""
+    current = state.get("goal")
+    if current is None:  # a state from before goals could change: its counters belong to the goal of its history
+        current = state["history"][-1]["goal"] if state["history"] else goal_id
+        state["goal"] = current
+    if current == goal_id:
+        return
+    past = state.setdefault("past_goals", {})
+    past[current] = {k: state[k] for k in COUNTERS}
+    state.update({"tries": 0, "kept": 0, "rejects_in_a_row": 0, "files": {}}, **past.pop(goal_id, {}))
+    state["goal"] = goal_id
+
+
+def used_up(goal, state):
+    """Why the goal can take no more tries (its trial's limits), or None."""
+    t = goal["trial"]
+    rejects = t.get("move_on_after_rejects_in_a_row", t.get("stop_after_rejects_in_a_row"))
+    if state["tries"] >= t["tries"]:
+        return "%d tries used" % state["tries"]
+    if state["kept"] >= t["max_kept"]:
+        return "%d changes kept" % state["kept"]
+    if state["rejects_in_a_row"] >= rejects:
+        return "%d rejects in a row" % state["rejects_in_a_row"]
+    if all(file_state(state, e["path"])["done"] for e in goal["files"]):
+        return "every file of goal %s is used up" % goal["id"]
+    return None
+
+
+def exhaust(state, goal, why):
+    """Marks the goal used up in the state (goals.json is not touched) and leaves a line for the log."""
+    state.setdefault("exhausted", {})[goal["id"]] = {
+        "why": why, "tries": state["tries"], "kept": state["kept"],
+        "when": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")}
+    state.setdefault("log_lines", []).append("goal %s is used up (%s): moving on to the next ready goal" % (goal["id"], why))
+
+
+def goal_name(goal):
+    return "goal %s (%s)" % (goal.get("priority", "?"), goal["id"])
+
+
 def next_target(goals, state):
-    """(goal, file entry) in the fixed goal order, or Stop with the reason."""
+    """(goal, file entry) in the fixed goal order, or Stop with the reason.
+    A goal whose trial has "move_on_after_rejects_in_a_row" is marked exhausted when any of its limits is reached, and
+    the next ready goal is worked on; the loop stops only when no ready goal is left. A goal without it stops the loop."""
+    used = None
     for goal in sorted(goals["goals"], key=lambda g: g["priority"]):
         if goal["state"] == "done":
             continue
+        if goal["id"] in state.get("exhausted", {}):
+            used = goal
+            continue
         if goal["state"] != "ready":
+            if used:
+                raise Stop("%s used up, %s needs building" % (goal_name(used), goal_name(goal)))
             raise Stop("the next goal (%s) is not ready: it waits for tools or the maintainer" % goal["id"])
-        t = goal["trial"]
-        if state["tries"] >= t["tries"]:
-            raise Stop("%d tries used" % state["tries"])
-        if state["kept"] >= t["max_kept"]:
-            raise Stop("%d changes kept" % state["kept"])
-        if state["rejects_in_a_row"] >= t["stop_after_rejects_in_a_row"]:
-            raise Stop("%d rejects in a row" % state["rejects_in_a_row"])
-        for entry in goal["files"]:
-            if not file_state(state, entry["path"])["done"]:
-                return goal, entry
-        raise Stop("every file of goal %s is used up" % goal["id"])
+        switch_goal(state, goal["id"])
+        why = used_up(goal, state)
+        if why and "move_on_after_rejects_in_a_row" not in goal["trial"]:
+            raise Stop(why)
+        if why:
+            exhaust(state, goal, why)
+            used = goal
+            continue
+        return goal, next(e for e in goal["files"] if not file_state(state, e["path"])["done"])
+    if used:
+        raise Stop("%s used up and no ready goal is left" % goal_name(used))
     raise Stop("every goal is done")
 
 
 def next_targets(goals, state, count):
-    """(goal, up to count different files of it that are not used up), or Stop with the reason."""
+    """(goal, up to count different files of it that are not used up), or Stop with the reason.
+    One idea per file in a batch; the files with the fewest ideas so far go first, so a batch spreads over the list."""
     goal, _ = next_target(goals, state)
     entries = []
     for entry in goal["files"]:
         if not file_state(state, entry["path"])["done"] and entry["path"] not in [e["path"] for e in entries]:
             entries.append(entry)
+    order = {e["path"]: i for i, e in enumerate(entries)}
+    entries.sort(key=lambda e: (len(file_state(state, e["path"])["ideas"]), order[e["path"]]))
     return goal, entries[:max(1, count)]
 
 
@@ -222,21 +280,27 @@ def record(state, goal, pending, outcome, why, scores=None):
 def scoreboard(state):
     """(SCOREBOARD.md text, scoreboard.json text)."""
     data = {k: state[k] for k in ("tries", "kept", "history")}
-    lines = ["# Scoreboard", "", "%d tries, %d kept." % (state["tries"], state["kept"]), "",
-             "| When | File | Result | Driver KB/min (before, after) | Rider KB/min (before, after) | Idea | Why |",
+    data["goal"] = state.get("goal")
+    data["past_goals"] = {g: {k: v[k] for k in ("tries", "kept")} for g, v in (state.get("past_goals") or {}).items()}
+    data["exhausted"] = state.get("exhausted") or {}
+    head = "%d tries, %d kept." % (state["tries"], state["kept"])
+    if state.get("goal"):
+        head = "Goal %s: %s" % (state["goal"], head)
+    for g, v in data["past_goals"].items():
+        head += " Goal %s before it: %d tries, %d kept." % (g, v["tries"], v["kept"])
+    lines = ["# Scoreboard", "", head, "",
+             "| When | Goal | File | Result | Numbers (before, after) | Idea | Why |",
              "|---|---|---|---|---|---|---|"]
 
     def cell(text):
         return " ".join(str(text).split()).replace("|", "/")[:160]
 
     for h in reversed(state["history"]):
-        nums = []
-        for key in ("driver_own", "rider_own"):
-            s = h["scores"].get(key)
-            nums.append("%s, %s" % (s["untouched"], s["variant"]) if s else "")
+        nums = "; ".join("%s %s, %s" % (k, s["untouched"], s["variant"]) for k, s in sorted(h["scores"].items())
+                         if isinstance(s, dict) and "untouched" in s)
         result = RESULT_WORDS.get(h["result"], h["result"])
         lines.append("| %s | %s | %s | %s | %s | %s | %s |" % (
-            h["when"], h["file"], result, nums[0], nums[1], cell(h["idea"]), cell(h["why"])))
+            h["when"], h.get("goal", ""), h["file"], result, nums, cell(h["idea"]), cell(h["why"])))
     return "\n".join(lines) + "\n", json.dumps(data, indent=1) + "\n"
 
 
@@ -431,13 +495,19 @@ class Driver:
             self.log("agent %s failed (%d): %s" % (agent["name"], code, err.strip()[-200:]))
         raise NoAnswer("no coding agent gave an answer")
 
-    def make_prompt(self, entry, state):
-        """-> (prompt, the target file's text)."""
+    def make_prompt(self, entry, state, goal=None, base=None):
+        """-> (prompt, the target file's text). The goal names its own page ("prompt"); a goal 2 base measurement
+        brings the file's busiest functions, which go into the prompt."""
         rel = entry["path"]
         try:
             waiting = [i["idea"] for i in state["promising"] if i["file"] == rel]
+            hot = []
+            spots = base.get("hot", {}).get(rel) if isinstance(base, dict) and isinstance(base.get("hot"), dict) else None
+            if spots:
+                hot = calls.hot_lines(spots, prompting.current_text(self.repo, self.cfg["source_tree"], rel))
             return prompting.build_prompt(self.repo, self.cfg["source_tree"], rel,
-                                          file_state(state, rel)["ideas"] + waiting)
+                                          file_state(state, rel)["ideas"] + waiting,
+                                          page=(goal or {}).get("prompt", "prompt.md"), hot=hot)
         except prompting.Refused as e:
             raise Stop("refused to build the prompt: %s" % e)
 
@@ -496,11 +566,17 @@ class Driver:
 
     # ---- the untouched file's measurement, once per Wuber commit
 
-    def base_key(self, goals, rel):
-        """Changes when the Wuber commit, the measuring code or the file's kept winner changes."""
+    def base_key(self, goals, rel, goal=None):
+        """Changes when the Wuber commit, the measuring code or the file's kept winner changes, and per goal for a goal
+        with its own scorer (goal 2: scorer/calls.py and calls.lua)."""
         h = hashlib.sha256(goals["wuber_commit"].encode())
         winner = os.path.join(self.repo, "winners", rel)
-        for path, label in ((os.path.join(self.repo, "scorer", "measure.py"), ""), (winner, rel)):
+        paths = [(os.path.join(self.repo, "scorer", "measure.py"), "")]
+        if goal and goal.get("scorer"):
+            h.update(b"\0goal\0" + goal["id"].encode())
+            paths += [(os.path.join(self.repo, "scorer", "calls.py"), "calls.py"),
+                      (os.path.join(self.repo, "scorer", "calls.lua"), "calls.lua")]
+        for path, label in paths + [(winner, rel)]:
             if os.path.exists(path):
                 with open(path, "rb") as fh:
                     h.update(b"\0" + label.encode() + b"\0" + fh.read().replace(b"\r\n", b"\n"))
@@ -508,7 +584,7 @@ class Driver:
 
     def ensure_base(self, org, goals, goal, rel, state):
         """-> (key, measurement). Measures on a runner (branch base/<name>) only when the cache has none."""
-        key = self.base_key(goals, rel)
+        key = self.base_key(goals, rel, goal)
         path = os.path.join(self.cfg["state_dir"], "base", key + ".json")
         while True:
             try:
@@ -617,7 +693,10 @@ class Driver:
         per_day = self.cfg.get("tries_per_day", 30)
         if state["tries_today"] >= per_day:
             raise Stop("today's %d tries are used" % state["tries_today"])
-        goal, _ = next_target(goals, state)
+        try:
+            goal, _ = next_target(goals, state)
+        finally:
+            self.flush_notes(state)
         left = per_day - state["tries_today"]
         if "tries" in goal["trial"]:
             left = min(left, goal["trial"]["tries"] - state["tries"])
@@ -626,7 +705,7 @@ class Driver:
         jobs = []
         for entry in entries:  # all the measuring and prompt building first, one at a time
             key, base = self.ensure_base(org, goals, goal, entry["path"], state)
-            prompt, source = self.make_prompt(entry, state)
+            prompt, source = self.make_prompt(entry, state, goal, base)
             jobs.append({"entry": entry, "key": key, "base": base, "prompt": prompt, "source": source})
         self.check_pause()
         for job in jobs:
@@ -709,7 +788,7 @@ class Driver:
             if file_state(state, item["file"])["kept"] >= goal["trial"]["per_file"]["max_kept"]:
                 add_history(state, goal, item, "reject", "its file already has all the changes it may keep",
                             item["scores"])
-            elif item["base_key"] != self.base_key(goals, item["file"]):
+            elif item["base_key"] != self.base_key(goals, item["file"], goal):
                 add_history(state, goal, item, "reject", "out of date: the file or the Wuber commit changed since it "
                             "was measured", item["scores"])
             else:
@@ -756,6 +835,7 @@ class Driver:
             goals = json.load(fh)
         state = self.load_state()
         state["pending"] = upgrade_pending(state["pending"])
+        self.retire_stale(goals, state)
         if not state["pending"]:
             nothing = self.write_batch(org, goals, state)
             if nothing and not state["promising"]:
@@ -776,7 +856,45 @@ class Driver:
                 return "reject"
         return self.run_suite(org, goal, state)
 
+    def flush_notes(self, state):
+        """Logs and saves what next_target noted (a goal used up)."""
+        lines = state.pop("log_lines", [])
+        for line in lines:
+            self.log(line)
+        if lines:
+            self.save_state(state)
+
+    def retire_stale(self, goals, state):
+        """Ideas of a goal that is done or used up are dropped (recorded, never measured or kept)."""
+        live = {g["id"] for g in goals["goals"] if g["state"] == "ready" and g["id"] not in state.get("exhausted", {})}
+        dropped = []
+        p = state["pending"]
+        if p and p["goal"] not in live:
+            dropped += p["items"]
+            state["pending"] = None
+        old = [i for i in state["promising"] if i["goal"] not in live]
+        if old:
+            dropped += old
+            state["promising"] = [i for i in state["promising"] if i["goal"] in live]
+        for item in dropped:
+            add_history(state, {"id": item["goal"]}, item, "drop", "its goal (%s) was retired before the result was "
+                        "read" % item["goal"], item.get("scores"))
+        if dropped:
+            self.save_state(state)
+            self.log("dropped %d ideas of retired goals" % len(dropped))
+
+    def note_stop(self, why):
+        """The reason the loop ended, for the status page."""
+        state = self.load_state()
+        state["stopped"] = {"why": why, "when": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")}
+        self.save_state(state)
+
     def loop(self, once=False):
+        if os.path.exists(os.path.join(self.cfg["state_dir"], "state.json")):
+            state = self.load_state()
+            if state.get("stopped"):
+                state["stopped"] = None
+                self.save_state(state)
         try:
             while True:
                 self.one_try()
@@ -787,6 +905,7 @@ class Driver:
             self.log("paused: %s exists" % e)
         except Stop as e:
             self.log("stopped: %s" % e)
+            self.note_stop(str(e))
         return 0
 
     def init(self):

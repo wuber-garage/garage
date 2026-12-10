@@ -2,8 +2,10 @@
 
 A practice garage for [Wuber](https://github.com/WuberAddon/wuber) (a World of Warcraft addon, GPL-3.0).
 
-A coding agent suggests one small change to one file so Wuber makes less garbage in memory. This repository tests and
-scores it on GitHub's standard runners. Players must see no change at all.
+A coding agent suggests one small change to one file so Wuber asks less of the game: fewer calls into the game's
+functions (setters such as SetText and SetPoint, reads such as GetText and IsShown) and fewer or shorter addon messages.
+This repository tests and scores it on GitHub's standard runners. Players must see no change at all. (The first goal,
+less garbage in memory, is done.)
 
 - It never writes to Wuber. It reads Wuber at one pinned commit (see `goals.json`).
 - Changes come in batches (4 by default), each for a different file, written by several agents at once
@@ -15,7 +17,9 @@ scores it on GitHub's standard runners. Players must see no change at all.
 - A kept change is copied into `winners/`. It reaches Wuber only as an ordinary pull request that someone reviews.
 - Results: [SCOREBOARD.md](SCOREBOARD.md).
 
-Goals, in order: memory; fewer game calls and messages; lost or late messages; one feature; UI proposals.
-Only the first can run today. The others wait for their tools.
+Goals, in order: memory (done); fewer game calls and messages (running, `scorer/calls.py` and `scorer/calls.lua`);
+lost or late messages; one feature; UI proposals. A goal that uses up its trial (50 rejects in a row for goal 2) is
+marked used up and the loop moves on to the next ready goal; it stops when none is left. The later goals wait for their
+tools.
 
 Setting it up: [SETUP.md](SETUP.md).

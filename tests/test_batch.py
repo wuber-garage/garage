@@ -16,8 +16,11 @@ OK = {"ok": True, "why": ""}
 
 
 def goals():
+    """goals.json with the memory goal ready again: the loop's mechanics are tested on it (it is done since 10 Dec)."""
     with open(os.path.join(HERE, "goals.json"), encoding="utf-8") as fh:
-        return json.load(fh)
+        data = json.load(fh)
+    data["goals"][0]["state"] = "ready"
+    return data
 
 
 def numbers(keep, saved=0):
@@ -77,7 +80,7 @@ class Garage:
         d = self.d = loop.Driver(self.cfg, repo=str(self.repo), run=lambda cmd, **kw: (0, "new text", ""),
                                  sleep=lambda s: None, log=lambda m: None)
         d.git = lambda *a, **k: "main"
-        d.make_prompt = lambda entry, state: ("prompt for " + entry["path"], "source")
+        d.make_prompt = lambda entry, state, *rest: ("prompt for " + entry["path"], "source")
         d.ask_agent = lambda prompt: "reply"
         d.make_variant = self.make_variant
         d.commit_files = self.commit_files

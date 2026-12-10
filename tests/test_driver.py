@@ -11,8 +11,11 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def goals():
+    """goals.json with the memory goal ready again: the loop's mechanics are tested on it (it is done since 10 Dec)."""
     with open(os.path.join(HERE, "goals.json"), encoding="utf-8") as fh:
-        return json.load(fh)
+        data = json.load(fh)
+    data["goals"][0]["state"] = "ready"
+    return data
 
 
 def config(tmp_path, **extra):
@@ -200,6 +203,7 @@ def test_goal_order_is_fixed_and_a_waiting_goal_stops_the_loop():
     assert [x["id"] for x in sorted(g["goals"], key=lambda x: x["priority"])] == [
         "memory", "calls-and-messages", "desync", "feature", "ui-simple"]
     g["goals"][0]["state"] = "done"
+    g["goals"][1]["state"] = "waiting"
     with pytest.raises(loop.Stop, match="calls-and-messages"):
         loop.next_target(g, loop.fresh_state())
 

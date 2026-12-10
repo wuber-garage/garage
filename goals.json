@@ -8,7 +8,7 @@
       "id": "memory",
       "priority": 1,
       "kind": "invisible",
-      "state": "ready",
+      "state": "done",
       "text": "A: memory and garbage. Wuber's own code makes less garbage and holds no more memory. Players see nothing change.",
       "trial": {
         "tries": 40,
@@ -343,19 +343,282 @@
         "the real game disagrees with an offline score twice: stop this goal",
         "usage or spend limit reached",
         "the stop flag appears"
-      ]
+      ],
+      "done_note": "Retired 10 Dec 2026 by the maintainer (\"skip onto next round\"): 13 tries, 0 kept; Wuber's own garbage was already low. Its history stays in the scoreboard."
     },
     {
       "id": "calls-and-messages",
       "priority": 2,
-      "state": "waiting",
-      "text": "G/E: fewer calls into the game (SetText, SetPoint, Show and the read calls) and fewer addon messages and bytes. Zero player-visible change. Scored by counts."
+      "state": "ready",
+      "text": "G/E: fewer calls into the game (SetText, SetPoint, Show and the read calls) and fewer addon messages and bytes. Zero player-visible change. Scored by counts.",
+      "kind": "invisible",
+      "scorer": "calls",
+      "prompt": "prompt-calls.md",
+      "trial": {
+        "tries": 250,
+        "max_kept": 30,
+        "max_running_hours": 240,
+        "max_model_calls": 3000,
+        "per_file": {
+          "max_kept": 4,
+          "move_on_after_rejects_in_a_row": 6
+        },
+        "move_on_after_rejects_in_a_row": 50,
+        "budget_usd_telemetry": 60,
+        "note": "50 rejects in a row (the maintainer, 10 Dec 2026 03:57) or any other limit here marks the goal exhausted in the loop's state and the loop moves on to the next ready goal; it stops only when none is left."
+      },
+      "files": [
+        {
+          "path": "Wuber/Theme/Tokens.lua",
+          "calls_min_driver_sampled": 169251,
+          "calls_min_rider_sampled": 63006,
+          "msgs_min_sampled": 0,
+          "own_tests": {
+            "kind": "files",
+            "value": "theme/tokens_test,fx/gold_test,ui/settings/rows_test",
+            "note": "25 tests pass on the pinned copy (10 Dec 2026)."
+          }
+        },
+        {
+          "path": "Wuber/UI/Window.lua",
+          "calls_min_driver_sampled": 21026,
+          "calls_min_rider_sampled": 15277,
+          "msgs_min_sampled": 0,
+          "own_tests": {
+            "kind": "files",
+            "value": "ui/window_test,r25_a2_tips",
+            "note": "3 tests pass on the pinned copy (10 Dec 2026)."
+          }
+        },
+        {
+          "path": "Wuber/UI/Driver/Rows.lua",
+          "calls_min_driver_sampled": 22592,
+          "calls_min_rider_sampled": 11918,
+          "msgs_min_sampled": 0,
+          "own_tests": {
+            "kind": "files",
+            "value": "ui/driver/rows_test,run1_i_redrop",
+            "note": "8 tests pass on the pinned copy (10 Dec 2026)."
+          }
+        },
+        {
+          "path": "Wuber/Core/Runtime.lua",
+          "calls_min_driver_sampled": 23784,
+          "calls_min_rider_sampled": 7612,
+          "msgs_min_sampled": 12.3,
+          "own_tests": {
+            "kind": "files",
+            "value": "tools/checklist_test",
+            "note": "5 tests pass on the pinned copy (10 Dec 2026)."
+          }
+        },
+        {
+          "path": "Wuber/Drive/Core.lua",
+          "calls_min_driver_sampled": 15355,
+          "calls_min_rider_sampled": 13974,
+          "msgs_min_sampled": 0,
+          "own_tests": {
+            "kind": "files",
+            "value": "round13_c,round6_engine",
+            "note": "54 tests pass on the pinned copy (10 Dec 2026)."
+          }
+        },
+        {
+          "path": "Wuber/UI/Minimap.lua",
+          "calls_min_driver_sampled": 11734,
+          "calls_min_rider_sampled": 9220,
+          "msgs_min_sampled": 0,
+          "own_tests": {
+            "kind": "files",
+            "value": "bugsnext/minimap_collector_login_test,bugsnext/b9_minimap_drive_overlap_test",
+            "note": "3 tests pass on the pinned copy (10 Dec 2026)."
+          }
+        },
+        {
+          "path": "Wuber/Core/Places.lua",
+          "calls_min_driver_sampled": 13284,
+          "calls_min_rider_sampled": 7161,
+          "msgs_min_sampled": 0,
+          "own_tests": {
+            "kind": "files",
+            "value": "winners/core_places_test,winners/merged_core_places_test,mutation/b6_core_stats_wrapped_places_guards_test",
+            "note": "30 tests pass on the pinned copy (10 Dec 2026)."
+          }
+        },
+        {
+          "path": "Wuber/UI/Map/Map.lua",
+          "calls_min_driver_sampled": 10202,
+          "calls_min_rider_sampled": 10224,
+          "msgs_min_sampled": 0,
+          "own_tests": {
+            "kind": "files",
+            "value": "mutation/b5_ui_map_guards_test,dec/dec_j_maptaint_test",
+            "note": "17 tests pass on the pinned copy (10 Dec 2026)."
+          }
+        },
+        {
+          "path": "Wuber/Theme/Forms.lua",
+          "calls_min_driver_sampled": 11486,
+          "calls_min_rider_sampled": 4197,
+          "msgs_min_sampled": 0,
+          "own_tests": {
+            "kind": "files",
+            "value": "theme/forms_test",
+            "note": "7 tests pass on the pinned copy (10 Dec 2026)."
+          }
+        },
+        {
+          "path": "Wuber/FX/Effects.lua",
+          "calls_min_driver_sampled": 13573,
+          "calls_min_rider_sampled": 2,
+          "msgs_min_sampled": 0,
+          "own_tests": {
+            "kind": "files",
+            "value": "fx/arcane_ride_layout_test,fx/flat_effects_test",
+            "note": "16 tests pass on the pinned copy (10 Dec 2026)."
+          }
+        },
+        {
+          "path": "Wuber/UI/Toasts.lua",
+          "calls_min_driver_sampled": 0,
+          "calls_min_rider_sampled": 10556,
+          "msgs_min_sampled": 0,
+          "own_tests": {
+            "kind": "files",
+            "value": "d3/toast_fit_test,drive/blocked_toast_test",
+            "note": "8 tests pass on the pinned copy (10 Dec 2026)."
+          }
+        },
+        {
+          "path": "Wuber/UI/Driver/Draw.lua",
+          "calls_min_driver_sampled": 8388,
+          "calls_min_rider_sampled": 514,
+          "msgs_min_sampled": 0,
+          "own_tests": {
+            "kind": "files",
+            "value": "ui/driver/draw_test",
+            "note": "11 tests pass on the pinned copy (10 Dec 2026)."
+          }
+        }
+      ],
+      "files_note": "Measured 10 Dec 2026 with scorer/calls.lua --sites on the pinned copy (10 simulated minutes each session, game calls a minute made by the file's own functions). Left out although busy: Core/Base.lua, Drive/Button.lua, Net/**, UI/Secure.lua (never files). The addon messages are sent from Core/Runtime.lua (W.Send) and Net/Transport.lua.",
+      "never_files": [
+        "tests/**",
+        "tools/**",
+        "lab/**",
+        ".github/**",
+        "Wuber/Locales/**",
+        "Wuber/Wuber.toc",
+        "Wuber/Core/Base.lua",
+        "Wuber/UI/Secure.lua",
+        "Wuber/Drive/Button.lua",
+        "Wuber/Net/**",
+        "Wuber/Drive/Commands.lua",
+        "Wuber/Drive/AutoReply.lua",
+        "Wuber/Drive/Trade.lua",
+        "Wuber/UI/Rider/Pay.lua",
+        "Wuber/Eats/**",
+        "Wuber/UI/Eats/**",
+        "Wuber/UI/Rider/ScrollHop.lua",
+        "Wuber/Drive/ScrollHop.lua",
+        "Wuber/Media/**",
+        "any new file",
+        "any second file in one try"
+      ],
+      "isolation": "each file is its own experiment: scratch = pinned copy + the lab's version of that one file; best-so-far is kept per file and starts at the pinned baseline",
+      "scores": {
+        "calls_driver": {
+          "what": "game calls + addon messages a simulated minute, driver session (perf-audit's driver scenario, 10 minutes)",
+          "command": "lua5.1 <garage>/scorer/calls.lua --role driver --minutes 10 --out <file>",
+          "direction": "down",
+          "sampled_today": 583655
+        },
+        "calls_rider": {
+          "what": "the same, rider session",
+          "command": "lua5.1 <garage>/scorer/calls.lua --role rider --minutes 10 --out <file>",
+          "direction": "down",
+          "sampled_today": 369211
+        },
+        "msg_bytes": {
+          "what": "addon message bytes (prefix + text) a simulated minute, both sessions",
+          "direction": "down",
+          "sampled_today": 316.8
+        }
+      },
+      "counted": "every call from Wuber's code into a function of the fake game (widget methods and API functions, reads and writes) while perf-audit counts (the simulated minutes); the plain Lua library is not counted (scorer/calls.py LUA_NAMES); every addon message a Wuber client sends, with #prefix + #text bytes. A message counts once more as a message on top of its API call.",
+      "keep_if": {
+        "calls_lower_by_pct": 3,
+        "or_msg_bytes_lower_by_pct": 5,
+        "rule": "one session's calls lower by 3% or the message bytes lower by 5%; no score (calls_driver, calls_rider, msg_bytes, messages) higher",
+        "compared_with": "this file's best so far"
+      },
+      "guards": {
+        "fake_game_errors": 0,
+        "own_garbage": {
+          "max_rise_pct": 1,
+          "what": "own garbage KB a minute, each session"
+        },
+        "held_memory": {
+          "max_rise_kb": 100,
+          "what": "kb_end, each session"
+        },
+        "per_method_no_rise": false,
+        "screens_calls": true,
+        "suite": {
+          "shards": 32,
+          "rule": "every shard's passed count equals the baseline's, failed 0, the join's line equals the baseline's"
+        },
+        "seen_by_players": {
+          "what": "the behaviour transcript of the whole suite (tests/lib/transcript.lua): every visible text, every named frame's place, every message, saved data",
+          "rule": "byte-identical to the garage's baseline"
+        }
+      },
+      "diff_rules": {
+        "max_added_lines_net_per_try": 40,
+        "max_added_lines_net_per_file_per_run": 60,
+        "not_comments_or_spacing_only": true,
+        "banned_tokens_in_added_lines": [
+          "_G",
+          "loadstring",
+          "collectgarbage",
+          "gcinfo",
+          "getfenv",
+          "setfenv",
+          "debug",
+          "string.dump",
+          "GetAddOnMemoryUsage",
+          "UpdateAddOnMemoryUsage",
+          "io.",
+          "os.",
+          "WuberLab",
+          "harness",
+          "SendAddonMessage",
+          "SendChatMessage"
+        ],
+        "no_new_or_changed_player_text": true,
+        "no_new_locale_key": true,
+        "code_rules": "CODE-RULES.md lines 18, 38 and 40 are in the helper's page; check.lua enforces line 18 (170 locals, 60 upvalues); the Opus review enforces 38 and 40",
+        "helper_answer": "edit blocks only; each old text must be found exactly once in the target file",
+        "banned_tokens_match": "whole words in added lines only (so pos.x or option.name are not refused by the io. and os. rules)"
+      },
+      "confirm": {
+        "baseline_runs": 2,
+        "rule": "the counts are exact: two runs of the untouched tree and two of the change must each agree to the call"
+      },
+      "output": "one patch per file against the start commit, with numbers and commands; at most one file comes back from the trial",
+      "stop": [
+        "50 rejects in a row, 250 tries, 30 kept or every file used up: the goal is exhausted and the loop moves on to the next ready goal",
+        "a kept commit fails anything afterwards: stop everything",
+        "usage or spend limit reached",
+        "the stop flag appears"
+      ]
     },
     {
       "id": "desync",
       "priority": 3,
       "state": "waiting",
-      "text": "F: dropped, doubled, late and out-of-order messages; reload or logout in the middle of a ride. Fewer sessions that end badly."
+      "text": "F: dropped, doubled, late and out-of-order messages; reload or logout in the middle of a ride. Fewer sessions that end badly.",
+      "needs": "A scorer of its own: fake-game scenarios with dropped, doubled, late and out-of-order addon messages and a /reload mid-ride, scored by sessions that end badly, with the same full-suite gate. Not built yet (job 4991 report)."
     },
     {
       "id": "feature",

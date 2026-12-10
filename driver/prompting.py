@@ -38,12 +38,19 @@ def current_text(repo, source_tree, rel):
         return fh.read().decode("utf-8", "surrogateescape").replace("\r\n", "\n")
 
 
-def build_prompt(repo, source_tree, rel, ideas=()):
-    """-> (prompt, the target file's text)."""
+def build_prompt(repo, source_tree, rel, ideas=(), page="prompt.md", hot=()):
+    """-> (prompt, the target file's text). page: the goal's instructions (a file of this repository);
+    hot: lines naming the file's measured hot spots (goal 2), put before the file."""
     source = current_text(repo, source_tree, rel)
-    with open(os.path.join(repo, "prompt.md"), encoding="utf-8") as fh:
-        page = fh.read()
+    if os.path.basename(page) != page or not page.endswith(".md"):
+        raise Refused("not a prompt page of this repository: %s" % page)
+    with open(os.path.join(repo, page), encoding="utf-8") as fh:
+        text = fh.read()
     tried = "".join("- %s\n" % i for i in list(ideas)[-5:])
-    prompt = "%s\n\nTarget file: %s\n%s\nThe file as it is now:\n\n%s\n\nSuggest one change, in the answer format above.\n" % (
-        page, rel, "Already tried on this file (do not repeat):\n" + tried if tried else "", source)
+    measured = ""
+    if hot:
+        measured = ("Measured in the fake game (driver and rider sessions, per simulated minute), where this file "
+                    "calls the game most:\n%s\n" % "".join("%s\n" % h for h in hot))
+    prompt = "%s\n\nTarget file: %s\n%s%s\nThe file as it is now:\n\n%s\n\nSuggest one change, in the answer format above.\n" % (
+        text, rel, measured, "Already tried on this file (do not repeat):\n" + tried if tried else "", source)
     return prompt, source
