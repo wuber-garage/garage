@@ -227,6 +227,13 @@ def part_errors(tree, k, total):
     return out
 
 
+def chance_split(base1, variant1, base2, variant2):
+    """Failed test names of two runs of one part on both trees -> (tests the change breaks: failed on it both times and
+    on the untouched tree neither time, tests that failed by chance)."""
+    real = (set(variant1) & set(variant2)) - set(base1) - set(base2)
+    return sorted(real), sorted((set(base1) | set(base2) | set(variant1) | set(variant2)) - real)
+
+
 def transcript_diffs(base, variant, base_again=None, limit=8):
     """[{"test", "line"}]: the transcript records (one per test) that differ, with their first differing line.
     Records that differ between two untouched runs are left out."""
@@ -307,7 +314,32 @@ def suite(group, groups):
 
     with ThreadPoolExecutor(max_workers=4) as pool:
         list(pool.map(one, [(n, k) for n in ("base", "variant") for k in parts]))
-    results, failures = {}, {}
+    def errors(name, k):
+        return part_errors(os.path.join("work", name), k, total)
+
+    def by_chance(k, base, variant):
+        """The part's test counts differ. Some tests fail now and then (one reads the machine's git state), on either
+        tree: both trees run the part again, and only a test that fails on the change both times and on the untouched
+        tree neither time counts. -> (why or None, the tests that failed by chance)."""
+        eb1, ev1 = errors("base", k), errors("variant", k)
+        one(("base", k))
+        one(("variant", k))
+        base2, variant2 = read("base", k), read("variant", k)
+        if base2[0] is None or variant2[0] is None:
+            return compare_part(base, variant), []
+        real, chance = chance_split(eb1, ev1, errors("base", k), errors("variant", k))
+        if real:
+            return compare_part(base2, variant2) or compare_part(base, variant), []
+
+        def same(b, v):
+            keep = lambda data: [r for r in rules._records(data) if r[0] not in chance]
+            return b[1] is not None and v[1] is not None and keep(b[1]) == keep(v[1])
+
+        if same(base, variant) or same(base2, variant2):
+            return None, chance
+        return "what players see differs", chance
+
+    results, failures, chance = {}, {}, {}
     for k in parts:
         base, variant = read("base", k), read("variant", k)
         why = compare_part(base, variant)
@@ -316,6 +348,10 @@ def suite(group, groups):
             one(("base", k))
             again = read("base", k)
             why = compare_part(base, variant, again)
+        elif why and not why.startswith("broken:") and why != "the part did not finish":
+            why, flaky = by_chance(k, base, variant)
+            if flaky:
+                chance[str(k)] = flaky
         results[str(k)] = why
         if why and not why.startswith("broken:"):
             known = part_errors(os.path.join("work", "base"), k, total)
@@ -326,7 +362,8 @@ def suite(group, groups):
             if why == "what players see differs":
                 found += transcript_diffs(base[1], variant[1], again and again[1])
             failures[str(k)] = found[:12]
-    save("suite-%d.json" % group, {"group": group, "groups": groups, "parts": results, "failures": failures})
+    save("suite-%d.json" % group, {"group": group, "groups": groups, "parts": results, "failures": failures,
+                                   "chance": chance})
 
 
 def base_score(meta, base_r, sha):

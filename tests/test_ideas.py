@@ -333,6 +333,14 @@ def test_a_repair_prompt_states_the_line_budget():
     assert words in ideas.repair_prompt("PAGE", FILE, "i", "w", FAIL, "diff", "text", words)
 
 
+def test_a_test_that_fails_by_chance_does_not_reject():
+    flaky = {"quick-check skips": "git state"}
+    assert ci.chance_split({}, flaky, {}, {}) == ([], ["quick-check skips"])
+    assert ci.chance_split(flaky, {}, {}, {}) == ([], ["quick-check skips"])
+    assert ci.chance_split({}, {"rows fit": "e"}, {}, {"rows fit": "e"}) == (["rows fit"], [])
+    assert ci.chance_split({}, {"x": "e"}, {"x": "e"}, {"x": "e"}) == ([], ["x"])  # fails untouched too
+
+
 def test_transcript_differences_name_the_test():
     base = b"=== one\nsays hello\n=== two\nsays bye\n"
     mine = b"=== one\nsays hello\n=== two\nsays BYE\n"

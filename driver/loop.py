@@ -873,8 +873,10 @@ class Driver:
         item = state["pending"]["items"][0]
         if not item.get("suite_sha"):
             numbers = {"keep": True, "why": item["why"], "scores": item["scores"]}
-            sha = self.commit_files({"variant/numbers.json": json.dumps(numbers) + "\n"}, item["sha"],
-                                    "suite %s" % item["id"])
+            # on this folder's HEAD, not on the variant commit, so the gate of today judges a change that waited
+            files = {"variant/numbers.json": json.dumps(numbers) + "\n", "variant/meta.json": self.meta(item),
+                     "variant/" + item["file"]: self.variant_text(item["sha"], item["file"])}
+            sha = self.commit_files(files, "HEAD", "suite %s" % item["id"])
             if sha is None:
                 raise Stop("the scrub check refused the suite commit")
             item.update(suite_sha=sha, suite_branch="suite/" + item["id"], suite_pushed=False)
@@ -1066,10 +1068,8 @@ class Driver:
             for m in members:
                 m["status"] = ideas.IN_STACK
             root = entry
-        elif what == "regate":
-            vid = "%s-g" % root["id"]
-        else:
-            vid = "%s-r%d" % (root["id"], root["repairs"] + 1)
+        else:  # numbered by the root's attempts so far: a branch name is never used twice
+            vid = "%s-%s%d" % (root["id"], "g" if what == "regate" else "r", len(root.get("attempts") or []) + 1)
         item = {"id": vid, "goal": goal["id"], "file": rel, "idea": root["idea"], "sha": "", "added": 0, "why": "",
                 "bank_kind": what, "bank_root": root["id"], "bank_of": [m["id"] for m in members], "counted": True,
                 "base_hash": ideas.text_hash(source), "added_so_far": f["added"], "base_key": job["key"]}
