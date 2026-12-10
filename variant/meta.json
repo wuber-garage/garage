@@ -1,0 +1,7 @@
+{
+ "id": "20261210-040924-28r-g",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Core/Places.lua",
+ "idea": "Skip C_Map.GetPlayerMapPosition and pos:GetXY in W.DestHere when the player's map is a capital city (whose whole map is that city) or a map with no towns or dungeons in W.PLACES.",
+ "added_so_far": 0
+}
