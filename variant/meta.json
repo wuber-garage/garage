@@ -1,0 +1,7 @@
+{
+ "id": "20261210-141804-104",
+ "goal": "desync",
+ "file": "Wuber/Drive/Team.lua",
+ "idea": "Prevent paid_lost after a driver /reload or logout by snapshotting active DR.customers into DR.char()._st on DR.Do/PLAYER_LOGOUT (cleared when customers leave) and restoring any who are still in the g",
+ "added_so_far": 0
+}
