@@ -1,0 +1,1 @@
+{"keep": true, "why": "calls_rider 346446 -> 333831.7 a minute", "scores": {"calls_driver": {"untouched": 570572.5, "variant": 557970.4}, "calls_rider": {"untouched": 346446.0, "variant": 333831.7}, "msg_bytes": {"untouched": 309.6, "variant": 309.6}}}
