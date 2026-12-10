@@ -1,0 +1,7 @@
+{
+ "id": "20261210-063107-59",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Window.lua",
+ "idea": "Avoid redundant `GetWidth` and `IsShown` calls in `UI.HeadRoom` by skipping `ui.win:GetWidth()` for fixed modes, checking `i == 1` before `b:IsShown()`, storing the fixed widths of `ui.close` and `ui.",
+ "added_so_far": 0
+}
