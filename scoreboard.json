@@ -1,6 +1,6 @@
 {
- "tries": 77,
- "kept": 1,
+ "tries": 6,
+ "kept": 0,
  "history": [
   {
    "id": "20261210-014646-1",
@@ -2089,14 +2089,112 @@
     }
    },
    "when": "2026-12-10 12:49 UTC"
+  },
+  {
+   "id": "20261210-141506-101",
+   "goal": "desync",
+   "file": "Wuber/Net/Base.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-10 14:15 UTC"
+  },
+  {
+   "id": "20261210-141702-100",
+   "goal": "desync",
+   "file": "Wuber/Net/Requests.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-10 14:17 UTC"
+  },
+  {
+   "id": "20261210-141747-103",
+   "goal": "desync",
+   "file": "Wuber/Drive/Queue.lua",
+   "idea": "Prevent paid_lost after a driver /reload or logout by saving active queue customers on PLAYER_LOGOUT and restoring them (checked against the live group roster) when DR.SyncRoster or DR.QueueTick runs.",
+   "result": "reject",
+   "why": "rules: banned word in an added line: _G",
+   "scores": {},
+   "when": "2026-12-10 14:17 UTC"
+  },
+  {
+   "id": "20261210-141804-104",
+   "goal": "desync",
+   "file": "Wuber/Drive/Team.lua",
+   "idea": "Prevent paid_lost after a driver /reload or logout by snapshotting active DR.customers into DR.char()._st on DR.Do/PLAYER_LOGOUT (cleared when customers leave) and restoring any who are still in the g",
+   "result": "reject",
+   "why": "bad sessions 37 -> 37 (63.8 -> 63.8 per 1,000): not 20% fewer",
+   "scores": {
+    "bad_per_1000": {
+     "untouched": 63.8,
+     "variant": 63.8
+    },
+    "bad_sessions": {
+     "untouched": 37,
+     "variant": 37
+    }
+   },
+   "when": "2026-12-10 15:05 UTC"
+  },
+  {
+   "id": "20261210-142042-102",
+   "goal": "desync",
+   "file": "Wuber/Drive/Core.lua",
+   "idea": "Prevent paid_lost after a driver reload or logout during the request or group step by saving invited riders in DR.Snapshot and restoring queued or invited riders in DR.RestoreQueue (promoting them to ",
+   "result": "reject",
+   "why": "bad sessions 37 -> 37 (63.8 -> 63.8 per 1,000): not 20% fewer",
+   "scores": {
+    "bad_per_1000": {
+     "untouched": 63.8,
+     "variant": 63.8
+    },
+    "bad_sessions": {
+     "untouched": 37,
+     "variant": 37
+    }
+   },
+   "when": "2026-12-10 15:05 UTC"
+  },
+  {
+   "id": "20261210-142053-99",
+   "goal": "desync",
+   "file": "Wuber/Net/Rides.lua",
+   "idea": "Prevent `paid_lost` and `driver_only` endings after a mid-ride reload or logout by reviving a rider's timed-out, failed, or offline-closed ride when the same driver actively continues it via `A`/`S`/`",
+   "result": "reject",
+   "why": "bad sessions 37 -> 32 (63.8 -> 55.2 per 1,000): not 20% fewer",
+   "scores": {
+    "bad_per_1000": {
+     "untouched": 63.8,
+     "variant": 55.2
+    },
+    "bad_sessions": {
+     "untouched": 37,
+     "variant": 32
+    }
+   },
+   "when": "2026-12-10 15:05 UTC"
   }
  ],
- "goal": "calls-and-messages",
+ "goal": "desync",
  "past_goals": {
   "memory": {
    "tries": 13,
    "kept": 0
+  },
+  "calls-and-messages": {
+   "tries": 77,
+   "kept": 1
   }
  },
- "exhausted": {}
+ "exhausted": {
+  "calls-and-messages": {
+   "why": "every file of goal calls-and-messages is used up",
+   "tries": 77,
+   "kept": 1,
+   "when": "2026-12-10 12:50 UTC"
+  }
+ }
 }

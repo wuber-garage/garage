@@ -1,9 +1,15 @@
 # Scoreboard
 
-Goal calls-and-messages: 77 tries, 1 kept. Goal memory before it: 13 tries, 0 kept.
+Goal desync: 6 tries, 0 kept. Goal memory before it: 13 tries, 0 kept. Goal calls-and-messages before it: 77 tries, 1 kept.
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-10 15:05 UTC | desync | Wuber/Net/Rides.lua | rejected | bad_per_1000 63.8, 55.2; bad_sessions 37, 32 | Prevent `paid_lost` and `driver_only` endings after a mid-ride reload or logout by reviving a rider's timed-out, failed, or offline-closed ride when the same dr | bad sessions 37 -> 32 (63.8 -> 55.2 per 1,000): not 20% fewer |
+| 2026-12-10 15:05 UTC | desync | Wuber/Drive/Core.lua | rejected | bad_per_1000 63.8, 63.8; bad_sessions 37, 37 | Prevent paid_lost after a driver reload or logout during the request or group step by saving invited riders in DR.Snapshot and restoring queued or invited rider | bad sessions 37 -> 37 (63.8 -> 63.8 per 1,000): not 20% fewer |
+| 2026-12-10 15:05 UTC | desync | Wuber/Drive/Team.lua | rejected | bad_per_1000 63.8, 63.8; bad_sessions 37, 37 | Prevent paid_lost after a driver /reload or logout by snapshotting active DR.customers into DR.char()._st on DR.Do/PLAYER_LOGOUT (cleared when customers leave)  | bad sessions 37 -> 37 (63.8 -> 63.8 per 1,000): not 20% fewer |
+| 2026-12-10 14:17 UTC | desync | Wuber/Drive/Queue.lua | rejected |  | Prevent paid_lost after a driver /reload or logout by saving active queue customers on PLAYER_LOGOUT and restoring them (checked against the live group roster)  | rules: banned word in an added line: _G |
+| 2026-12-10 14:17 UTC | desync | Wuber/Net/Requests.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-10 14:15 UTC | desync | Wuber/Net/Base.lua | rejected |  | none | none: the helper found nothing to change |
 | 2026-12-10 12:49 UTC | calls-and-messages | Wuber/Core/Runtime.lua | rejected | calls_driver 527863.3, 525328.3; calls_rider 340705.4, 340595.6; msg_bytes 309.6, 309.6 | Enable the existing per-dispatch scratch cache during `W.Safe` calls so repeated `W.InCombat`, `W.InGroup`, `W.InInstance`, and `W.UnitName` calls inside `W.Saf | no session's calls lower by 3% and message bytes not lower by 5% (driver 527863.3 -> 525328.3, rider 340705.4 -> 340595.6) |
 | 2026-12-10 12:42 UTC | calls-and-messages | Wuber/Core/Runtime.lua | rejected |  | none | none: the helper found nothing to change |
 | 2026-12-10 12:40 UTC | calls-and-messages | Wuber/Core/Runtime.lua | rejected | calls_driver 527863.3, 519940.9; calls_rider 340705.4, 334492.2; msg_bytes 309.6, 309.6 | Cache W.InCombat() and W.InGroup() across dispatches after login and invalidate on combat, group, world, and login events, W.Try, or function replacement to avo | no session's calls lower by 3% and message bytes not lower by 5% (driver 527863.3 -> 519940.9, rider 340705.4 -> 334492.2) |
