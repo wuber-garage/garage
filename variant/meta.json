@@ -1,0 +1,7 @@
+{
+ "id": "20261210-065723-69",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Draw.lua",
+ "idea": "Cache the status key, word color, and wispBox pioneer shift on `v.status` in `drawStatus` so unchanged refreshes skip redundant `SetVertexColor`, `SetShown`, `ClearAllPoints`, `SetPoint`, and `SetText",
+ "added_so_far": 0
+}
