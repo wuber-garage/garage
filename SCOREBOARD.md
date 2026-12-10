@@ -1,9 +1,10 @@
 # Scoreboard
 
-Goal calls-and-messages: 72 tries, 1 kept. Goal memory before it: 13 tries, 0 kept.
+Goal calls-and-messages: 73 tries, 1 kept. Goal memory before it: 13 tries, 0 kept.
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-10 12:31 UTC | calls-and-messages | Wuber/Core/Runtime.lua | rejected | calls_driver 527863.3, 527863.3; calls_rider 340705.4, 340488.1; msg_bytes 309.6, 309.6 | Coalesce W.After calls that share a delay within the same dispatch into one C_Timer.After call and share the per-dispatch cache across the batched callbacks, sa | no session's calls lower by 3% and message bytes not lower by 5% (driver 527863.3 -> 527863.3, rider 340705.4 -> 340488.1) |
 | 2026-12-10 12:24 UTC | calls-and-messages | Wuber/Theme/Forms.lua | rejected | calls_driver 570572.5, 570272.5; calls_rider 346446.0, 346446.0; msg_bytes 309.6, 309.6 | Hook `OnSizeChanged` on `T.Scroll` frames and throttle the fallback `GetHeight` check in `T.Scroll`'s `OnUpdate` to every 0.2 s instead of calling `GetHeight` e | no session's calls lower by 3% and message bytes not lower by 5% (driver 570572.5 -> 570272.5, rider 346446 -> 346446) |
 | 2026-12-10 12:24 UTC | calls-and-messages | Wuber/UI/Driver/Draw.lua | rejected | calls_driver 570572.5, 564082.0; calls_rider 346446.0, 346143.9; msg_bytes 309.6, 309.6 | Cache the slot's text, bar colour, hero look, word/bar visibility, and skip visibility on `v.slot`, `v.hero`, and `v` in `slotWords` and `drawSlot` so unchanged | no session's calls lower by 3% and message bytes not lower by 5% (driver 570572.5 -> 564082, rider 346446 -> 346143.9) |
 | 2026-12-10 12:24 UTC | calls-and-messages | Wuber/UI/Toasts.lua | rejected | calls_driver 570572.5, 570572.5; calls_rider 346446.0, 346446.0; msg_bytes 309.6, 309.6 | Skip the per-word probe measurement loop and UIParent width lookup in toastWiden when the toast text's unbounded width already fits within the text room, reuse  | no session's calls lower by 3% and message bytes not lower by 5% (driver 570572.5 -> 570572.5, rider 346446 -> 346446) |

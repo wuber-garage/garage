@@ -1,5 +1,5 @@
 {
- "tries": 72,
+ "tries": 73,
  "kept": 1,
  "history": [
   {
@@ -2000,6 +2000,29 @@
     }
    },
    "when": "2026-12-10 12:24 UTC"
+  },
+  {
+   "id": "20261210-122835-94",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Core/Runtime.lua",
+   "idea": "Coalesce W.After calls that share a delay within the same dispatch into one C_Timer.After call and share the per-dispatch cache across the batched callbacks, saving C_Timer.After, InCombatLockdown, Is",
+   "result": "reject",
+   "why": "no session's calls lower by 3% and message bytes not lower by 5% (driver 527863.3 -> 527863.3, rider 340705.4 -> 340488.1)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 527863.3,
+     "variant": 527863.3
+    },
+    "calls_rider": {
+     "untouched": 340705.4,
+     "variant": 340488.1
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 12:31 UTC"
   }
  ],
  "goal": "calls-and-messages",
