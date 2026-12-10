@@ -1,0 +1,7 @@
+{
+ "id": "20261210-073349-72",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Rows.lua",
+ "idea": "Pre-check candidate status forms against r.what's width with T.TextWidth in pickWhat (and pass the first form's text to layRow) so D.PaintRow and D.PaintRaidRow skip redundant SetText, GetWidth, and I",
+ "added_so_far": 0
+}
