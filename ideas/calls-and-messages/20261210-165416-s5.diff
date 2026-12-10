@@ -1,0 +1,118 @@
+--- a/Wuber/FX/Effects.lua
++++ b/Wuber/FX/Effects.lua
+@@ -232,6 +232,7 @@
+ ---------------------------------------------------------------------------
+ 
+ local driver
++local driverShown = false
+ local live, liveCount = {}, 0   -- flipbooks animating now
+ local waiting = {}               -- flipbooks that want to animate (over the cap): shown static
+ local playing = {}               -- screen effects running
+@@ -240,7 +241,10 @@
+ 
+ local function driverOn()
+ 	if not driver then return end
+-	if liveCount > 0 or next(playing) then driver:Show() else driver:Hide() end
++	local want = liveCount > 0 or next(playing) ~= nil
++	if want == driverShown then return end
++	driverShown = want
++	if want then driver:Show() else driver:Hide() end
+ end
+ 
+ local stepBook, applyFrame, updateEffect, releaseEffect, loadSprites
+@@ -288,6 +292,7 @@
+ 	if driver then return driver end
+ 	driver = CreateFrame("Frame", nil, UIParent)
+ 	driver:Hide()
++	driverShown = false
+ 	driver:SetScript("OnUpdate", function(self, elapsed)
+ 		local ok, err = pcall(onUpdate, self, elapsed)
+ 		if not ok then W.Error("fx driver", err) end
+@@ -548,12 +553,19 @@
+ 	if book.glow then
+ 		local a = 0.42
+ 		if mode ~= "off" then a = 0.36 + 0.14 * sin(t * 2.1 + ph) end
+-		book.glow:SetAlpha(a)
++		if book.glow.wuberAlpha ~= a then
++			book.glow:SetAlpha(a)
++			book.glow.wuberAlpha = a
++		end
+ 	end
+ 	-- a glint flashing on a gem every few seconds
+ 	if book.glint then
++		local g = book.glint
+ 		if mode == "off" then
+-			book.glint:Hide()
++			if g.wuberShown ~= false then
++				g:Hide()
++				g.wuberShown = false
++			end
+ 		else
+ 			local period = 2.6
+ 			local u = ((t + ph) % period) / period
+@@ -562,13 +574,20 @@
+ 				local spot = GLINTS[(cyc + floor(ph)) % #GLINTS + 1]
+ 				local k = sin(u / 0.16 * pi)
+ 				local s = size * (0.25 + 0.35 * k)
+-				book.glint:SetSize(s, s)
+-				book.glint:ClearAllPoints()
+-				book.glint:SetPoint("CENTER", book, "CENTER", spot[1] * size, spot[2] * size)
+-				book.glint:SetAlpha(k)
+-				book.glint:Show()
+-			else
+-				book.glint:Hide()
++				g:SetSize(s, s)
++				local gx, gy = spot[1] * size, spot[2] * size
++				if g.wuberX ~= gx or g.wuberY ~= gy then
++					g:SetPoint("CENTER", book, "CENTER", gx, gy)
++					g.wuberX, g.wuberY = gx, gy
++				end
++				g:SetAlpha(k)
++				if g.wuberShown ~= true then
++					g:Show()
++					g.wuberShown = true
++				end
++			elseif g.wuberShown ~= false then
++				g:Hide()
++				g.wuberShown = false
+ 			end
+ 		end
+ 	end
+@@ -576,16 +595,21 @@
+ 	if book.motes then
+ 		for i, m in ipairs(book.motes) do
+ 			if mode ~= "full" then
+-				m:Hide()
++				if m.wuberShown ~= false then
++					m:Hide()
++					m.wuberShown = false
++				end
+ 			else
+ 				local a = t * 1.4 + ph + i * 2.094
+ 				local depth = sin(a)                 -- in front when positive
+-				m:ClearAllPoints()
+ 				m:SetPoint("CENTER", book, "CENTER", cos(a) * size * 0.56, -0.08 * size + depth * size * 0.12 + sin(t * 3 + i) * size * 0.05)
+ 				local s = size * (0.12 + 0.05 * depth)
+ 				m:SetSize(s, s)
+ 				m:SetAlpha(0.35 + 0.45 * (depth + 1) / 2)
+-				m:Show()
++				if m.wuberShown ~= true then
++					m:Show()
++					m.wuberShown = true
++				end
+ 			end
+ 		end
+ 	end
+@@ -637,10 +661,12 @@
+ 		book.glow = glow
+ 		book.glint = addSprite(book, "star", "OVERLAY", 3, { 1, 0.95, 0.8 }, "ADD", true)
+ 		book.glint:Hide()
++		book.glint.wuberShown = false
+ 		book.motes = {}
+ 		for i = 1, 3 do
+ 			local m = addSprite(book, "spark", "OVERLAY", 2, i == 2 and C.gold or C.magenta, "ADD", true)
+ 			m:Hide()
++			m.wuberShown = false
+ 			book.motes[i] = m
+ 		end
+ 		book.extra = crownExtra
