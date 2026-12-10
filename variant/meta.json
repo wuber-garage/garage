@@ -1,0 +1,7 @@
+{
+ "id": "20261210-073313-73",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Core/Runtime.lua",
+ "idea": "Cache W.UnitName, W.InCombat, W.InGroup, and W.InInstance only for the duration of a single OnEvent, W.After, W.Every, or W.Fire dispatch (clearing on exit, W.Try, or nested OnEvent) to avoid repeated",
+ "added_so_far": 0
+}
