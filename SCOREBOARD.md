@@ -1,9 +1,17 @@
 # Scoreboard
 
-Goal calls-and-messages: 48 tries, 0 kept. Goal memory before it: 13 tries, 0 kept.
+Goal calls-and-messages: 56 tries, 0 kept. Goal memory before it: 13 tries, 0 kept.
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-10 07:38 UTC | calls-and-messages | Wuber/UI/Window.lua | rejected | calls_driver 570572.5, 570135.7; calls_rider 346446.0, 345073.5; msg_bytes 309.6, 309.6 | In `UI.HeadHit` and `cutOff`, defer reading `win`'s rect until a control is visible, stop `cutOff`'s parent walk at `ui.win`, and skip `top:GetWidth()` and `UI. | no session's calls lower by 3% and message bytes not lower by 5% (driver 570572.5 -> 570135.7, rider 346446 -> 345073.5) |
+| 2026-12-10 07:38 UTC | calls-and-messages | Wuber/UI/Driver/Rows.lua | rejected |  | Pre-check candidate status forms against r.what's width with T.TextWidth in pickWhat (and pass the first form's text to layRow) so D.PaintRow and D.PaintRaidRow | own tests differ: {'passed': 7, 'failed': 1, 'pending': 0, 'skipped': 82}, untouched {'passed': 8, 'failed': 0, 'pending': 0, 'skipped': 82} |
+| 2026-12-10 07:38 UTC | calls-and-messages | Wuber/Theme/Tokens.lua | rejected | calls_driver 570572.5, 559441.3; calls_rider 346446.0, 344444.1; msg_bytes 309.6, 309.6 | Skip redundant `SetVertexColor`, `SetAlpha`, `Show`/`Hide`, and `SetWidth` game calls in `Slice` and `Pill3` when the resolved color, alpha, visibility, or heig | no session's calls lower by 3% and message bytes not lower by 5% (driver 570572.5 -> 559441.3, rider 346446 -> 344444.1) |
+| 2026-12-10 07:38 UTC | calls-and-messages | Wuber/Core/Runtime.lua | promising | calls_driver 570572.5, 527863.3; calls_rider 346446.0, 340705.4; msg_bytes 309.6, 309.6 | Cache W.UnitName, W.InCombat, W.InGroup, and W.InInstance only for the duration of a single OnEvent, W.After, W.Every, or W.Fire dispatch (clearing on exit, W.T | calls_driver 570572.5 -> 527863.3 a minute |
+| 2026-12-10 07:33 UTC | calls-and-messages | Wuber/UI/Minimap.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-10 07:32 UTC | calls-and-messages | Wuber/UI/Map/Map.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-10 07:32 UTC | calls-and-messages | Wuber/Core/Places.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-10 07:31 UTC | calls-and-messages | Wuber/Drive/Core.lua | rejected |  | none | none: the helper found nothing to change |
 | 2026-12-10 07:30 UTC | calls-and-messages | Wuber/Theme/Tokens.lua | rejected | calls_driver 570572.5, 536797.6; calls_rider 346446.0, 346446.0; msg_bytes 309.6, 309.6 | Cache immutable widget `GetObjectType()` results per object in `T.Try` to eliminate ~33,800 redundant `GetObjectType` game calls per minute. | suite part 23: 188 passed, 1 failed; untouched 189 passed, 0 failed |
 | 2026-12-10 07:04 UTC | calls-and-messages | Wuber/Theme/Forms.lua | rejected | calls_driver 570572.5, 570665.8; calls_rider 346446.0, 346446.0; msg_bytes 309.6, 309.6 | Defer `T.Scroll:Snap()` (and its `collectRows` tree walk and `Resnap` work) while the scroll frame is hidden, flushing when it becomes visible or when its rows/ | calls_driver rose from 570572.5 to 570665.8 |
 | 2026-12-10 07:04 UTC | calls-and-messages | Wuber/UI/Minimap.lua | rejected | calls_driver 570572.5, 567638.6; calls_rider 346446.0, 343996.4; msg_bytes 309.6, 309.6 | Use WoW's multi-return geometry getters `GetRect()` in `boxOf` and `GetSize()` in `dodgeAngle` (with fallbacks to `GetLeft`/`GetRight`/`GetBottom`/`GetTop` and  | no session's calls lower by 3% and message bytes not lower by 5% (driver 570572.5 -> 567638.6, rider 346446 -> 343996.4) |

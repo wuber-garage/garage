@@ -1,5 +1,5 @@
 {
- "tries": 48,
+ "tries": 56,
  "kept": 0,
  "history": [
   {
@@ -1597,6 +1597,125 @@
     }
    },
    "when": "2026-12-10 07:30 UTC"
+  },
+  {
+   "id": "20261210-073158-74",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Drive/Core.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-10 07:31 UTC"
+  },
+  {
+   "id": "20261210-073217-76",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Core/Places.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-10 07:32 UTC"
+  },
+  {
+   "id": "20261210-073254-77",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Map/Map.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-10 07:32 UTC"
+  },
+  {
+   "id": "20261210-073321-75",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Minimap.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-10 07:33 UTC"
+  },
+  {
+   "id": "20261210-073313-73",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Core/Runtime.lua",
+   "idea": "Cache W.UnitName, W.InCombat, W.InGroup, and W.InInstance only for the duration of a single OnEvent, W.After, W.Every, or W.Fire dispatch (clearing on exit, W.Try, or nested OnEvent) to avoid repeated",
+   "result": "promising",
+   "why": "calls_driver 570572.5 -> 527863.3 a minute",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 527863.3
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 340705.4
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 07:38 UTC"
+  },
+  {
+   "id": "20261210-073341-70",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Theme/Tokens.lua",
+   "idea": "Skip redundant `SetVertexColor`, `SetAlpha`, `Show`/`Hide`, and `SetWidth` game calls in `Slice` and `Pill3` when the resolved color, alpha, visibility, or height is unchanged.",
+   "result": "reject",
+   "why": "no session's calls lower by 3% and message bytes not lower by 5% (driver 570572.5 -> 559441.3, rider 346446 -> 344444.1)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 559441.3
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 344444.1
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 07:38 UTC"
+  },
+  {
+   "id": "20261210-073349-72",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Rows.lua",
+   "idea": "Pre-check candidate status forms against r.what's width with T.TextWidth in pickWhat (and pass the first form's text to layRow) so D.PaintRow and D.PaintRaidRow skip redundant SetText, GetWidth, and I",
+   "result": "reject",
+   "why": "own tests differ: {'passed': 7, 'failed': 1, 'pending': 0, 'skipped': 82}, untouched {'passed': 8, 'failed': 0, 'pending': 0, 'skipped': 82}",
+   "scores": {},
+   "when": "2026-12-10 07:38 UTC"
+  },
+  {
+   "id": "20261210-073409-71",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Window.lua",
+   "idea": "In `UI.HeadHit` and `cutOff`, defer reading `win`'s rect until a control is visible, stop `cutOff`'s parent walk at `ui.win`, and skip `top:GetWidth()` and `UI.HeadRoom` calls when `inset`/`rinset` ar",
+   "result": "reject",
+   "why": "no session's calls lower by 3% and message bytes not lower by 5% (driver 570572.5 -> 570135.7, rider 346446 -> 345073.5)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 570135.7
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 345073.5
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 07:38 UTC"
   }
  ],
  "goal": "calls-and-messages",
