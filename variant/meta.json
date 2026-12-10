@@ -1,0 +1,7 @@
+{
+ "id": "20261210-033538-20",
+ "goal": "memory",
+ "file": "Wuber/UI/Window.lua",
+ "idea": "Eliminate the per-call closure and per-frame child table allocations in `backButtons` (called every second via `UI.RefreshNow` -> `UI.HeadPush` -> `UI.HeadHit`) by walking `GetChildren()` varargs dire",
+ "added_so_far": 0
+}
