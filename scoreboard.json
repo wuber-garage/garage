@@ -1,5 +1,5 @@
 {
- "tries": 5,
+ "tries": 9,
  "kept": 0,
  "history": [
   {
@@ -115,6 +115,82 @@
     }
    },
    "when": "2026-12-10 03:17 UTC"
+  },
+  {
+   "id": "20261210-031914-6",
+   "goal": "memory",
+   "file": "Wuber/Theme/Tokens.lua",
+   "idea": "Avoid allocating three temporary tables per call in `Box.leans` by inspecting `pcall` return values directly with `select`.",
+   "result": "reject",
+   "why": "no score lower by 1% and 200 KB a minute",
+   "scores": {
+    "driver_own": {
+     "untouched": 25403,
+     "variant": 25403
+    },
+    "rider_own": {
+     "untouched": 16070,
+     "variant": 15987
+    }
+   },
+   "when": "2026-12-10 03:26 UTC"
+  },
+  {
+   "id": "20261210-031954-7",
+   "goal": "memory",
+   "file": "Wuber/Theme/Tokens.lua",
+   "idea": "Avoid temporary string concatenations (`cur .. \" \" .. word`) and redundant `gsub` calls in `measureAt`, `lineCount`, and `wraps` by computing raw unscaled text widths once per word and skipping `gsub`",
+   "result": "reject",
+   "why": "no score lower by 1% and 200 KB a minute",
+   "scores": {
+    "driver_own": {
+     "untouched": 25403,
+     "variant": 25403
+    },
+    "rider_own": {
+     "untouched": 16070,
+     "variant": 16069
+    }
+   },
+   "when": "2026-12-10 03:26 UTC"
+  },
+  {
+   "id": "20261210-032025-8",
+   "goal": "memory",
+   "file": "Wuber/Theme/Tokens.lua",
+   "idea": "Replace the five per-instance method wrapper closures allocated in `T.Text` with shared file-level functions that read the original methods from fields on the font string.",
+   "result": "reject",
+   "why": "no score lower by 1% and 200 KB a minute",
+   "scores": {
+    "driver_own": {
+     "untouched": 25403,
+     "variant": 25404
+    },
+    "rider_own": {
+     "untouched": 16070,
+     "variant": 16071
+    }
+   },
+   "when": "2026-12-10 03:26 UTC"
+  },
+  {
+   "id": "20261210-032043-9",
+   "goal": "memory",
+   "file": "Wuber/Theme/Tokens.lua",
+   "idea": "Replace the per-instance `SetTextColor` and `SetVertexColor` wrapper closures created in `T.Text` and `trackVertex` with two shared file-level functions that read the original methods from `self.wuber",
+   "result": "reject",
+   "why": "no score lower by 1% and 200 KB a minute",
+   "scores": {
+    "driver_own": {
+     "untouched": 25403,
+     "variant": 25402
+    },
+    "rider_own": {
+     "untouched": 16070,
+     "variant": 16069
+    }
+   },
+   "when": "2026-12-10 03:26 UTC"
   }
  ]
 }
