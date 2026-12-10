@@ -1,0 +1,49 @@
+"""Builds the prompt for the coding agent. Only files of the source copy (or its winners/) may go into it."""
+import os
+
+# folder names that never go to an agent, wherever they are (a name that starts with one counts too)
+NEVER = ("secrets", "wuber-private")
+
+
+class Refused(Exception):
+    """A path that must not be sent to the agent."""
+
+
+def safe_path(root, rel):
+    """The full path of rel inside root, or Refused."""
+    parts = rel.replace("\\", "/").split("/")
+    if os.path.isabs(rel) or ":" in rel or not parts[0] or ".." in parts:
+        raise Refused("not a path inside the source copy: %s" % rel)
+    base = os.path.realpath(root)
+    full = os.path.realpath(os.path.join(base, rel))
+    try:
+        inside = os.path.commonpath([os.path.normcase(base), os.path.normcase(full)]) == os.path.normcase(base)
+    except ValueError:  # another drive
+        inside = False
+    if not inside:
+        raise Refused("outside the source copy: %s" % rel)
+    for part in full.replace("\\", "/").lower().split("/"):
+        if part.startswith(NEVER):
+            raise Refused("never sent to an agent: %s" % rel)
+    return full
+
+
+def current_text(repo, source_tree, rel):
+    """The file's best version so far: winners/ if it has one, else the pinned source."""
+    path = safe_path(source_tree, rel)  # checked first, also when a winner is used
+    winners = os.path.join(repo, "winners")
+    if os.path.exists(os.path.join(winners, rel)):
+        path = safe_path(winners, rel)
+    with open(path, "rb") as fh:
+        return fh.read().decode("utf-8", "surrogateescape").replace("\r\n", "\n")
+
+
+def build_prompt(repo, source_tree, rel, ideas=()):
+    """-> (prompt, the target file's text)."""
+    source = current_text(repo, source_tree, rel)
+    with open(os.path.join(repo, "prompt.md"), encoding="utf-8") as fh:
+        page = fh.read()
+    tried = "".join("- %s\n" % i for i in list(ideas)[-5:])
+    prompt = "%s\n\nTarget file: %s\n%s\nThe file as it is now:\n\n%s\n\nSuggest one change, in the answer format above.\n" % (
+        page, rel, "Already tried on this file (do not repeat):\n" + tried if tried else "", source)
+    return prompt, source

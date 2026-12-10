@@ -1,5 +1,6 @@
 {
   "org_file": "<file that holds the organisation name>",
+  "flags_dir": "<folder where the quota and sign-in flags are written>",
   "pause_flags": [
     "<a file that, while it exists, pauses the loop>"
   ],
@@ -18,14 +19,17 @@
       "command": [
         "pi",
         "-p",
+        "--provider",
+        "google-ai-ultra",
+        "--model",
+        "gemini-4-hydrogen",
         "--no-session",
         "--no-extensions",
         "--no-mcp",
         "--no-skills",
         "--no-context-files",
         "--no-approve",
-        "--tools",
-        "read,grep,find,ls",
+        "--no-tools",
         "@{prompt_file}",
         "Do what the attached file says."
       ],
@@ -39,7 +43,7 @@
         "--model",
         "sonnet",
         "--tools",
-        "Read,Grep,Glob",
+        "",
         "--strict-mcp-config"
       ],
       "stdin": true,

@@ -32,6 +32,14 @@ The garage is paused. Say **"resume garage"** in the chat (that removes the paus
 A small minimised window opens. `check.cmd` shows whether it is paused, whether Wuber's tests are busy
 (the garage waits while they are), and which coding agent it found: Pi first, Claude if Pi fails.
 
+## If it stops by itself
+
+Look in the jobs "flags" folder.
+
+- `garage-quota.flag`: the monthly allowance of Pi's Google plan is used up (or it stayed limited through 5 retries,
+  one a minute). It does not switch to Claude. Start it again when the allowance is back.
+- `garage-relogin.flag`: Pi's sign-in expired. Open Pi, run `/login`, then double-click `start.cmd`.
+
 ## Stopping
 
 Say **"pause garage"** in the chat, or make an empty file called `evolve-stop.flag` in the jobs "flags" folder.

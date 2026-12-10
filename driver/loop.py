@@ -21,13 +21,16 @@ import tempfile
 import time
 
 from scorer import rules
-from . import answer
+from . import agent_errors, answer, prompting
 
 REPO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROTECTED_OWNER = "wuberaddon"
 WATCHED_REPO = "WuberAddon/wuber"
 BUSY_STATES = ("queued", "in_progress", "waiting", "pending", "requested")
 STALE_RUN_HOURS = 24
+PILOT_PROVIDER = "google-ai-ultra"
+BURST_WAIT_SECONDS = 60
+BURST_RETRIES = 5
 
 
 class Stop(Exception):
@@ -36,6 +39,10 @@ class Stop(Exception):
 
 class Paused(Exception):
     """A pause or stop flag exists."""
+
+
+class Skip(Exception):
+    """This variant is given up; the loop goes on."""
 
 
 def sh(cmd, cwd=None, stdin=None, env=None, timeout=600):
@@ -295,6 +302,41 @@ class Driver:
 
     # ---- the coding agent
 
+    def stop_with_flag(self, name, message):
+        """Leaves a flag file for the maintainer (added to, never overwritten) and ends the loop."""
+        folder = self.cfg.get("flags_dir") or os.path.dirname(self.cfg["org_file"])
+        os.makedirs(folder, exist_ok=True)
+        path = os.path.join(folder, name)
+        with open(path, "a", encoding="utf-8", errors="replace") as fh:
+            fh.write("%s %s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), message))
+        raise Stop("%s (see %s)" % (message, path))
+
+    def run_agent(self, agent, cmd, prompt):
+        """Runs one agent. The pilot's own errors are handled here: they never fall through to the next agent."""
+        retries = 0
+        while True:
+            self.check_pause()
+            code, out, err = self.run(cmd, cwd=self.cfg["source_tree"], stdin=prompt if agent.get("stdin") else None,
+                                      timeout=agent.get("timeout_seconds", 900))
+            kind = agent_errors.classify(code, out, err) if PILOT_PROVIDER in agent["command"] else None
+            said = " ".join((err.strip() or out.strip()).split())[-400:]
+            if kind == agent_errors.BURST and retries < BURST_RETRIES:
+                retries += 1
+                self.log("agent %s: burst limit, retry %d of %d in %d s" % (
+                    agent["name"], retries, BURST_RETRIES, BURST_WAIT_SECONDS))
+                self.nap(BURST_WAIT_SECONDS)
+                continue
+            if kind == agent_errors.BURST:
+                self.stop_with_flag("garage-quota.flag", "still limited after %d retries, variant skipped: %s" % (
+                    BURST_RETRIES, said))
+            if kind == agent_errors.QUOTA:
+                self.stop_with_flag("garage-quota.flag", "monthly allowance reached: %s" % said)
+            if kind == agent_errors.SIGNIN:
+                self.stop_with_flag("garage-relogin.flag", "sign-in expired, run /login in Pi: %s" % said)
+            if kind == agent_errors.UNSUPPORTED:
+                raise Skip("agent %s: unsupported request: %s" % (agent["name"], said))
+            return code, out, err
+
     def ask_agent(self, prompt):
         """Tries each configured agent command in order. -> its answer text."""
         work = os.path.join(self.cfg["state_dir"], "agent")
@@ -308,30 +350,20 @@ class Driver:
                 self.log("agent %s: not installed" % agent["name"])
                 continue
             cmd = [exe] + [a.replace("{prompt_file}", prompt_file) for a in agent["command"][1:]]
-            code, out, err = self.run(cmd, cwd=self.cfg["source_tree"], stdin=prompt if agent.get("stdin") else None,
-                                      timeout=agent.get("timeout_seconds", 900))
+            code, out, err = self.run_agent(agent, cmd, prompt)
             if code == 0 and out.strip():
                 return out
             self.log("agent %s failed (%d): %s" % (agent["name"], code, err.strip()[-200:]))
         raise Stop("no coding agent gave an answer")
 
-    def current_text(self, rel):
-        """The file's best version so far: winners/ if it has one, else the pinned source."""
-        winner = os.path.join(self.repo, "winners", rel)
-        path = winner if os.path.exists(winner) else os.path.join(self.cfg["source_tree"], rel)
-        with open(path, "rb") as fh:
-            return fh.read().decode("utf-8", "surrogateescape").replace("\r\n", "\n")
-
     def make_variant(self, goal, entry, state):
         """-> (pending, new file text) or (pending, None) when the answer is refused before any push."""
         rel = entry["path"]
         f = file_state(state, rel)
-        source = self.current_text(rel)
-        with open(os.path.join(self.repo, "prompt.md"), encoding="utf-8") as fh:
-            page = fh.read()
-        tried = "".join("- %s\n" % i for i in f["ideas"][-5:])
-        prompt = "%s\n\nTarget file: %s\n%s\nThe file as it is now:\n\n%s\n\nSuggest one change, in the answer format above.\n" % (
-            page, rel, "Already tried on this file (do not repeat):\n" + tried if tried else "", source)
+        try:
+            prompt, source = prompting.build_prompt(self.repo, self.cfg["source_tree"], rel, f["ideas"])
+        except prompting.Refused as e:
+            raise Stop("refused to build the prompt: %s" % e)
         self.check_pause()
         idea, edits, refused = answer.parse_answer(self.ask_agent(prompt), rel, source)
         vid = "%s-%d" % (time.strftime("%Y%m%d-%H%M%S", time.gmtime()), state["tries"] + 1)
@@ -450,7 +482,11 @@ class Driver:
             self.wait_for_quiet()  # before the agent too: no use writing a change we cannot push
             state["tries_today"] += 1
             self.save_state(state)
-            pending, text = self.make_variant(goal, entry, state)
+            try:
+                pending, text = self.make_variant(goal, entry, state)
+            except Skip as e:
+                self.log("skipped the variant: %s" % e)
+                return "skip"
             pending["added_so_far"] = file_state(state, entry["path"])["added"]
             if text is not None:
                 sha = self.commit_variant(pending, text)

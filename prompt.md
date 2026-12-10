@@ -2,7 +2,7 @@
 
 You work on one Lua file of a World of Warcraft addon (Lua 5.1). Suggest **one** small change to that file so the addon's own code makes less garbage in memory: fewer new tables, strings and closures, above all in code that runs often.
 
-You can only read and search. You cannot write files or run anything. You may read `Wuber/**` and `CODE-RULES.md`; everything else is refused. Give Grep and Glob a path such as `Wuber`. Be economical: read what you need, then answer.
+You have no tools: you cannot read other files, write or run anything. Work from the target file below, then answer.
 
 ## Rules for the change
 
