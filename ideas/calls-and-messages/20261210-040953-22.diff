@@ -1,0 +1,101 @@
+--- a/Wuber/Theme/Tokens.lua
++++ b/Wuber/Theme/Tokens.lua
+@@ -253,6 +253,7 @@
+ 		if px then
+ 			local wasFitting = fs.wuberFitting
+ 			fs.wuberFitting = true
++			fs.wuberFontBase = nil
+ 			pcall(T.SetFont, fs, px, weight)
+ 			fs.wuberFitting = wasFitting
+ 			local ok, text = pcall(fs.GetText, fs)
+@@ -351,37 +352,65 @@
+ 	local okSet, res = pcall(method, eb, "SetFontObject", obj)
+ 	if not okSet or res == MISSING then return false end
+ 	eb.wuberOwnFont = obj
++	eb.wuberFontBase, eb.wuberFontPath, eb.wuberFontSpace, eb.wuberFontShadow = nil, nil, nil, nil
+ 	return true
+ end
+ 
+ function T.SetFont(fs, size, weight)
+ 	local px = fontSize(size)
+ 	if type(size) == "string" and not weight then weight = T.WEIGHT[size] end
++	local w = weight or "medium"
++	local isTbl = type(fs) == "table"
+ 	-- remembered for fitting: the size asked for (base) and the size drawn now
+-	if type(fs) == "table" then
+-		fs.wuberPx, fs.wuberWeight = px, weight or "medium"
++	if isTbl then
++		fs.wuberPx, fs.wuberWeight = px, w
+ 		if not fs.wuberFitting then fs.wuberBase = px end
+ 		T.allText[fs] = true
+ 	end
+ 	-- Arial Narrow runs small next to Inter: a touch larger keeps the layout
+-	local draw = (type(fs) == "table" and fs.wuberFlat) and px or drawn(px)
+-	local base = setFile(fs, T.FONT, math.floor(draw * 1.12 + 0.5))
+-	if not base then
+-		local font = GameFontNormal or GameFontHighlight
+-		if font then Try(fs, "SetFontObject", font) end
+-	end
+-	if T.poppins ~= false then
+-		pcall(method, fs, "SetFont", T.FONTS[weight or "medium"] or T.FONTS.medium, draw, "")
++	local draw = (isTbl and fs.wuberFlat) and px or drawn(px)
++	local basePx = math.floor(draw * 1.12 + 0.5)
++	local poppins = T.poppins ~= false
++	local needBase = not isTbl or fs.wuberFontBase ~= T.FONT or fs.wuberFontBasePx ~= basePx
++		or (not poppins and fs.wuberFontPath ~= false)
++	if needBase then
++		local base = setFile(fs, T.FONT, basePx)
++		if not base then
++			local font = GameFontNormal or GameFontHighlight
++			if font then Try(fs, "SetFontObject", font) end
++			if isTbl then fs.wuberFontSpace, fs.wuberFontShadow = nil, nil end
++		end
++		if isTbl then
++			fs.wuberFontBase = base and T.FONT or nil
++			fs.wuberFontBasePx = base and basePx or nil
++		end
++	end
++	if poppins then
++		local fontPath = T.FONTS[w] or T.FONTS.medium
++		if needBase or fs.wuberFontPath ~= fontPath or fs.wuberFontDraw ~= draw then
++			pcall(method, fs, "SetFont", fontPath, draw, "")
++			if isTbl then fs.wuberFontPath, fs.wuberFontDraw = fontPath, draw end
++		end
++	elseif isTbl then
++		fs.wuberFontPath, fs.wuberFontDraw = false, draw
+ 	end
+ 	-- (design round 1) wrapped lines get air: set with the font, so a refit at another size keeps it in step
+-	Try(fs, "SetSpacing", math.floor(draw * T.LEADING + 0.5))
++	local spacing = math.floor(draw * T.LEADING + 0.5)
++	if not isTbl or fs.wuberFontSpace ~= spacing then
++		Try(fs, "SetSpacing", spacing)
++		if isTbl then fs.wuberFontSpace = spacing end
++	end
+ 	-- no shadow on text inside the phone; text over the game world (T.WorldText) keeps one
+-	if type(fs) == "table" and fs.wuberWorld then
+-		Try(fs, "SetShadowOffset", 1, -1)
+-		Try(fs, "SetShadowColor", 0, 0, 0, 0.45)
+-	else
+-		Try(fs, "SetShadowOffset", 0, 0)
+-		Try(fs, "SetShadowColor", 0, 0, 0, 0)
++	local world = (isTbl and fs.wuberWorld) and true or false
++	if not isTbl or fs.wuberFontShadow ~= world then
++		if world then
++			Try(fs, "SetShadowOffset", 1, -1)
++			Try(fs, "SetShadowColor", 0, 0, 0, 0.45)
++		else
++			Try(fs, "SetShadowOffset", 0, 0)
++			Try(fs, "SetShadowColor", 0, 0, 0, 0)
++		end
++		if isTbl then fs.wuberFontShadow = world end
+ 	end
+ end
+ 
+@@ -390,6 +419,7 @@
+ function T.WorldText(fs)
+ 	if type(fs) ~= "table" then return fs end
+ 	fs.wuberWorld = true
++	fs.wuberFontShadow = true
+ 	Try(fs, "SetShadowOffset", 1, -1)
+ 	Try(fs, "SetShadowColor", 0, 0, 0, 0.45)
+ 	return fs

@@ -1,0 +1,63 @@
+--- a/Wuber/Theme/Forms.lua
++++ b/Wuber/Theme/Forms.lua
+@@ -1580,23 +1580,52 @@
+ 	end
+ 	f.label = T.Text(f, opts.size or "sub", litText(fill0, opts.text or "white"), "LEFT", opts.weight or "medium")
+ 	f.label:SetPoint("LEFT", f, "LEFT", lead, 0)
+-	f.lead, f.pad, f.minW = lead, pad, opts.min or 0
++	f.lead, f.pad, f.minW, f.tagW = lead, pad, opts.min or 0, 60
+ 	f.fillColour, f.textColour, f.iconColour = fill0, opts.text or "white", opts.iconColour or opts.text or "white"
++	f.fillKey = fill0
++	f.fillR, f.fillG, f.fillB, f.fillA = T.RGB(fill0)
++	f.textR, f.textG, f.textB, f.textA = T.RGB(litText(fill0, f.textColour))
++	if f.icon then f.iconR, f.iconG, f.iconB, f.iconA = T.RGB(litText(fill0, f.iconColour)) end
+ 	function f.SetTag(self, t, fill, tc)
+ 		t = t or ""
+-		if fill then self.fillColour = fill self.fill:SetColor(fill) end
++		if fill then
++			self.fillColour = fill
++			local r, g, b, a = T.RGB(fill)
++			if fill ~= self.fillKey or r ~= self.fillR or g ~= self.fillG or b ~= self.fillB or a ~= self.fillA then
++				self.fillKey, self.fillR, self.fillG, self.fillB, self.fillA = fill, r, g, b, a
++				self.fill:SetColor(fill)
++			end
++		end
+ 		if tc then self.textColour = tc end
+ 		if fill or tc then
+-			self.label:SetTextColor(T.RGB(litText(self.fillColour, self.textColour)))
+-			if self.icon then self.icon:SetVertexColor(T.RGB(litText(self.fillColour, self.iconColour))) end
++			local r, g, b, a = T.RGB(litText(self.fillColour, self.textColour))
++			if r ~= self.textR or g ~= self.textG or b ~= self.textB or a ~= self.textA then
++				self.textR, self.textG, self.textB, self.textA = r, g, b, a
++				self.label:SetTextColor(r, g, b, a)
++			end
++			if self.icon then
++				local ir, ig, ib, ia = T.RGB(litText(self.fillColour, self.iconColour))
++				if ir ~= self.iconR or ig ~= self.iconG or ib ~= self.iconB or ia ~= self.iconA then
++					self.iconR, self.iconG, self.iconB, self.iconA = ir, ig, ib, ia
++					self.icon:SetVertexColor(ir, ig, ib, ia)
++				end
++			end
+ 		end
+ 		if self.label.wuberText ~= t then self.label:SetText(t) end -- (the same words are not set again)
+-		local tw = T.TextWidth(self.label, t)
+-		if not tw or tw <= 0 then tw = #t * 6 end
+-		self:SetWidth(math.max(self.minW, math.floor(self.lead + tw + self.pad + 0.5)))
++		local epoch = T.textEpoch or 0
++		if self.tagText ~= t or self.tagEpoch ~= epoch then
++			self.tagText, self.tagEpoch = t, epoch
++			local tw = T.TextWidth(self.label, t)
++			if not tw or tw <= 0 then tw = #t * 6 end
++			local w = math.max(self.minW, math.floor(self.lead + tw + self.pad + 0.5))
++			if w ~= self.tagW then
++				self.tagW = w
++				self:SetWidth(w)
++			end
++		end
+ 	end
+ 	function f.SetChosen(self, on)
+-		self:SetTag(self.label:GetText(), on and "accent" or "card", on and "ink" or "muted")
++		self:SetTag(self.label.wuberText or self.label:GetText(), on and "accent" or "card", on and "ink" or "muted")
+ 	end
+ 	f:SetTag(text)
+ 	return f

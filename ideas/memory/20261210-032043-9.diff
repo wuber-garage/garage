@@ -1,0 +1,64 @@
+--- a/Wuber/Theme/Tokens.lua
++++ b/Wuber/Theme/Tokens.lua
+@@ -1446,22 +1446,33 @@
+ 	return list
+ end
+ 
++local function wrapSetTextColor(self, r, g, b, a)
++	if rgbMatches(r, g, b, a) then
++		self.wuberColor, self.wuberAlpha = rgbLast.token, rgbLast.alpha
++	else
++		self.wuberColor, self.wuberAlpha = nil, nil
++	end
++	return self.wuberRawSetColor(self, r, g, b, a)
++end
++
++local function wrapSetVertexColor(self, r, g, b, a)
++	if rgbMatches(r, g, b, a) then
++		self.wuberColor, self.wuberAlpha = rgbLast.token, rgbLast.alpha
++	else
++		self.wuberColor, self.wuberAlpha = nil, nil
++	end
++	return self.wuberRawSetVertex(self, r, g, b, a)
++end
++
+ local origText = T.Text
+ function T.Text(parent, size, colour, justify, weight, layer)
+ 	local fs = origText(parent, size, colour, justify, weight, layer)
+ 	local col = colour or "white"
+ 	if type(col) == "string" and T.C[col] then fs.wuberColor = col end
+ 	local rawSetColor = fs.SetTextColor
+-	if type(rawSetColor) == "function" then
++	if type(rawSetColor) == "function" and rawSetColor ~= wrapSetTextColor then
+ 		fs.wuberRawSetColor = rawSetColor
+-		fs.SetTextColor = function(self, r, g, b, a)
+-			if rgbMatches(r, g, b, a) then
+-				self.wuberColor, self.wuberAlpha = rgbLast.token, rgbLast.alpha
+-			else
+-				self.wuberColor, self.wuberAlpha = nil, nil
+-			end
+-			return rawSetColor(self, r, g, b, a)
+-		end
++		fs.SetTextColor = wrapSetTextColor
+ 	end
+ 	return fs
+ end
+@@ -1470,16 +1481,9 @@
+ 	if type(t) ~= "table" then return end
+ 	if type(col) == "string" and T.C[col] then t.wuberColor = col end
+ 	local rawSet = t.SetVertexColor
+-	if type(rawSet) == "function" then
++	if type(rawSet) == "function" and rawSet ~= wrapSetVertexColor then
+ 		t.wuberRawSetVertex = rawSet
+-		t.SetVertexColor = function(self, r, g, b, a)
+-			if rgbMatches(r, g, b, a) then
+-				self.wuberColor, self.wuberAlpha = rgbLast.token, rgbLast.alpha
+-			else
+-				self.wuberColor, self.wuberAlpha = nil, nil
+-			end
+-			return rawSet(self, r, g, b, a)
+-		end
++		t.SetVertexColor = wrapSetVertexColor
+ 	end
+ 	allIcons[t] = true
+ end

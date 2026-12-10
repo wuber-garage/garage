@@ -1,0 +1,36 @@
+--- a/Wuber/UI/Driver/Rows.lua
++++ b/Wuber/UI/Driver/Rows.lua
+@@ -602,12 +602,14 @@
+ 	-- a place by the row's left or right edge, dy from the middle of its base height (a grown row hangs
+ 	-- its lines from the top, so the first two stay where an ungrown row has them)
+ 	local function put(region, side, dx, dy)
++		local rel = grown > 0 and ("TOP" .. side) or side
++		local py = grown > 0 and (dy - base / 2) or dy
++		if region.laidSide == side and region.laidRel == rel and region.laidX == dx and region.laidY == py then
++			return
++		end
++		region.laidSide, region.laidRel, region.laidX, region.laidY = side, rel, dx, py
+ 		region:ClearAllPoints()
+-		if grown > 0 then
+-			region:SetPoint(side, r, "TOP" .. side, dx, dy - base / 2)
+-		else
+-			region:SetPoint(side, r, side, dx, dy)
+-		end
++		region:SetPoint(side, r, rel, dx, py)
+ 	end
+ 	put(r.disc, "LEFT", 10, 0)
+ 	local moreH = low > 0 and OPT_LOW or OPT_H
+@@ -617,8 +619,11 @@
+ 	-- (HUNT-119) with a chip line under, the right text rides the name's line, clear of the pill
+ 	put(r.right, "RIGHT", -(stacked and 8 or (optW() + 10)), two and 9 or 0)
+ 	put(r.name, "LEFT", x0, two and 9 or 0)
+-	r.what:ClearAllPoints()
+-	r.what:SetPoint("LEFT", r.name, "RIGHT", 0, 0)
++	if r.whatLaid ~= r.name then
++		r.what:ClearAllPoints()
++		r.what:SetPoint("LEFT", r.name, "RIGHT", 0, 0)
++		r.whatLaid = r.name
++	end
+ 	if owesIn then put(r.owes, "LEFT", owesX, two and 9 or 0) end
+ 	for _, p in ipairs(places) do put(p[1], "LEFT", p[2], -11 - lift - (p[3] - 1) * CHIP_LINE) end
+ 	if pass then

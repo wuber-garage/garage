@@ -1,0 +1,25 @@
+--- a/Wuber/Theme/Forms.lua
++++ b/Wuber/Theme/Forms.lua
+@@ -698,8 +698,21 @@
+ 		end
+ 		self:ScrollTo(self.target - d * 60)
+ 	end)
++	local sizeWait = 0
++	if type(s.HookScript) == "function" then
++		s:HookScript("OnSizeChanged", function(self)
++			sizeWait = 0.2
++			if rows and fullH() ~= fullSeen then self:Resnap() end
++		end)
++	end
+ 	s:SetScript("OnUpdate", function(self, elapsed)
+-		if rows and fullH() ~= fullSeen then self:Resnap() end
++		if rows then
++			sizeWait = sizeWait - (tonumber(elapsed) or 0)
++			if sizeWait <= 0 then
++				sizeWait = 0.2
++				if fullH() ~= fullSeen then self:Resnap() end
++			end
++		end
+ 		if self.offset == self.target then return end
+ 		local k = math.min(1, (tonumber(elapsed) or 0) * 14)
+ 		local y = self.offset + (self.target - self.offset) * k

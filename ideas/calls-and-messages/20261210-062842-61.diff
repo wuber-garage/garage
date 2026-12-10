@@ -1,0 +1,33 @@
+--- a/Wuber/Core/Runtime.lua
++++ b/Wuber/Core/Runtime.lua
+@@ -410,10 +410,27 @@
+ 	for i = 1, #list do W.Safe("after combat", list[i]) end
+ end)
+ 
++local inInstance, inInstanceFn
++local function clearInInstance()
++	inInstance, inInstanceFn = nil, nil
++end
++W.On("PLAYER_ENTERING_WORLD", clearInInstance)
++W.On("ZONE_CHANGED_NEW_AREA", clearInInstance)
++W.On("ZONE_CHANGED", clearInInstance)
++W.On("PLAYER_ENTERING_BATTLEGROUND", clearInInstance)
++W.On("LOADING_SCREEN_DISABLED", clearInInstance)
++W.On("PLAYER_LOGIN", clearInInstance)
++
+ function W.InInstance()
+-	if type(IsInInstance) ~= "function" then return false end
+-	local ok, inside = pcall(IsInInstance)
+-	return ok and W.Plain(inside) == true
++	local fn = IsInInstance
++	if type(fn) ~= "function" then return false end
++	if W.loggedIn and inInstance ~= nil and inInstanceFn == fn then return inInstance end
++	local ok, inside = pcall(fn)
++	local res = ok and W.Plain(inside) == true
++	if ok and W.loggedIn then
++		inInstance, inInstanceFn = res, fn
++	end
++	return res
+ end
+ 
+ -- What the game refused this addon (ADDON_ACTION_BLOCKED / _FORBIDDEN): W.blocked[func] = true.

@@ -1,0 +1,72 @@
+--- a/Wuber/UI/Window.lua
++++ b/Wuber/UI/Window.lua
+@@ -348,9 +348,9 @@
+ local headControls = {}
+ local headRight = {} -- (#288) registered controls the strip ends before (its hit rect is cut from the right)
+ -- true when a clipping ancestor of frame cuts the point (x, y) off (the game does not draw or hit it there)
+-local function cutOff(frame, x, y)
++local function cutOff(frame, x, y, stop)
+ 	local p = frame.GetParent and frame:GetParent()
+-	while p do
++	while p and p ~= stop do
+ 		if p.DoesClipChildren and p:DoesClipChildren() then
+ 			local l, r, t, b = N(p:GetLeft()), N(p:GetRight()), N(p:GetTop()), N(p:GetBottom())
+ 			if not (l and r and t and b) or x < l or x > r or y > t or y < b then return true end
+@@ -371,27 +371,42 @@
+ 	local list = {}
+ 	for i = 1, #headControls do list[#list + 1] = headControls[i] end
+ 	backButtons(list)
+-	local wl, wt, wr, wb = N(win:GetLeft()), N(win:GetTop()), N(win:GetRight()), N(win:GetBottom())
++	local wl, wt, wr, wb, gotWin
+ 	local inset, rinset = 0, 0
+-	for _, c in ipairs(list) do
+-		if c.IsVisible and c:IsVisible() and wl and wt and wr and wb then
+-			local l, r, t, b = N(c:GetLeft()), N(c:GetRight()), N(c:GetTop()), N(c:GetBottom())
+-			if l and r and t and b then
+-				local cx, cy = (l + r) / 2, (t + b) / 2
+-				-- counts when it is drawn where it is: its middle is in the window's own rect (a page still sliding in
+-				-- stands far right), not cut off by a clipping ancestor, and in the header zone (a switch that fell to a
+-				-- row of its own is not)
+-				if cx >= wl and cx <= wr and cy <= wt and cy >= wb and cy > wt - HEAD.h and not cutOff(c, cx, cy) then
+-					if headRight[c] then rinset = math.max(rinset, wr - l + HEAD.hitGap)
+-					else inset = math.max(inset, r - wl + HEAD.hitGap) end
++	for i = 1, #list do
++		local c = list[i]
++		if c.IsVisible and c:IsVisible() then
++			if not gotWin then
++				gotWin = true
++				wl, wt, wr, wb = N(win:GetLeft()), N(win:GetTop()), N(win:GetRight()), N(win:GetBottom())
++			end
++			if wl and wt and wr and wb then
++				local l, r, t, b = N(c:GetLeft()), N(c:GetRight()), N(c:GetTop()), N(c:GetBottom())
++				if l and r and t and b then
++					local cx, cy = (l + r) / 2, (t + b) / 2
++					-- counts when it is drawn where it is: its middle is in the window's own rect (a page still sliding in
++					-- stands far right), not cut off by a clipping ancestor, and in the header zone (a switch that fell to a
++					-- row of its own is not)
++					if cx >= wl and cx <= wr and cy <= wt and cy >= wb and cy > wt - HEAD.h and not cutOff(c, cx, cy, win) then
++						if headRight[c] then rinset = math.max(rinset, wr - l + HEAD.hitGap)
++						else inset = math.max(inset, r - wl + HEAD.hitGap) end
++					end
+ 				end
+ 			end
+ 		end
+ 	end
+ 	-- the strip keeps at least HEAD.dragMin to the left of the round buttons: it can always start a drag
+-	local room = math.max(UI.HeadRoom(), UI.HeadRoom("side"))
+-	inset = math.max(0, math.min(inset, (N(top:GetWidth()) or (wr - wl)) - room - HEAD.dragMin))
+-	rinset = math.max(0, math.min(rinset, (N(top:GetWidth()) or (wr - wl)) - inset - HEAD.dragMin))
++	if inset > 0 or rinset > 0 then
++		local tw = N(top:GetWidth()) or (wr - wl)
++		if inset > 0 then
++			local room = UI.HeadRoom()
++			if room == 0 then room = UI.HeadRoom("side") end
++			inset = math.max(0, math.min(inset, tw - room - HEAD.dragMin))
++		end
++		if rinset > 0 then
++			rinset = math.max(0, math.min(rinset, tw - inset - HEAD.dragMin))
++		end
++	end
+ 	if top.wuberHitLeft ~= inset or top.wuberHitRight ~= rinset then
+ 		top.wuberHitLeft, top.wuberHitRight = inset, rinset
+ 		top:SetHitRectInsets(inset, rinset, 0, 0)

@@ -1,0 +1,51 @@
+--- a/Wuber/UI/Driver/Draw.lua
++++ b/Wuber/UI/Driver/Draw.lua
+@@ -1665,10 +1665,23 @@
+ 	if not card then return false, 0 end
+ 	local spec = D.OpenHeaderState()
+ 	if not spec then
++		card._ohKey = nil
+ 		card:Hide()
+ 		return false, 0
+ 	end
+ 	local w = width or SLOT_W
++	local isSmall = small and true or false
++	local poppins = T and T.poppins ~= false
++	local minSz = T and T.SIZE and T.SIZE.caption
++	local inv, fnd = spec.invite == true, spec.find == true
++	if card._ohKey and card._ohW == w and card._ohSmall == isSmall
++		and card._ohKind == spec.kind and card._ohTitle == spec.title and card._ohSub == spec.sub
++		and card._ohInvite == inv and card._ohFind == fnd
++		and card._ohColour == spec.colour and card._ohBorder == spec.border
++		and card._ohPoppins == poppins and card._ohMin == minSz then
++		setShown(card, true)
++		return true, card._ohH
++	end
+ 	card:SetWidth(w)
+ 	if card.border and card.border.SetColor then card.border:SetColor(spec.border) end
+ 	local oneLine = spec.kind ~= "open"
+@@ -1730,6 +1743,10 @@
+ 	hy = hy + padY
+ 	card:SetHeight(hy)
+ 	setShown(card, true)
++	card._ohKey = true
++	card._ohW, card._ohSmall, card._ohKind = w, isSmall, spec.kind
++	card._ohTitle, card._ohSub, card._ohInvite, card._ohFind = spec.title, spec.sub, inv, fnd
++	card._ohColour, card._ohBorder, card._ohPoppins, card._ohMin, card._ohH = spec.colour, spec.border, poppins, minSz, hy
+ 	return true, hy
+ end
+ 
+@@ -1738,8 +1755,11 @@
+ 	if not card then return y end
+ 	local shown, h = D.PaintOpenHeader(card, SLOT_W)
+ 	if not shown then return y end
+-	card:ClearAllPoints()
+-	card:SetPoint("TOPLEFT", v.scroll.content, "TOPLEFT", PAD, -y)
++	if card._ohY ~= y then
++		card._ohY = y
++		card:ClearAllPoints()
++		card:SetPoint("TOPLEFT", v.scroll.content, "TOPLEFT", PAD, -y)
++	end
+ 	return y + h + (h <= 22 and 4 or 8)
+ end
+ 

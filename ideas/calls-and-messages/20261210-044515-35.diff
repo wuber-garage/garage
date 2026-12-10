@@ -1,0 +1,62 @@
+--- a/Wuber/UI/Window.lua
++++ b/Wuber/UI/Window.lua
+@@ -277,18 +277,34 @@
+ -- game's own dialogs that lie over Wuber.
+ -- the round "back" chevrons of the pushed pages (UI.HeadPush's frames): Button children flagged wuberBackArrow (T.RoundButton with the "back" glyph), looked
+ -- for down to four levels (each page makes its own; none has a name to look up)
++local BACK_CACHE_MAX = 64 -- cap on pushed pages cached in backCache
++local backCache, backCacheN = {}, 0
++local function walkBack(f, depth, out)
++	if type(f) ~= "table" or type(f.GetChildren) ~= "function" then return end
++	for _, c in ipairs({ f:GetChildren() }) do
++		if type(c) == "table" and rawget(c, "wuberBackArrow") and type(c.SetFrameStrata) == "function" then
++			out[#out + 1] = c
++		elseif depth < 4 then
++			walkBack(c, depth + 1, out)
++		end
++	end
++end
+ local function backButtons(list)
+-	local function walk(f, depth)
+-		if type(f) ~= "table" or type(f.GetChildren) ~= "function" then return end
+-		for _, c in ipairs({ f:GetChildren() }) do
+-			if type(c) == "table" and rawget(c, "wuberBackArrow") and type(c.SetFrameStrata) == "function" then
+-				list[#list + 1] = c
+-			elseif depth < 4 then
+-				walk(c, depth + 1)
++	for i = 1, #pushed do
++		local p = pushed[i]
++		local cached = backCache[p]
++		if cached then
++			for j = 1, #cached do list[#list + 1] = cached[j] end
++		else
++			local found = {}
++			walkBack(p, 1, found)
++			if #found > 0 and backCacheN < BACK_CACHE_MAX then
++				backCache[p] = found
++				backCacheN = backCacheN + 1
+ 			end
+-		end
+-	end
+-	for i = 1, #pushed do walk(pushed[i], 1) end
++			for j = 1, #found do list[#list + 1] = found[j] end
++		end
++	end
+ 	return list
+ end
+ 
+@@ -403,7 +419,13 @@
+ -- it is visible (Settings and Help count by themselves: ui.settingsOpen). No argument: looks again (a pushed
+ -- page came or went) and says whether any is up.
+ function UI.HeadPush(frame)
+-	if type(frame) == "table" and type(frame.IsVisible) == "function" then pushed[#pushed + 1] = frame end
++	if type(frame) == "table" and type(frame.IsVisible) == "function" then
++		pushed[#pushed + 1] = frame
++		if backCache[frame] then
++			backCache[frame] = nil
++			backCacheN = backCacheN - 1
++		end
++	end
+ 	local any = ui.settingsOpen == true
+ 	if not any then
+ 		for i = 1, #pushed do

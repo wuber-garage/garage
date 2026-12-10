@@ -1,0 +1,115 @@
+--- a/Wuber/Theme/Forms.lua
++++ b/Wuber/Theme/Forms.lua
+@@ -560,6 +560,7 @@
+ 		source = snapOn and function() return s.offset, s.max end or nil })
+ 	s.edgeFade = fd -- (a snap list: the fade is also on s.clip, the frame that clips)
+ 	local rows, stops, maxStop, spare, fullSeen
++	local placed = 0
+ 	local function fullH() return tonumber(Try(s, "GetHeight")) or 0 end
+ 	-- the clip's bottom edge: spare px above the view's own bottom (0: the whole view)
+ 	local function setSpare(n)
+@@ -570,12 +571,15 @@
+ 		clip:SetPoint("TOPLEFT", s, "TOPLEFT", 0, 0)
+ 		clip:SetPoint("BOTTOMRIGHT", s, "BOTTOMRIGHT", 0, n)
+ 	end
+-	local function place(y)
++	local function place(y, quiet)
+ 		s.offset = y
+-		c:ClearAllPoints()
+-		c:SetPoint("TOPLEFT", s, "TOPLEFT", 0, y)
+-		c:SetPoint("RIGHT", s, "RIGHT", 0, 0)
+-		pcall(fd.Update, fd)
++		if y ~= placed then
++			c:ClearAllPoints()
++			c:SetPoint("TOPLEFT", s, "TOPLEFT", 0, y)
++			c:SetPoint("RIGHT", s, "RIGHT", 0, 0)
++			placed = y
++		end
++		if not quiet then pcall(fd.Update, fd) end
+ 	end
+ 	-- the stops: where the page may rest (the top of a row; 0 for the first), and the last one worth reaching (from there the
+ 	-- last row is whole)
+@@ -609,34 +613,46 @@
+ 		end
+ 		return h
+ 	end
+-	local function fitView(y)
+-		local full = fullH()
++	local function sameRows(a, b)
++		if not (a and b) or #a ~= #b then return false end
++		for i = 1, #a do
++			if math.abs(a[i].top - b[i].top) >= 0.001 or math.abs(a[i].bottom - b[i].bottom) >= 0.001 then
++				return false
++			end
++		end
++		return true
++	end
++	local function fitView(y, full)
++		full = full or fullH()
+ 		local h = heightAt(y, full)
+ 		setSpare(h and (full - h) or 0)
+ 	end
+-	function s.Resnap(self)
++	function s.Resnap(self, full)
+ 		if not (snapOn and rows and #rows > 0) then return end
+-		local full = fullH()
++		full = full or fullH()
+ 		if full <= 1 then return end
+ 		fullSeen = full
+ 		build(full)
+ 		local old = self.target
+ 		local y = stops[stopIndex(old)]
+ 		self.target = y
+-		if math.abs(self.offset - old) < 0.5 then place(y) end
+-		fitView(y)
++		if math.abs(self.offset - old) < 0.5 then place(y, true) end
++		fitView(y, full)
+ 		pcall(fd.Update, fd)
+ 	end
+-	function s.SetRows(self, list)
++	function s.SetRows(self, list, full)
+ 		if not snapOn then return end
+-		local was = rows ~= nil
++		local was = rows
+ 		rows = list and #list > 0 and joinRows(list) or nil
+ 		if rows then
+-			self:Resnap()
++			full = full or fullH()
++			if not (fullSeen and full == fullSeen and sameRows(was, rows)) then
++				self:Resnap(full)
++			end
+ 		elseif was then
+ 			stops, maxStop, fullSeen = nil, nil, nil
+ 			setSpare(0)
+-			local view = fullH()
++			local view = full or fullH()
+ 			self.max = math.max(0, (tonumber(Try(c, "GetHeight")) or 0) - view)
+ 			if self.target > self.max then self:ScrollTo(self.max, true) end
+ 			pcall(fd.Update, fd)
+@@ -657,18 +673,20 @@
+ 		return out
+ 	end
+ 	function s.Snap(self)
+-		local list = snapOn and collectRows(c, fullH())
+-		self:SetRows(list)
++		if not snapOn then return end
++		local full = fullH()
++		self:SetRows(collectRows(c, full), full)
+ 	end
+ 	function s.SetContentHeight(self, h)
+ 		h = math.max(1, tonumber(h) or 1)
+ 		c:SetHeight(h)
++		if rows then
++			local full = fullH()
++			if full ~= fullSeen then self:Resnap(full) end
++			return
++		end
+ 		local view = fullH()
+ 		if view <= 0 then view = tonumber(Try(self, "GetHeight")) or h end
+-		if rows then
+-			self:Resnap()
+-			return
+-		end
+ 		self.max = math.max(0, h - view)
+ 		if self.target > self.max then self:ScrollTo(self.max, true) end
+ 		pcall(fd.Update, fd)

@@ -1,5 +1,5 @@
 {
- "tries": 6,
+ "tries": 10,
  "kept": 0,
  "history": [
   {
@@ -2176,6 +2176,46 @@
     }
    },
    "when": "2026-12-10 15:05 UTC"
+  },
+  {
+   "id": "20261210-150718-107",
+   "goal": "desync",
+   "file": "Wuber/Net/Base.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-10 15:07 UTC"
+  },
+  {
+   "id": "20261210-150854-106",
+   "goal": "desync",
+   "file": "Wuber/Net/Requests.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-10 15:08 UTC"
+  },
+  {
+   "id": "20261210-151013-108",
+   "goal": "desync",
+   "file": "Wuber/Drive/Core.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-10 15:10 UTC"
+  },
+  {
+   "id": "20261210-151158-105",
+   "goal": "desync",
+   "file": "Wuber/Net/Rides.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-10 15:11 UTC"
   }
  ],
  "goal": "desync",

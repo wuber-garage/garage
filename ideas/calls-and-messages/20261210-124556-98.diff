@@ -1,0 +1,62 @@
+--- a/Wuber/Core/Runtime.lua
++++ b/Wuber/Core/Runtime.lua
+@@ -54,28 +54,6 @@
+ 	W.Print("|cffff5050error|r in " .. tostring(where) .. ": " .. err)
+ end
+ 
+--- Runs fn(...) and reports an error instead of raising it. Returns ok, results.
+-local function report(where, ok, ...)
+-	if not ok then W.Error(where, (...)) end
+-	return ok, ...
+-end
+-function W.Safe(where, fn, ...)
+-	return report(where, pcall(fn, ...))
+-end
+-
+--- Developer notes that never reach chat: W.Debug(kind, text) keeps the last 40 in
+--- W.debugLog ({ at, kind, text }). the test addon hooks this to log them.
+-W.debugLog = W.debugLog or {}
+-function W.Debug(kind, text)
+-	local log = W.debugLog
+-	log[#log + 1] = { at = type(GetTime) == "function" and GetTime() or 0, kind = tostring(kind), text = tostring(text) }
+-	while #log > 40 do table.remove(log, 1) end
+-end
+-
+----------------------------------------------------------------------------
+--- Timers
+----------------------------------------------------------------------------
+-
+ -- Per-dispatch scratch cache for W.UnitName/InCombat/InGroup/InInstance; cleared on exit, W.Try, or nested OnEvent.
+ -- unitCache is bounded to UNIT_CACHE_MAX (64) entries.
+ local UNIT_CACHE_MAX = 64
+@@ -89,6 +67,30 @@
+ 	cacheDepth = cacheDepth - 1
+ 	if cacheDepth <= 0 then cacheDepth = 0; clearCache() end
+ end
++
++-- Runs fn(...) and reports an error instead of raising it. Returns ok, results.
++local function report(where, ok, ...)
++	endCache()
++	if not ok then W.Error(where, (...)) end
++	return ok, ...
++end
++function W.Safe(where, fn, ...)
++	cacheDepth = cacheDepth + 1
++	return report(where, pcall(fn, ...))
++end
++
++-- Developer notes that never reach chat: W.Debug(kind, text) keeps the last 40 in
++-- W.debugLog ({ at, kind, text }). the test addon hooks this to log them.
++W.debugLog = W.debugLog or {}
++function W.Debug(kind, text)
++	local log = W.debugLog
++	log[#log + 1] = { at = type(GetTime) == "function" and GetTime() or 0, kind = tostring(kind), text = tostring(text) }
++	while #log > 40 do table.remove(log, 1) end
++end
++
++---------------------------------------------------------------------------
++-- Timers
++---------------------------------------------------------------------------
+ 
+ local function runTimer(kind, delay, fn)
+ 	cacheDepth = cacheDepth + 1

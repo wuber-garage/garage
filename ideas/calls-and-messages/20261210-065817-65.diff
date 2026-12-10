@@ -1,0 +1,85 @@
+--- a/Wuber/UI/Map/Map.lua
++++ b/Wuber/UI/Map/Map.lua
+@@ -110,8 +110,8 @@
+ 
+ -- puts every pin where it belongs on the canvas; only does work when the canvas changed size
+ -- or zoom (or when forced)
+-local function Layout(force)
+-	local child = Canvas()
++local function Layout(force, child)
++	child = child or Canvas()
+ 	if not child or used == 0 then return end
+ 	local w, h, s = CanvasMetrics(child)
+ 	if not w then return end
+@@ -222,11 +222,19 @@
+ -- The known place under the cursor on the world map (W.PLACES entry), or nil. A place counts
+ -- within ~26 pixels of its spot; on a city's own map, anywhere. wide = true (a click) also
+ -- takes the nearest place on the zone under the cursor, then the zone's main place.
+-function M.PlaceUnderCursor(wide)
+-	if not MapShown() then return nil end
+-	local child, shown = Canvas(), ShownMapID()
+-	if not (child and shown) then return nil end
+-	local stitched = Stitched()
++function M.PlaceUnderCursor(wide, child, shown, stitched)
++	if not child then
++		if not MapShown() then return nil end
++		child, shown = Canvas(), ShownMapID()
++		if not (child and shown) then return nil end
++		stitched = Stitched()
++	else
++		if not shown then
++			shown = ShownMapID()
++			if not shown then return nil end
++		end
++		if stitched == nil then stitched = Stitched() end
++	end
+ 	local cx, cy, u, v = CursorOnCanvas(child, shown, stitched)
+ 	if not cx then return nil end
+ 	local w, h, s = CanvasMetrics(child)
+@@ -622,15 +630,16 @@
+ end
+ 
+ -- 10 Hz while the map shows: the tag by the cursor and the corner button
+-local function UpdateHover()
+-	local child = Canvas()
++local function UpdateHover(child, shown, stitched)
++	child = child or Canvas()
+ 	if not (child and MapShown() and PinsOn()) then HideHover() return end
+-	local place = M.PlaceUnderCursor(false)
++	local place = M.PlaceUnderCursor(false, child, shown, stitched)
+ 	local now = W.Now()
+ 	local b = CornerButton()
+ 	if place then
+ 		hover.place, hover.at = place, now
+-		local shown, stitched = ShownMapID(), Stitched()
++		shown = shown or ShownMapID()
++		if stitched == nil then stitched = Stitched() end
+ 		local cx, cy = CursorOnCanvas(child, shown, stitched)
+ 		local w, h, s = CanvasMetrics(child)
+ 		local tag = HoverTag(child)
+@@ -790,7 +799,7 @@
+ 	end
+ 	for i = n + 1, used do Release(pins[i]) end
+ 	used = n
+-	Layout(true)
++	Layout(true, child)
+ end
+ 
+ ---------------------------------------------------------------------------
+@@ -803,13 +812,14 @@
+ 	self.wait = 0
+ 	W.Safe("map tick", function()
+ 		local id, st = ShownMapID(), Stitched()
++		local child = Canvas()
+ 		if id ~= lastMap or st ~= lastStitched then
+ 			M.Refresh()
+ 		else
+-			Layout(false)
++			Layout(false, child)
+ 			UpdateRoute()
+ 		end
+-		UpdateHover()
++		UpdateHover(child, id, st)
+ 		PlaceOnlyPill()
+ 		if hover.button and hover.button:IsShown() then PlaceCornerButton(hover.button) end
+ 	end)

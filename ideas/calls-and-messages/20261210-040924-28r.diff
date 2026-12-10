@@ -1,0 +1,69 @@
+--- a/Wuber/Core/Places.lua
++++ b/Wuber/Core/Places.lua
+@@ -292,6 +292,22 @@
+ 	return a, b, c
+ end
+ 
++local function getXY(p)
++	return p:GetXY()
++end
++
++-- Map ID -> city place (whole map is the city) or true (has a town/dungeon); built once from W.PLACES (at most #W.PLACES entries, never grown).
++local spotByMap = {}
++for _, p in ipairs(W.PLACES) do
++	if p.mapID and p.kind ~= "zone" then
++		if p.kind == "city" then
++			if type(spotByMap[p.mapID]) ~= "table" then spotByMap[p.mapID] = p end
++		elseif not spotByMap[p.mapID] then
++			spotByMap[p.mapID] = true
++		end
++	end
++end
++
+ -- The player's map and position on it: mapID, x, y (any may be nil, e.g. in an instance).
+ function W.MyPosition()
+ 	local CM = C_Map
+@@ -300,10 +316,11 @@
+ 	if not mapID then return nil end
+ 	local pos = call(CM.GetPlayerMapPosition, mapID, "player")
+ 	if pos == nil or W.Plain(pos) == nil then return mapID end
+-	local ok, x, y = pcall(function() return pos:GetXY() end)
++	local ok, x, y = pcall(getXY, pos)
+ 	if not ok then return mapID end
+ 	return mapID, num(x), num(y)
+ end
++local myPosition = W.MyPosition
+ 
+ -- Where the player stands, as a destination: the subzone if it is a place ("Ratchet"),
+ -- else the place at the player's map position, else the zone (its place name if it is
+@@ -312,9 +329,27 @@
+ 	local sub = str(call(GetSubZoneText))
+ 	local p = sub and exact(sub)
+ 	if p and p.kind ~= "zone" then return p.name, p end
+-	local mapID, x, y = W.MyPosition()
+-	p = W.PlaceAt(mapID, x, y)
+-	if p then return p.name, p end
++	local mapID, x, y
++	if W.MyPosition ~= myPosition then
++		mapID, x, y = W.MyPosition()
++		p = W.PlaceAt(mapID, x, y)
++		if p then return p.name, p end
++	else
++		local CM = C_Map
++		mapID = type(CM) == "table" and num(call(CM.GetBestMapForUnit, "player")) or nil
++		local spot = mapID and spotByMap[mapID] or nil
++		if type(spot) == "table" then return spot.name, spot end
++		if spot then
++			local pos = call(CM.GetPlayerMapPosition, mapID, "player")
++			if pos ~= nil and W.Plain(pos) ~= nil then
++				local ok, px, py = pcall(getXY, pos)
++				if ok then
++					p = W.PlaceAt(mapID, num(px), num(py))
++					if p then return p.name, p end
++				end
++			end
++		end
++	end
+ 	local zone = str(call(GetRealZoneText)) or str(call(GetZoneText))
+ 	if zone then
+ 		p = exact(zone)

@@ -1,0 +1,84 @@
+--- a/Wuber/Drive/Core.lua
++++ b/Wuber/Drive/Core.lua
+@@ -793,6 +793,7 @@
+ -- a third value, true: "not sure yet", and the callers say nothing about it.
+ local BOOK_WAIT, BOOK_PROBE = 10, 686 -- (686: Shadow Bolt, a Warlock's first spell)
+ local loginAt, bookSig
++local ritualCache -- 1-entry cache (fixed fields, overwritten as a whole; cleared on login and SPELLS_CHANGED)
+ 
+ local function bookReadable()
+ 	local known = rawget(_G, "IsPlayerSpell") or rawget(_G, "IsSpellKnown")
+@@ -808,22 +809,43 @@
+ -- The summoning spell's name for /cast, whether this Warlock knows it, and (when not) whether
+ -- that "no" is too early to trust.
+ function DR.Ritual()
+-	local byId
++	local o = DR.opts()
++	local custom = type(o.ritual) == "string" and o.ritual or ""
++	local infoFn = C_Spell and C_Spell.GetSpellInfo
+ 	local getName = C_Spell and C_Spell.GetSpellName
+-	if type(getName) == "function" then
+-		local ok, n = pcall(getName, DR.RITUAL_ID)
+-		byId = ok and str(n) or nil
+-	end
+-	local o = DR.opts()
+-	local names = { type(o.ritual) == "string" and o.ritual or "", DR.RITUAL_NAME, byId or "" }
+-	for _, n in ipairs(names) do
+-		if knownSpell(n) then return n, true end
+-	end
+-	local doubt = bookDoubt() or nil
+-	for _, n in ipairs(names) do
+-		if n ~= "" then return n, false, doubt end
+-	end
+-	return DR.RITUAL_NAME, false, doubt
++	local c = ritualCache
++	if c and c.custom == custom and c.rName == DR.RITUAL_NAME and c.rId == DR.RITUAL_ID
++		and c.key == W.myKey and c.info == infoFn and c.getName == getName and c.secret == issecretvalue then
++		return c.name, true
++	end
++	local found
++	if knownSpell(custom) then
++		found = custom
++	elseif knownSpell(DR.RITUAL_NAME) then
++		found = DR.RITUAL_NAME
++	else
++		local byId
++		if type(getName) == "function" then
++			local ok, n = pcall(getName, DR.RITUAL_ID)
++			byId = ok and str(n) or nil
++		end
++		if knownSpell(byId) then
++			found = byId
++		else
++			local doubt = bookDoubt() or nil
++			if custom ~= "" then return custom, false, doubt end
++			if type(DR.RITUAL_NAME) == "string" and DR.RITUAL_NAME ~= "" then return DR.RITUAL_NAME, false, doubt end
++			if byId and byId ~= "" then return byId, false, doubt end
++			return DR.RITUAL_NAME, false, doubt
++		end
++	end
++	if loginAt ~= nil then
++		ritualCache = {
++			name = found, custom = custom, rName = DR.RITUAL_NAME, rId = DR.RITUAL_ID,
++			key = W.myKey, info = infoFn, getName = getName, secret = issecretvalue,
++		}
++	end
++	return found, true
+ end
+ 
+ -- Ask again (2 s, 5 s, the end of the window, and SPELLS_CHANGED); screens refresh only when the answer changed.
+@@ -836,9 +858,13 @@
+ 	end
+ end
+ 
+-W.On("SPELLS_CHANGED", askBookAgain)
++W.On("SPELLS_CHANGED", function()
++	ritualCache = nil
++	askBookAgain()
++end)
+ 
+ W.OnLogin(function()
++	ritualCache = nil
+ 	loginAt = GetTime()
+ 	local _, known, doubt = DR.Ritual()
+ 	bookSig = known and "yes" or (doubt and "wait" or "no")

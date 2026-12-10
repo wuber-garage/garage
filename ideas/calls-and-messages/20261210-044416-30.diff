@@ -1,0 +1,28 @@
+--- a/Wuber/Theme/Forms.lua
++++ b/Wuber/Theme/Forms.lua
+@@ -371,10 +371,21 @@
+ 		if self.source then self.fOff, self.fMax = above, above + below end
+ 		paintBar(self, above, below, h)
+ 		local size = math.max(4, math.min(self.size, math.floor(h / 4)))
+-		self.top:SetHeight(size)
+-		self.bottom:SetHeight(size)
+-		self.top:SetShown(above > 1)
+-		self.bottom:SetShown(below > 1)
++		if self.fadeSize ~= size then
++			self.fadeSize = size
++			self.top:SetHeight(size)
++			self.bottom:SetHeight(size)
++		end
++		local showTop = above > 1
++		if self.topShown ~= showTop then
++			self.topShown = showTop
++			self.top:SetShown(showTop)
++		end
++		local showBottom = below > 1
++		if self.bottomShown ~= showBottom then
++			self.bottomShown = showBottom
++			self.bottom:SetShown(showBottom)
++		end
+ 	end
+ 	fd:SetColour(fd.colour)
+ 	if type(T.OnTheme) == "function" then

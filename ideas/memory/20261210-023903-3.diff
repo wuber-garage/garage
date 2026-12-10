@@ -1,0 +1,53 @@
+--- a/Wuber/Drive/Places.lua
++++ b/Wuber/Drive/Places.lua
+@@ -663,17 +663,27 @@
+ 	return type(text) == "string" and text:find("|H%a+[:%d]", 1) ~= nil and text:find("|h", 1, true) ~= nil
+ end
+ 
++local MINE_KW = {} -- reused per DR.PublicWant call; capped at 200 keywords
++
+ function DR.PublicWant(text)
+ 	if type(text) ~= "string" or #text > 160 then return nil end
+ 	if DR.HasGameLink(text) then return nil end
+ 	if text:lower():find("[wuber]", 1, true) then return nil end
+ 	local norm = DR.Norm((text:gsub(">+", " to ")))   -- "org > uc" reads as "org to uc"
+ 	local topic, want, sellish = false, text:find("?", 1, true) ~= nil, false
+-	local mineKw = {}
+-	local o = DR.opts and DR.opts() or {}
+-	for _, kw in ipairs(type(o.keywords) == "table" and o.keywords or {}) do
+-		kw = tostring(kw):lower()
+-		if #kw >= 3 and kw ~= "inv" and kw ~= "invite" and kw ~= "invites" then mineKw[kw] = true end
++	for k in pairs(MINE_KW) do MINE_KW[k] = nil end
++	local o = DR.opts and DR.opts()
++	local kws = type(o) == "table" and type(o.keywords) == "table" and o.keywords or nil
++	if kws then
++		local n = 0
++		for _, kw in ipairs(kws) do
++			kw = tostring(kw):lower()
++			if #kw >= 3 and kw ~= "inv" and kw ~= "invite" and kw ~= "invites" then
++				MINE_KW[kw] = true
++				n = n + 1
++				if n >= 200 then break end
++			end
++		end
+ 	end
+ 	-- (AU24-03) "whisper"/"ready" are seller words only when the line does not ask to buy
+ 	local buyer = false
+@@ -691,7 +701,7 @@
+ 		local isPort = (w == "port" or w == "ports")
+ 		local portOK = not isPort or words[i + 1] == "to" or words[i + 1] == "2" or words[i + 1] == "me"
+ 			or words[i - 1] == "mage" or (words[i + 1] ~= nil and DR.PlaceEntry(words[i + 1]) ~= nil)
+-		if (not isPort and TOPIC[w]) or (isPort and portOK) or summonish(w) or topicish(w) or mineKw[w] then topic = true end
++		if (not isPort and TOPIC[w]) or (isPort and portOK) or summonish(w) or topicish(w) or MINE_KW[w] then topic = true end
+ 		if WANT[w] then want = true end
+ 		if SELLISH[w] then sellish = true end
+ 		for _, p in ipairs(JOINED) do
+@@ -712,7 +722,7 @@
+ 		if norm:find(" %d+ ?[gs] ") or norm:find(" %d+ ?silver ") or norm:find(" %d+ ?gold ") then return nil end
+ 	end
+ 	local function notPlace(w)
+-		return TOPIC[w] or WANT[w] or SELLISH[w] or mineKw[w] or summonish(w) or topicish(w)
++		return TOPIC[w] or WANT[w] or SELLISH[w] or MINE_KW[w] or summonish(w) or topicish(w)
+ 	end
+ 	local mine, others = DR.Mentions(words)
+ 	-- (AUD-47) with several open stations, a place one of them stands at is ours too

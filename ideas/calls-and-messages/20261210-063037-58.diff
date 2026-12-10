@@ -1,0 +1,77 @@
+--- a/Wuber/Theme/Tokens.lua
++++ b/Wuber/Theme/Tokens.lua
+@@ -360,7 +360,10 @@
+ 	-- remembered for fitting: the size asked for (base) and the size drawn now
+ 	if type(fs) == "table" then
+ 		fs.wuberPx, fs.wuberWeight = px, weight or "medium"
+-		if not fs.wuberFitting then fs.wuberBase = px end
++		if not fs.wuberFitting then
++			fs.wuberBase = px
++			fs.wuberSetW = nil
++		end
+ 		T.allText[fs] = true
+ 	end
+ 	-- Arial Narrow runs small next to Inter: a touch larger keeps the layout
+@@ -968,34 +971,57 @@
+ 	Try(fs, "SetJustifyV", "MIDDLE")
+ 	Try(fs, "SetWordWrap", false)
+ 	local setText, setWidth, setWrap, setMax = fs.SetText, fs.SetWidth, fs.SetWordWrap, fs.SetMaxLines
++	local setSize, setFmt = fs.SetSize, fs.SetFormattedText
+ 	if type(setMax) == "function" then
+ 		-- (2.4 fix round 3) T.Fit knows the lines a label may take
+ 		fs.SetMaxLines = function(self, n, ...)
+ 			self.wuberMaxLines = tonumber(n)
++			self.wuberSetW = nil
+ 			return setMax(self, n, ...)
+ 		end
+ 	end
++	if type(setSize) == "function" then
++		fs.SetSize = function(self, w, h, ...)
++			self.wuberSetW = nil
++			return setSize(self, w, h, ...)
++		end
++	end
++	if type(setFmt) == "function" then
++		fs.SetFormattedText = function(self, ...)
++			self.wuberText = nil
++			return setFmt(self, ...)
++		end
++	end
+ 	if type(setWrap) == "function" then
++		fs.wuberWrapVal = false
+ 		fs.SetWordWrap = function(self, on)
+-			setWrap(self, on)
+-			if not self.wuberFitting then
+-				self.wuberWrapOn = on and true or false
++			local v = on and true or false
++			local changed = v ~= self.wuberWrapVal
++			if changed then
++				self.wuberWrapVal = v
++				setWrap(self, on)
++			end
++			if not self.wuberFitting and (changed or v ~= self.wuberWrapOn) then
++				self.wuberWrapOn = v
+ 				T.Fit(self)
+ 			end
+ 		end
+ 	end
+ 	if type(setText) == "function" and type(setWidth) == "function" then
+ 		fs.SetText = function(self, text)
+-			setText(self, text)
+ 			local t = text ~= nil and tostring(text) or ""
+ 			if t ~= self.wuberText then
++				setText(self, text)
+ 				self.wuberText = t
+ 				T.Fit(self)
+ 			end
+ 		end
+ 		fs.SetWidth = function(self, w)
++			local n = tonumber(w)
++			if n ~= nil and n == self.wuberSetW and n == self.wuberRoom and not self.wuberBoxAsks then return end
+ 			setWidth(self, w)
+-			self.wuberRoom = tonumber(w)
++			self.wuberSetW = n
++			self.wuberRoom = n
+ 			T.Fit(self)
+ 		end
+ 	end

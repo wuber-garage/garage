@@ -1,0 +1,83 @@
+--- a/Wuber/UI/Driver/Draw.lua
++++ b/Wuber/UI/Driver/Draw.lua
+@@ -1011,7 +1011,13 @@
+ end
+ 
+ local function hideCards(v, from)
+-	for k = from, #v.qcards do v.qcards[k]:Hide() end
++	for k = from, #v.qcards do
++		local card = v.qcards[k]
++		if card._shown ~= false then
++			card:Hide()
++			card._shown = false
++		end
++	end
+ end
+ 
+ -- segs: { { top, bottom, rows = { row, ... } }, ... } in content units; one card round each, dividers between its rows
+@@ -1019,25 +1025,52 @@
+ 	local c = v.scroll.content
+ 	for k, sg in ipairs(segs) do
+ 		local card = queueCard(v, k)
+-		local lvl = N(sg.rows[1]:GetFrameLevel()) or 1
+-		card:SetFrameLevel(math.max(0, lvl - 1)) -- under the rows (they take the mouse; the card does not)
+-		card:ClearAllPoints()
+-		card:SetPoint("TOPLEFT", c, "TOPLEFT", PAD, -sg.top)
+-		card:SetSize(SLOT_W, math.max(1, sg.bottom - sg.top))
++		local first = sg.rows[1]
++		if card._lvlRow ~= first then
++			local lvl = N(first:GetFrameLevel()) or 1
++			card:SetFrameLevel(math.max(0, lvl - 1)) -- under the rows (they take the mouse; the card does not)
++			card._lvlRow = first
++		end
++		if card._top ~= sg.top then
++			card:ClearAllPoints()
++			card:SetPoint("TOPLEFT", c, "TOPLEFT", PAD, -sg.top)
++			card._top = sg.top
++		end
++		local h = math.max(1, sg.bottom - sg.top)
++		if card._h ~= h then
++			card:SetSize(SLOT_W, h)
++			card._h = h
++		end
+ 		for j = 2, #sg.rows do
+ 			local ln = card.lines[j - 1]
+ 			if not ln then
+ 				ln = T.Line(card, "line", nil, "ARTWORK")
+ 				card.lines[j - 1] = ln
+ 			end
+-			ln:ClearAllPoints()
+-			ln:SetPoint("TOPLEFT", sg.rows[j], "TOPLEFT", 12, 0)
+-			ln:SetPoint("TOPRIGHT", sg.rows[j], "TOPRIGHT", -12, 0)
+-			ln:SetHeight(1)
+-			ln:Show()
+-		end
+-		for j = #sg.rows, #card.lines do card.lines[j]:Hide() end
+-		card:Show()
++			local row = sg.rows[j]
++			if ln._row ~= row then
++				ln:ClearAllPoints()
++				ln:SetPoint("TOPLEFT", row, "TOPLEFT", 12, 0)
++				ln:SetPoint("TOPRIGHT", row, "TOPRIGHT", -12, 0)
++				ln:SetHeight(1)
++				ln._row = row
++			end
++			if ln._shown ~= true then
++				ln:Show()
++				ln._shown = true
++			end
++		end
++		for j = #sg.rows, #card.lines do
++			local ln = card.lines[j]
++			if ln._shown ~= false then
++				ln:Hide()
++				ln._shown = false
++			end
++		end
++		if card._shown ~= true then
++			card:Show()
++			card._shown = true
++		end
+ 	end
+ 	hideCards(v, #segs + 1)
+ end

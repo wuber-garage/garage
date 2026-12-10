@@ -1,0 +1,54 @@
+--- a/Wuber/UI/Minimap.lua
++++ b/Wuber/UI/Minimap.lua
+@@ -29,8 +29,18 @@
+ 
+ local function boxOf(f, ue)
+ 	if not (type(f) == "table" and type(f.IsVisible) == "function" and f:IsVisible()) then return nil end
+-	local l, r, bt, tp, e = N(f:GetLeft()), N(f:GetRight()), N(f:GetBottom()), N(f:GetTop()), N(f:GetEffectiveScale())
+-	if not (l and r and bt and tp and e and ue > 0) then return nil end
++	local l, r, bt, tp
++	if type(f.GetRect) == "function" then
++		local w, h
++		l, bt, w, h = f:GetRect()
++		l, bt, w, h = N(l), N(bt), N(w), N(h)
++		if l and bt and w and h then r, tp = l + w, bt + h end
++	else
++		l, r, bt, tp = N(f:GetLeft()), N(f:GetRight()), N(f:GetBottom()), N(f:GetTop())
++	end
++	if not (l and r and bt and tp and ue > 0) then return nil end
++	local e = N(f:GetEffectiveScale())
++	if not e then return nil end
+ 	local k = e / ue
+ 	return { l * k, r * k, bt * k, tp * k }
+ end
+@@ -43,7 +53,13 @@
+ 	if type(InCombatLockdown) == "function" and call(InCombatLockdown) == true then return baseDeg end
+ 	if type(UIParent) ~= "table" then return baseDeg end
+ 	local ue = N(UIParent:GetEffectiveScale())
+-	local sw, sh = N(UIParent:GetWidth()), N(UIParent:GetHeight())
++	local sw, sh
++	if type(UIParent.GetSize) == "function" then
++		sw, sh = UIParent:GetSize()
++		sw, sh = N(sw), N(sh)
++	else
++		sw, sh = N(UIParent:GetWidth()), N(UIParent:GetHeight())
++	end
+ 	local me = N(Minimap:GetEffectiveScale())
+ 	local mx, my = Minimap:GetCenter()
+ 	mx, my = N(mx), N(my)
+@@ -55,8 +71,13 @@
+ 	end
+ 	if #avoid == 0 then return baseDeg end
+ 	local k = me / ue
+-	local bw = (N(b:GetWidth()) or 32) * k
+-	local bh = (N(b:GetHeight()) or 32) * k
++	local bw, bh
++	if type(b.GetSize) == "function" then
++		bw, bh = b:GetSize()
++		bw, bh = (N(bw) or 32) * k, (N(bh) or 32) * k
++	else
++		bw, bh = (N(b:GetWidth()) or 32) * k, (N(b:GetHeight()) or 32) * k
++	end
+ 	local cx0, cy0 = mx * k, my * k
+ 	local rk = r * k
+ 	local function clearAt(deg, checkScreen)

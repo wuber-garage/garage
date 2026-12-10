@@ -1,0 +1,31 @@
+--- a/Wuber/Theme/Tokens.lua
++++ b/Wuber/Theme/Tokens.lua
+@@ -138,8 +138,28 @@
+ 	return f(obj, ...)
+ end
+ 
++-- Cached widget GetObjectType() results (immutable per widget; max 4096 entries).
++local objTypeCache, objTypeCount = setmetatable({}, { __mode = "k" }), 0
++
+ function T.Try(obj, method, ...)
+ 	if obj == nil then return nil end
++	if method == "GetObjectType" then
++		local cached = objTypeCache[obj]
++		if cached ~= nil then return cached end
++		local ok, a = pcall(invoke, obj, method, ...)
++		if ok then
++			if type(a) == "string" then
++				if objTypeCount >= 4096 then
++					objTypeCache = setmetatable({}, { __mode = "k" })
++					objTypeCount = 0
++				end
++				objTypeCache[obj] = a
++				objTypeCount = objTypeCount + 1
++			end
++			return a
++		end
++		return nil
++	end
+ 	local ok, a, b, c, d = pcall(invoke, obj, method, ...)
+ 	if ok then return a, b, c, d end
+ 	return nil

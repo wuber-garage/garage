@@ -1,0 +1,77 @@
+--- a/Wuber/Theme/Tokens.lua
++++ b/Wuber/Theme/Tokens.lua
+@@ -1114,15 +1114,22 @@
+ Slice.__index = Slice
+ function Slice:SetColor(c, alpha)
+ 	local r, g, b, a = T.RGB(c, alpha)
++	self.colour, self.alpha = c, alpha
++	if self._r == r and self._g == g and self._b == b and self._a == a then return end
++	self._r, self._g, self._b, self._a = r, g, b, a
+ 	for _, t in pairs(self.parts) do t:SetVertexColor(r, g, b, a) end
+-	self.colour, self.alpha = c, alpha
+ end
+ function Slice:SetShown(shown)
++	local on = shown and true or false
++	if self._shown == on then return end
++	self._shown = on
+ 	for _, t in pairs(self.parts) do
+-		if shown then t:Show() else t:Hide() end
++		if on then t:Show() else t:Hide() end
+ 	end
+ end
+ function Slice:SetAlpha(a)
++	if a ~= nil and self._alpha == a then return end
++	self._alpha = a
+ 	for _, t in pairs(self.parts) do t:SetAlpha(a) end
+ end
+ 
+@@ -1204,21 +1211,33 @@
+ Pill3.__index = Pill3
+ local function pillShow(self)
+ 	local on = not self.hidden
+-	for _, t in ipairs(self.parts) do
+-		if on and self.capsule then t:Show() else t:Hide() end
++	local cap = on and self.capsule and true or false
++	if self._capShown ~= cap then
++		self._capShown = cap
++		for _, t in ipairs(self.parts) do
++			if cap then t:Show() else t:Hide() end
++		end
+ 	end
+ 	if self.rect then self.rect:SetShown(on and not self.capsule) end
+ end
+ function Pill3:SetColor(c, alpha)
+ 	local r, g, b, a = T.RGB(c, alpha)
++	self.colour, self.alpha = c, alpha
++	if self._r == r and self._g == g and self._b == b and self._a == a then
++		if self.rect then self.rect.colour, self.rect.alpha = c, alpha end
++		return
++	end
++	self._r, self._g, self._b, self._a = r, g, b, a
+ 	for _, t in ipairs(self.parts) do t:SetVertexColor(r, g, b, a) end
+ 	if self.rect then self.rect:SetColor(c, alpha) end
+-	self.colour, self.alpha = c, alpha
+ end
+ function Pill3:SetHeight(h)
+ 	h = tonumber(h) or 0
+-	self.parts[1]:SetWidth(h / 2)
+-	self.parts[3]:SetWidth(h / 2)
++	if self._h ~= h then
++		self._h = h
++		self.parts[1]:SetWidth(h / 2)
++		self.parts[3]:SetWidth(h / 2)
++	end
+ 	local capsule = h <= T.CORNER.round
+ 	if not capsule and not self.rect then
+ 		self.rect = T.NineSlice(self.frame, "rounded", T.CORNER.radius, 0.25, self.layer, self.sub)
+@@ -1230,7 +1249,9 @@
+ 	end
+ end
+ function Pill3:SetShown(shown)
+-	self.hidden = not shown
++	local hidden = not shown
++	if self.hidden == hidden then return end
++	self.hidden = hidden
+ 	pillShow(self)
+ end
+ 

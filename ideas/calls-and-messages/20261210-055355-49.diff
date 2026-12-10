@@ -1,0 +1,50 @@
+--- a/Wuber/Core/Runtime.lua
++++ b/Wuber/Core/Runtime.lua
+@@ -386,8 +386,21 @@
+ -- Combat and groups
+ ---------------------------------------------------------------------------
+ 
++local inCombat, inCombatFn
+ function W.InCombat()
+-	return type(InCombatLockdown) == "function" and W.Plain(InCombatLockdown()) == true
++	local fn = InCombatLockdown
++	if type(fn) ~= "function" then
++		inCombat, inCombatFn = nil, nil
++		return false
++	end
++	if W.loggedIn and inCombat ~= nil and fn == inCombatFn then
++		return inCombat
++	end
++	local v = W.Plain(fn()) == true
++	if W.loggedIn then
++		inCombat, inCombatFn = v, fn
++	end
++	return v
+ end
+ 
+ function W.InGroup()
+@@ -404,7 +417,11 @@
+ 	end
+ 	afterCombat[#afterCombat + 1] = fn
+ end
++W.On("PLAYER_REGEN_DISABLED", function()
++	inCombat = nil
++end)
+ W.On("PLAYER_REGEN_ENABLED", function()
++	inCombat = nil
+ 	local list = afterCombat
+ 	afterCombat = {}
+ 	for i = 1, #list do W.Safe("after combat", list[i]) end
+@@ -656,10 +673,12 @@
+ 
+ -- The player's name can be unknown at login: asked again once the world is loaded.
+ W.On("PLAYER_ENTERING_WORLD", function()
++	inCombat = nil
+ 	if not W.myName or W.myName == "?" then learnName() end
+ end)
+ 
+ W.On("PLAYER_LOGIN", function()
++	inCombat = nil
+ 	if not W.db then W.InitDB() end
+ 	learnName()
+ 	if W.CheckModules then W.Safe("modules", W.CheckModules) end

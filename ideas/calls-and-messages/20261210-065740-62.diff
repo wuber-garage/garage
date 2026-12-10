@@ -1,0 +1,46 @@
+--- a/Wuber/Drive/Core.lua
++++ b/Wuber/Drive/Core.lua
+@@ -780,11 +780,12 @@
+ 	if type(info) ~= "function" then return false end
+ 	local ok, found = pcall(info, name)
+ 	if not ok then return false end
++	if found ~= nil then return true end
+ 	if issecretvalue then
+ 		local okS, is = pcall(issecretvalue, found)
+ 		if not okS or is == true then return true end
+ 	end
+-	return found ~= nil
++	return false
+ end
+ 
+ -- Spellbook just after login (LRN-08): the game may not have loaded it for a few seconds, and an
+@@ -808,21 +809,21 @@
+ -- The summoning spell's name for /cast, whether this Warlock knows it, and (when not) whether
+ -- that "no" is too early to trust.
+ function DR.Ritual()
++	local o = DR.opts()
++	local custom = type(o.ritual) == "string" and o.ritual or ""
++	if knownSpell(custom) then return custom, true end
++	if knownSpell(DR.RITUAL_NAME) then return DR.RITUAL_NAME, true end
+ 	local byId
+ 	local getName = C_Spell and C_Spell.GetSpellName
+ 	if type(getName) == "function" then
+ 		local ok, n = pcall(getName, DR.RITUAL_ID)
+ 		byId = ok and str(n) or nil
+ 	end
+-	local o = DR.opts()
+-	local names = { type(o.ritual) == "string" and o.ritual or "", DR.RITUAL_NAME, byId or "" }
+-	for _, n in ipairs(names) do
+-		if knownSpell(n) then return n, true end
+-	end
++	if byId and knownSpell(byId) then return byId, true end
+ 	local doubt = bookDoubt() or nil
+-	for _, n in ipairs(names) do
+-		if n ~= "" then return n, false, doubt end
+-	end
++	if custom ~= "" then return custom, false, doubt end
++	if DR.RITUAL_NAME ~= "" then return DR.RITUAL_NAME, false, doubt end
++	if byId and byId ~= "" then return byId, false, doubt end
+ 	return DR.RITUAL_NAME, false, doubt
+ end
+ 

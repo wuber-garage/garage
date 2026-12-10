@@ -1,0 +1,50 @@
+--- a/Wuber/Core/Runtime.lua
++++ b/Wuber/Core/Runtime.lua
+@@ -76,13 +76,16 @@
+ -- Timers
+ ---------------------------------------------------------------------------
+ 
+--- Per-dispatch scratch cache for W.UnitName/InCombat/InGroup/InInstance; cleared on exit, W.Try, or nested OnEvent.
+--- unitCache is bounded to UNIT_CACHE_MAX (64) entries.
+-local UNIT_CACHE_MAX = 64
++-- Per-dispatch scratch cache for W.UnitName/InCombat/InGroup/InInstance and same-dispatch W.After batching;
++-- cleared on exit, W.Try, or nested OnEvent.
++-- unitCache is bounded to UNIT_CACHE_MAX (64) entries; afterBatch is bounded to AFTER_BATCH_MAX (32) entries.
++local UNIT_CACHE_MAX, AFTER_BATCH_MAX = 64, 32
+ local unitCache, unitCacheN, cacheDepth = {}, 0, 0
++local afterBatch, afterBatchN = {}, 0
+ local inCombatCache, inGroupCache, inInstanceCache
+ local function clearCache()
+ 	if unitCacheN > 0 then for k in pairs(unitCache) do unitCache[k] = nil end; unitCacheN = 0 end
++	if afterBatchN > 0 then for k in pairs(afterBatch) do afterBatch[k] = nil end; afterBatchN = 0 end
+ 	inCombatCache, inGroupCache, inInstanceCache = nil, nil, nil
+ end
+ local function endCache()
+@@ -103,7 +106,27 @@
+ 	if not ok then W.Error(kind, err) end
+ end
+ 
++local function runBatch(delay, batch)
++	if afterBatch[delay] == batch then afterBatch[delay], afterBatchN = nil, afterBatchN - 1 end
++	cacheDepth = cacheDepth + 1
++	for i = 1, #batch do runTimer("timer", delay, batch[i]) end
++	endCache()
++end
++
+ function W.After(delay, fn)
++	if cacheDepth > 0 and type(delay) == "number" and delay == delay then
++		local batch = afterBatch[delay]
++		if batch then
++			batch[#batch + 1] = fn
++			return
++		end
++		if afterBatchN < AFTER_BATCH_MAX then
++			batch = { fn }
++			afterBatch[delay], afterBatchN = batch, afterBatchN + 1
++			C_Timer.After(delay, function() runBatch(delay, batch) end)
++			return
++		end
++	end
+ 	C_Timer.After(delay, function() runTimer("timer", delay, fn) end)
+ end
+ 

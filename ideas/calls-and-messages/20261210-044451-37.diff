@@ -1,0 +1,37 @@
+--- a/Wuber/Core/Runtime.lua
++++ b/Wuber/Core/Runtime.lua
+@@ -390,8 +390,25 @@
+ 	return type(InCombatLockdown) == "function" and W.Plain(InCombatLockdown()) == true
+ end
+ 
++local inGroup, inGroupFn
++local function clearInGroup() inGroup = nil end
++W.On("GROUP_ROSTER_UPDATE", clearInGroup)
++W.On("GROUP_JOINED", clearInGroup)
++W.On("GROUP_LEFT", clearInGroup)
++W.On("PLAYER_ENTERING_WORLD", clearInGroup)
++W.On("PLAYER_LOGIN", clearInGroup)
++
+ function W.InGroup()
+-	if type(IsInGroup) == "function" then return W.Plain(IsInGroup()) == true end
++	local fn = type(IsInGroup) == "function" and IsInGroup or nil
++	if W.loggedIn and inGroup ~= nil and fn and fn == inGroupFn then
++		return inGroup
++	end
++	if fn then
++		local res = W.Plain(fn()) == true
++		if W.loggedIn then inGroup, inGroupFn = res, fn else inGroup = nil end
++		return res
++	end
++	inGroup, inGroupFn = nil, nil
+ 	return (W.Num(GetNumGroupMembers and GetNumGroupMembers()) or 0) > 0
+ end
+ 
+@@ -473,6 +490,7 @@
+ 	guard = g
+ 	local ok, result = pcall(fn, ...)
+ 	guard = nil
++	if cap == "accept" or cap == "leave" then inGroup = nil end
+ 	lastTry = { cap = cap, at = W.Now() }
+ 	if g.blocked then
+ 		block(cap, g.blocked)

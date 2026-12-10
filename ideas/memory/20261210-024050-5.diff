@@ -1,0 +1,27 @@
+--- a/Wuber/Drive/Places.lua
++++ b/Wuber/Drive/Places.lua
+@@ -987,13 +987,22 @@
+ -- Two or more open stations: riders are routed (else 2.0 exactly).
+ function DR.MultiStation()
+ 	if DR.Mode and DR.Mode() == "raid" then return false end
+-	return #openStations() >= 2
++	local n = 0
++	for _, st in ipairs(DR.Stations()) do
++		if st.open then
++			n = n + 1
++			if n >= 2 then return true end
++		end
++	end
++	return false
+ end
+ 
+ -- "Undercity, Orgrimmar": where we summon to (open stations).
+ function DR.StationList()
+ 	local names = {}
+-	for _, st in ipairs(openStations()) do names[#names + 1] = st.place end
++	for _, st in ipairs(DR.Stations()) do
++		if st.open then names[#names + 1] = st.place end
++	end
+ 	return table.concat(names, ", ")
+ end
+ 

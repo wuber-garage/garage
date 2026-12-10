@@ -1,9 +1,13 @@
 # Scoreboard
 
-Goal desync: 6 tries, 0 kept. Goal memory before it: 13 tries, 0 kept. Goal calls-and-messages before it: 77 tries, 1 kept.
+Goal desync: 10 tries, 0 kept. Goal memory before it: 13 tries, 0 kept. Goal calls-and-messages before it: 77 tries, 1 kept.
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-10 15:11 UTC | desync | Wuber/Net/Rides.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-10 15:10 UTC | desync | Wuber/Drive/Core.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-10 15:08 UTC | desync | Wuber/Net/Requests.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-10 15:07 UTC | desync | Wuber/Net/Base.lua | rejected |  | none | none: the helper found nothing to change |
 | 2026-12-10 15:05 UTC | desync | Wuber/Net/Rides.lua | rejected | bad_per_1000 63.8, 55.2; bad_sessions 37, 32 | Prevent `paid_lost` and `driver_only` endings after a mid-ride reload or logout by reviving a rider's timed-out, failed, or offline-closed ride when the same dr | bad sessions 37 -> 32 (63.8 -> 55.2 per 1,000): not 20% fewer |
 | 2026-12-10 15:05 UTC | desync | Wuber/Drive/Core.lua | rejected | bad_per_1000 63.8, 63.8; bad_sessions 37, 37 | Prevent paid_lost after a driver reload or logout during the request or group step by saving invited riders in DR.Snapshot and restoring queued or invited rider | bad sessions 37 -> 37 (63.8 -> 63.8 per 1,000): not 20% fewer |
 | 2026-12-10 15:05 UTC | desync | Wuber/Drive/Team.lua | rejected | bad_per_1000 63.8, 63.8; bad_sessions 37, 37 | Prevent paid_lost after a driver /reload or logout by snapshotting active DR.customers into DR.char()._st on DR.Do/PLAYER_LOGOUT (cleared when customers leave)  | bad sessions 37 -> 37 (63.8 -> 63.8 per 1,000): not 20% fewer |

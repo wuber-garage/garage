@@ -1,0 +1,96 @@
+--- a/Wuber/UI/Driver/Draw.lua
++++ b/Wuber/UI/Driver/Draw.lua
+@@ -287,17 +287,21 @@
+ 
+ local function drawControls(v)
+ 	local open, paused = IsOpen(), IsPaused()
+-	local helper = D.Role() == "helper"
++	local role = D.Role()
++	local helper = role == "helper"
+ 	local raid = RaidMode()
+-	setShown(v.open, not helper)
+-	setShown(v.clock, not helper and not raid)
+-	setShown(v.pause, not helper)
+-	setShown(v.advert, not helper and not raid)
+-	setShown(v.pick, not helper and raid)
+ 	-- the Sell / Raid header: for the character that runs the service
+-	local runs = D.Role() == "driver" and (type(DR.SetMode) == "function" or raid)
+-	local bar = runs and (adv() or raid or inRaid())
+-	setShown(v.modeBar, bar)
++	local runs = role == "driver" and (type(DR.SetMode) == "function" or raid)
++	local bar = (runs and (adv() or raid or inRaid())) == true
++	if v._ctrlHelper ~= helper or v._ctrlRaid ~= raid or v._ctrlBar ~= bar then
++		v._ctrlHelper, v._ctrlRaid, v._ctrlBar = helper, raid, bar
++		setShown(v.open, not helper)
++		setShown(v.clock, not helper and not raid)
++		setShown(v.pause, not helper)
++		setShown(v.advert, not helper and not raid)
++		setShown(v.pick, not helper and raid)
++		setShown(v.modeBar, bar)
++	end
+ 	if bar and v.modeBar.value ~= (raid and "raid" or "sell") then v.modeBar:SetValue(raid and "raid" or "sell") end
+ 	-- (design 2, P2) the switch is in the header zone, left of the window's buttons (D.PlaceModeBar, looked at on
+ 	-- every draw: the fold button comes and goes): it takes 2 more than the buttons do. Only when its words do not
+@@ -327,35 +331,43 @@
+ 		v.scroll:SetPoint("BOTTOMRIGHT", v, "BOTTOMRIGHT", 0, 0)
+ 	end
+ 	if helper then return end
+-	if raid then
+-		v.open:SetActive(true)
+-		v.open:SetLabel(open and W.L["Close"] or W.L["Start"])
++	local openActive = raid or open or not (dr("IsCaptain") ~= false and dr("CrewStops") == true)
++	if v._ctrlOpenRaid ~= raid or v._ctrlOpen ~= open or v._ctrlOpenActive ~= openActive then
++		v._ctrlOpenRaid, v._ctrlOpen, v._ctrlOpenActive = raid, open, openActive
++		v.open:SetLabel(open and W.L["Close"] or (raid and W.L["Start"] or W.LC("button", "Open")))
++		-- (2.4.8) closed and the crew not in the group: Open shows disabled (its tip and a click say why)
++		v.open:SetActive(openActive)
+ 		v.open:SetStyle(open and "dark" or "primary")
+ 		if open then v.open.label:SetTextColor(T.RGB("white")) end
++	end
++	if v._ctrlPauseOpen ~= open or v._ctrlPausePaused ~= paused then
++		v._ctrlPauseOpen, v._ctrlPausePaused = open, paused
+ 		v.pause:SetLabel(paused and W.L["Resume"] or W.L["Pause"])
+ 		v.pause:SetStyle(paused and "violet" or "dark")
+ 		v.pause:SetActive(open)
+-		v.pause:SetAlpha(open and 1 or 0.5) -- (round 13, I24) dimmed while stopped
+-		local n = #List("Summoners")
+-		v.pick:SetLabel(W.L["Warlocks"]) -- (round 13, I17: whole in its pill; the chips below list them)
+-		v.pick:SetStyle(n > 0 and "dark" or "violet")
++		v.pause:SetAlpha(open and 1 or 0.5) -- (round 13, I24) dimmed while stopped / closed
++	end
++	if raid then
++		local hasSummoners = #List("Summoners") > 0
++		if v._ctrlPickHas ~= hasSummoners then
++			v._ctrlPickHas = hasSummoners
++			v.pick:SetLabel(W.L["Warlocks"]) -- (round 13, I17: whole in its pill; the chips below list them)
++			v.pick:SetStyle(hasSummoners and "dark" or "violet")
++		end
+ 		return
+ 	end
+ 	local shiftMins = D.ShiftMinutes()
+-	v.clock.label:SetText(shiftMins == 0 and "--" or W.Lf("%dm", shiftMins))
+-	v.clock.fill:SetColor(shiftMins > 0 and "accent" or "white", shiftMins > 0 and 0.35 or 0.12)
+-	v.open:SetLabel(open and W.L["Close"] or W.LC("button", "Open"))
+-	-- (2.4.8) closed and the crew not in the group: Open shows disabled (its tip and a click say why)
+-	v.open:SetActive(open or not (dr("IsCaptain") ~= false and dr("CrewStops") == true))
+-	v.open:SetStyle(open and "dark" or "primary")
+-	if open then v.open.label:SetTextColor(T.RGB("white")) end
+-	v.pause:SetLabel(paused and W.L["Resume"] or W.L["Pause"])
+-	v.pause:SetStyle(paused and "violet" or "dark")
+-	v.pause:SetActive(open)
++	if v._ctrlShiftMins ~= shiftMins then
++		v._ctrlShiftMins = shiftMins
++		v.clock.label:SetText(shiftMins == 0 and "--" or W.Lf("%dm", shiftMins))
++		v.clock.fill:SetColor(shiftMins > 0 and "accent" or "white", shiftMins > 0 and 0.35 or 0.12)
++	end
+ 	D.PaintAdvert(v, open)
+ 	-- (round 13, I24) closed: Pause and Advertise do nothing, so they look dimmed (alpha only)
+-	v.pause:SetAlpha(open and 1 or 0.5)
+-	v.advert:SetAlpha(open and 1 or 0.5)
++	if v._ctrlAdvertOpen ~= open then
++		v._ctrlAdvertOpen = open
++		v.advert:SetAlpha(open and 1 or 0.5)
++	end
+ end
+ 
+ -- (round 9) the first whisper word riders can use ("summon" when none is set)

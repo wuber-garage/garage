@@ -1,0 +1,48 @@
+--- a/Wuber/UI/Driver/Draw.lua
++++ b/Wuber/UI/Driver/Draw.lua
+@@ -149,9 +149,13 @@
+ 		s.dot:ClearAllPoints()
+ 		s.dot:SetPoint("LEFT", s, "LEFT", 4 + s.pioneerShift, 0)
+ 	end
+-	s.dot:SetVertexColor(T.RGB(st[2]))
+-	s.halo:SetVertexColor(T.RGB(st[2], 0.45))
+-	s.halo:SetShown(key ~= "closed" and key ~= "rclosed") -- hidden when closed, never an alpha change
++	local closed = key == "closed" or key == "rclosed"
++	if s._statusKey ~= key then
++		s._statusKey = key
++		s.dot:SetVertexColor(T.RGB(st[2]))
++		s.halo:SetVertexColor(T.RGB(st[2], 0.45))
++		s.halo:SetShown(not closed) -- hidden when closed, never an alpha change
++	end
+ 	-- (arcane fx) the wisp swarm circling the status dot while the service is open: a light accent drawn on Full only
+ 	-- (W.FX hides it on Light / Off / Reduce motion), a plain click-through frame with no text; made on first use
+ 	local wantWisps = key == "open" or key == "ropen"
+@@ -170,10 +174,12 @@
+ 			s.wisps = wisps
+ 		end
+ 	end
+-	if s.wispBox then
++	local shift = s.pioneerShift or 0
++	if s.wispBox and s._wispShift ~= shift then
++		s._wispShift = shift
+ 		s.wispBox:ClearAllPoints()
+-		s.wispBox:SetPoint("TOPLEFT", s, "TOPLEFT", s.pioneerShift or 0, 0)
+-		s.wispBox:SetPoint("BOTTOMLEFT", s, "BOTTOMLEFT", s.pioneerShift or 0, 0)
++		s.wispBox:SetPoint("TOPLEFT", s, "TOPLEFT", shift, 0)
++		s.wispBox:SetPoint("BOTTOMLEFT", s, "BOTTOMLEFT", shift, 0)
+ 	end
+ 	if s.wisps then setShown(s.wisps, wantWisps) end
+ 	local c = Char()
+@@ -189,7 +195,11 @@
+ 		word = st[1]
+ 	end
+ 	s.word:SetText(word)
+-	s.word:SetTextColor(T.RGB((key == "closed" or key == "rclosed") and "muted" or "white"))
++	local wordColor = closed and "muted" or "white"
++	if s._wordColor ~= wordColor then
++		s._wordColor = wordColor
++		s.word:SetTextColor(T.RGB(wordColor))
++	end
+ 	-- (round 9) no "· " before the fare: the pill and its chevron set it apart (and the room is tight)
+ 	if raid then
+ 		if not helper then s.word:SetText(st[1]) end

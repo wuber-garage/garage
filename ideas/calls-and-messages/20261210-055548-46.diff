@@ -1,0 +1,98 @@
+--- a/Wuber/Theme/Tokens.lua
++++ b/Wuber/Theme/Tokens.lua
+@@ -807,6 +807,16 @@
+ 	return b
+ end
+ 
++local function nextSmaller(px, low)
++	if px <= low then return nil end
++	local cur = T.Snap(px)
++	for p = px - 1, math.floor(low), -1 do
++		local s = T.Snap(p)
++		if s < cur then return s end
++	end
++	return nil
++end
++
+ -- (20 Nov hotfix) the game's own answer wins: our widths are estimates, and when the game still cuts the
+ -- text ("Advertis...", "tap Res..."), wrap a two-line label and shrink until the game says it fits
+ local function realFit(fs, box)
+@@ -818,25 +828,34 @@
+ 		if Try(fs, "IsTruncated") ~= true then fs.wuberFitting = false return end
+ 	end
+ 	local two = (fs.wuberLines or 1) >= 2
++	local wrappedNow = false
+ 	if two and not fs.wuberShrinkFirst then
+ 		Try(fs, "SetWordWrap", true)
+ 		fs.wuberWrapped = true
++		wrappedNow = true
+ 	end
+ 	local low = fs.wuberMin or math.max(drawn(8) >= 9 and 8 or 9, math.floor(fs.wuberBase * 0.8))
+ 	local px = tonumber(fs.wuberPx) or fs.wuberBase
+-	while px > low and Try(fs, "IsTruncated") == true do
+-		px = px - 1
++	local needAfter = two and fs.wuberShrinkFirst and not fs.wuberWrapped
++	local nxt = nextSmaller(px, low)
++	local trunc = not wrappedNow or ((nxt or needAfter) and Try(fs, "IsTruncated") == true)
++	while nxt and trunc do
++		px = nxt
+ 		pcall(T.SetFont, fs, px, weight)
++		nxt = nextSmaller(px, low)
++		trunc = (nxt or needAfter) and Try(fs, "IsTruncated") == true or false
+ 	end
+ 	-- (T.FitOrWrap) one line at the smallest size still cut: two lines, from full size again
+-	if two and fs.wuberShrinkFirst and not fs.wuberWrapped and Try(fs, "IsTruncated") == true then
+-		pcall(T.SetFont, fs, fs.wuberBase, weight)
++	if needAfter and trunc then
++		if px ~= fs.wuberBase then pcall(T.SetFont, fs, fs.wuberBase, weight) end
+ 		Try(fs, "SetWordWrap", true)
+ 		fs.wuberWrapped = true
+ 		px = fs.wuberBase
+-		while px > low and Try(fs, "IsTruncated") == true do
+-			px = px - 1
++		nxt = nextSmaller(px, low)
++		while nxt and Try(fs, "IsTruncated") == true do
++			px = nxt
+ 			pcall(T.SetFont, fs, px, weight)
++			nxt = nextSmaller(px, low)
+ 		end
+ 	end
+ 	fs.wuberFitting = false
+@@ -903,17 +922,33 @@
+ 			local low = fs.wuberMin or math.max(drawn(8) >= 9 and 8 or 9, math.floor(base * 0.8))
+ 			if shrinkFirst then
+ 				-- (T.FitOrWrap) one line at a smaller size first; still too long at the smallest: two lines from full size
+-				while px > low and T.MeasureText(text, px, weight) > room do px = px - 1 end
++				while T.MeasureText(text, px, weight) > room do
++					local nxt = nextSmaller(px, low)
++					if not nxt then break end
++					px = nxt
++				end
+ 				if T.MeasureText(text, px, weight) > room then
+ 					px = base
+-					while px > low and not wraps(text, px, weight, room, lines) do px = px - 1 end
++					while not wraps(text, px, weight, room, lines) do
++						local nxt = nextSmaller(px, low)
++						if not nxt then break end
++						px = nxt
++					end
+ 					wrap = true
+ 				end
+ 			elseif lines >= 2 then
+-				while px > low and not wraps(text, px, weight, room, lines) do px = px - 1 end
++				while not wraps(text, px, weight, room, lines) do
++					local nxt = nextSmaller(px, low)
++					if not nxt then break end
++					px = nxt
++				end
+ 				wrap = T.MeasureText(text, px, weight) > room
+ 			else
+-				while px > low and T.MeasureText(text, px, weight) > room do px = px - 1 end
++				while T.MeasureText(text, px, weight) > room do
++					local nxt = nextSmaller(px, low)
++					if not nxt then break end
++					px = nxt
++				end
+ 			end
+ 		end
+ 	end

@@ -1,0 +1,144 @@
+--- a/Wuber/UI/Window.lua
++++ b/Wuber/UI/Window.lua
+@@ -119,6 +119,13 @@
+ end
+ UI.WantedScale = wantedScale
+ 
++local headRoomCache = {} -- size limit: at most 6 keys (wide, "", side, most, plain, x), enforced in UI.HeadRoom
++local headRoomCaching = false
++local function clearHeadRoom()
++	headRoomCache.wide, headRoomCache[""], headRoomCache.side = nil, nil, nil
++	headRoomCache.most, headRoomCache.plain, headRoomCache.x = nil, nil, nil
++end
++
+ local function applyScale()
+ 	local win = ui.win
+ 	if not win then return end
+@@ -127,6 +134,7 @@
+ 	if math.abs((N(win:GetScale()) or 0) - s) > 0.0001 then win:SetScale(s) end
+ 	-- the Fold: does an unfolded window still fit at this size?
+ 	if UI.Fold and win:IsShown() then W.Safe("fold", UI.Fold.Apply) end
++	clearHeadRoom()
+ end
+ UI.ApplyScale = applyScale
+ 
+@@ -226,7 +234,11 @@
+ 	local key = F and call(F.Page) or nil
+ 	if key == ui.pageKey then return end
+ 	ui.pageKey = key
++	local was = headRoomCaching
++	headRoomCaching = false
++	clearHeadRoom()
+ 	W.Fire("PAGE", key)
++	headRoomCaching = was
+ end
+ 
+ -- (the tab ids are written as string keys: each is also the key of the label drawn with W.L[name], see addTab)
+@@ -258,6 +270,7 @@
+ 
+ -- The header buttons that show, right to left from 16 inside the window's right edge, 8 apart.
+ function UI.HeadLayout()
++	clearHeadRoom()
+ 	local top = ui.top
+ 	if not top then return end
+ 	local x = -HEAD.edge
+@@ -321,23 +334,37 @@
+ -- The width the header buttons take at the right (see the top of this file).
+ function UI.HeadRoom(where)
+ 	if not ui.win then return 0 end
+-	local wide = (N(ui.win:GetWidth()) or WIN_W) > WIN_W + 1
+-	if where == "side" then
+-		if not wide then return 0 end
+-	elseif where ~= "most" and where ~= "plain" and where ~= "x" and wide then
+-		return 0
+-	end
+-	local w, n = HEAD.edge, 0
+-	for i = 1, (where == "x" and 1 or where == "plain" and 2 or 3) do
+-		local b = headButtons()[i]
+-		if b and (where == "most" or where == "plain" or b:IsShown() or i == 1) then
+-			local bw = N(b:GetWidth()) or HEAD.btn
+-			if where == "most" and i == 3 then bw = math.max(bw, HEAD.foldW) end
+-			w = w + bw + (n > 0 and HEAD.gap or 0)
+-			n = n + 1
+-		end
+-	end
+-	return w
++	local key = where == nil and "" or (where == "side" or where == "most" or where == "plain" or where == "x") and where or nil
++	if headRoomCaching and key and headRoomCache[key] ~= nil then return headRoomCache[key] end
++	local res
++	if where ~= "most" and where ~= "plain" and where ~= "x" then
++		local wide
++		if headRoomCaching then wide = headRoomCache.wide end
++		if wide == nil then
++			wide = (N(ui.win:GetWidth()) or WIN_W) > WIN_W + 1
++			if headRoomCaching then headRoomCache.wide = wide end
++		end
++		if where == "side" then
++			if not wide then res = 0 end
++		elseif wide then
++			res = 0
++		end
++	end
++	if res == nil then
++		local w, n = HEAD.edge, 0
++		for i = 1, (where == "x" and 1 or where == "plain" and 2 or 3) do
++			local b = i == 1 and ui.close or i == 2 and ui.gear or (ui.phone and ui.phone.fold)
++			if b and (i == 1 or where == "most" or where == "plain" or b:IsShown()) then
++				local bw = b.wuberHeadW or N(b:GetWidth()) or HEAD.btn
++				if where == "most" and i == 3 then bw = math.max(bw, HEAD.foldW) end
++				w = w + bw + (n > 0 and HEAD.gap or 0)
++				n = n + 1
++			end
++		end
++		res = w
++	end
++	if headRoomCaching and key then headRoomCache[key] = res end
++	return res
+ end
+ 
+ -- (#36) The drag strip (ui.top) lies in the same rank as the tab body that holds the pages: a page control in the header
+@@ -845,6 +872,8 @@
+ 	top:RegisterForDrag("LeftButton")
+ 	ui.top = top
+ 	local close = T.RoundButton(top, "close", HEAD.btn, "card")
++	local cw = N(close:GetWidth())
++	if cw and cw > 0 then close.wuberHeadW = cw end
+ 	close:SetFrameLevel(win:GetFrameLevel() + HEAD.level)
+ 	close:SetPoint("RIGHT", top, "RIGHT", -HEAD.edge, 0)
+ 	ui.close = close
+@@ -892,6 +921,8 @@
+ 	ui.tabbar = bar
+ 	-- Settings: everything that isn't riding or driving
+ 	local gear = T.RoundButton(top, "gear", HEAD.btn, "card")
++	local gw = N(gear:GetWidth())
++	if gw and gw > 0 then gear.wuberHeadW = gw end
+ 	gear:SetFrameLevel(win:GetFrameLevel() + HEAD.level)
+ 	gear:SetPoint("RIGHT", close, "LEFT", -HEAD.gap, 0)
+ 	safeScript(gear, "OnClick", function()
+@@ -1055,6 +1086,9 @@
+ 	W.Safe("minimap", MinimapMod.refreshMinimap)
+ 	local win = ui.win
+ 	if not (win and win:IsShown()) then return end
++	local prevCaching = headRoomCaching
++	clearHeadRoom()
++	headRoomCaching = true
+ 	raise()
+ 	W.Safe("status bar", UI.UpdateStatusBar)
+ 	W.Safe("close", UI.SyncClose)
+@@ -1076,6 +1110,8 @@
+ 	-- the share pills (flex, wrapped, cut): shown in a group, "Share after combat" in combat
+ 	if UI.Share and UI.Share.Sync then W.Safe("share", UI.Share.Sync) end
+ 	UI.SyncSecure()
++	headRoomCaching = prevCaching
++	if not prevCaching then clearHeadRoom() end
+ end
+ 
+ ---------------------------------------------------------------------------
+@@ -1295,6 +1331,7 @@
+ -- (design 2, N) the window folds or unfolds: a page on its way is put in its place first (FOLD also comes when
+ -- only the page changed in the unfolded window: that is the push itself and is left alone)
+ W.Listen("FOLD", function(unfolded)
++	clearHeadRoom()
+ 	unfolded = unfolded and true or false
+ 	if ui.foldWas == unfolded then return end
+ 	ui.foldWas = unfolded

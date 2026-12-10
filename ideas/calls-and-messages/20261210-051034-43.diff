@@ -1,0 +1,18 @@
+--- a/Wuber/FX/Effects.lua
++++ b/Wuber/FX/Effects.lua
+@@ -563,7 +563,6 @@
+ 				local k = sin(u / 0.16 * pi)
+ 				local s = size * (0.25 + 0.35 * k)
+ 				book.glint:SetSize(s, s)
+-				book.glint:ClearAllPoints()
+ 				book.glint:SetPoint("CENTER", book, "CENTER", spot[1] * size, spot[2] * size)
+ 				book.glint:SetAlpha(k)
+ 				book.glint:Show()
+@@ -580,7 +579,6 @@
+ 			else
+ 				local a = t * 1.4 + ph + i * 2.094
+ 				local depth = sin(a)                 -- in front when positive
+-				m:ClearAllPoints()
+ 				m:SetPoint("CENTER", book, "CENTER", cos(a) * size * 0.56, -0.08 * size + depth * size * 0.12 + sin(t * 3 + i) * size * 0.05)
+ 				local s = size * (0.12 + 0.05 * depth)
+ 				m:SetSize(s, s)

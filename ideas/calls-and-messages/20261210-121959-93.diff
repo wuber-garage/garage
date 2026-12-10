@@ -1,0 +1,102 @@
+--- a/Wuber/UI/Driver/Draw.lua
++++ b/Wuber/UI/Driver/Draw.lua
+@@ -243,9 +243,16 @@
+ -- the slot's own words show only while no big button is docked over it
+ local function slotWords(v, docked)
+ 	local slot = v.slot
+-	setShown(slot.title, not docked)
+-	setShown(slot.sub, not docked)
+-	setShown(slot.bar, not docked)
++	local show = not docked
++	if slot._wordsShown ~= show then
++		slot._wordsShown = show
++		setShown(slot.title, show)
++		setShown(slot.sub, show)
++	end
++	if slot._barShown ~= show then
++		slot._barShown = show
++		setShown(slot.bar, show)
++	end
+ end
+ D.SlotWords = slotWords
+ 
+@@ -253,32 +260,63 @@
+ 	local plan = dr("Plan")
+ 	plan = type(plan) == "table" and plan or {}
+ 	local slot, hero = v.slot, v.hero
+-	slot.title:SetText(S(plan.title) or (IsOpen() and W.L["Open · waiting for riders"] or W.L["Closed"]))
++	local title = S(plan.title) or (IsOpen() and W.L["Open · waiting for riders"] or W.L["Closed"])
++	local titleChanged = slot._title ~= title
++	if titleChanged then
++		slot._title = title
++		slot.title:SetText(title)
++	end
+ 	local T = W.Theme
+ 	if T and T.SIZE and T.SetFont then
+ 		local sizeName = (plan.titleSize and T.SIZE[plan.titleSize]) and plan.titleSize or "display"
+ 		local px = T.SIZE[sizeName]
+-		if slot.title.wuberBase ~= px then
++		local fontChanged = slot.title.wuberBase ~= px
++		if fontChanged then
+ 			pcall(T.SetFont, slot.title, sizeName, "bold")
+ 		end
+-		if T.Fit then pcall(T.Fit, slot.title) end
+-	end
+-	slot.sub:SetText(S(plan.here) or S(plan.sub) or "") -- (the slot is in the Drive tab)
++		if (titleChanged or fontChanged) and T.Fit then pcall(T.Fit, slot.title) end
++	end
++	local sub = S(plan.here) or S(plan.sub) or "" -- (the slot is in the Drive tab)
++	if slot._sub ~= sub then
++		slot._sub = sub
++		slot.sub:SetText(sub)
++	end
+ 	local pc = S(plan.color) or "off"
+-	local colour = ({ go = "gold", wait = "amber", alert = "red", off = "off", idle = "off" })[pc] or "accent"
+-	slot.barFill:SetColor(colour)
++	local colour = (pc == "go" and "gold") or (pc == "wait" and "amber") or (pc == "alert" and "red") or ((pc == "off" or pc == "idle") and "off") or "accent"
++	if slot._colour ~= colour then
++		slot._colour = colour
++		slot.barFill:SetColor(colour)
++	end
+ 	local look = HERO[pc] or HERO.off
+-	-- the colours keep alpha 1; how strong each is, is the region's alpha
+-	hero.glow:SetColor(look[1])
+-	hero.glow:SetAlpha(look[2])
+-	hero.rim:SetColor(look[3])
+-	hero.rim:SetAlpha(look[4])
+-	hero.fill:Paint(look[5])
++	local fx = T and T.FxLevel and T.FxLevel() or nil
++	if hero._look ~= look or hero._fx ~= fx then
++		hero._look, hero._fx = look, fx
++		-- the colours keep alpha 1; how strong each is, is the region's alpha
++		hero.glow:SetColor(look[1])
++		hero.glow:SetAlpha(look[2])
++		hero.rim:SetColor(look[3])
++		hero.rim:SetAlpha(look[4])
++		hero.fill:Paint(look[5])
++	end
+ 	local B = DR.Button
+-	slotWords(v, type(B) == "table" and call(B.Docked) == true and DR.button ~= nil and DR.button:IsShown())
+-	if colour == "off" then setShown(slot.bar, false) end -- S3: no line while idle or closed
++	local docked = type(B) == "table" and call(B.Docked) == true and DR.button ~= nil and DR.button:IsShown()
++	local showWords = not docked
++	if slot._wordsShown ~= showWords then
++		slot._wordsShown = showWords
++		setShown(slot.title, showWords)
++		setShown(slot.sub, showWords)
++	end
++	local showBar = showWords and colour ~= "off" -- S3: no line while idle or closed
++	if slot._barShown ~= showBar then
++		slot._barShown = showBar
++		setShown(slot.bar, showBar)
++	end
+ 	-- Skip in the card's top band (not secure: it may come and go in a fight)
+-	setShown(v.skip, adv() and type(dr("SkipTarget")) == "table")
++	local showSkip = adv() and type(dr("SkipTarget")) == "table"
++	if v._skipShown ~= showSkip then
++		v._skipShown = showSkip
++		setShown(v.skip, showSkip)
++	end
+ 	-- a new click is due: one sweep of light
+ 	local due = plan.type ~= nil
+ 	if due and not hero.wasDue and hero:IsVisible() then sweep(hero) end

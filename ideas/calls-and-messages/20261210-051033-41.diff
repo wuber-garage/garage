@@ -1,0 +1,127 @@
+--- a/Wuber/UI/Map/Map.lua
++++ b/Wuber/UI/Map/Map.lua
+@@ -394,6 +394,7 @@
+ 	text:SetTextColor(TEXT[1], TEXT[2], TEXT[3], 1)
+ 	tag.text = text
+ 	tag:Hide()
++	tag.shown = false
+ 	hover.tag = tag
+ 	return tag
+ end
+@@ -438,6 +439,7 @@
+ 		end)
+ 	end)
+ 	b:Hide()
++	b.shown = false
+ 	hover.button = b
+ 	return b
+ end
+@@ -604,7 +606,7 @@
+ 	PaintOnlyPill(b, W.db and W.db.mapOnly and true or false)
+ 	PlaceOnlyPill()
+ 	b:Show()
+-	if hover.button and hover.button:IsShown() then PlaceCornerButton(hover.button) end
++	if hover.button and hover.button.shown then PlaceCornerButton(hover.button) end
+ end
+ 
+ function M.Veil()
+@@ -616,8 +618,14 @@
+ end
+ 
+ local function HideHover()
+-	if hover.tag then hover.tag:Hide() end
+-	if hover.button then hover.button:Hide() end
++	if hover.tag and hover.tag.shown then
++		hover.tag:Hide()
++		hover.tag.shown = false
++	end
++	if hover.button and hover.button.shown then
++		hover.button:Hide()
++		hover.button.shown = false
++	end
+ 	hover.place, hover.at = nil, nil
+ end
+ 
+@@ -626,10 +634,9 @@
+ 	local child = Canvas()
+ 	if not (child and MapShown() and PinsOn()) then HideHover() return end
+ 	local place = M.PlaceUnderCursor(false)
+-	local now = W.Now()
+ 	local b = CornerButton()
+ 	if place then
+-		hover.place, hover.at = place, now
++		hover.place, hover.at = place, W.Now()
+ 		local shown, stitched = ShownMapID(), Stitched()
+ 		local cx, cy = CursorOnCanvas(child, shown, stitched)
+ 		local w, h, s = CanvasMetrics(child)
+@@ -647,17 +654,32 @@
+ 				tag.level = level
+ 				tag:SetFrameLevel(math.min(9990, level))
+ 			end
+-			tag:Show()
++			if not tag.shown then
++				tag:Show()
++				tag.shown = true
++			end
++		elseif tag.shown then
++			tag:Hide()
++			tag.shown = false
++		end
++	elseif hover.tag and hover.tag.shown then
++		hover.tag:Hide()
++		hover.tag.shown = false
++	end
++	if not b then return end
++	local keep = false
++	if hover.place then
++		if place then
++			keep = true
+ 		else
+-			tag:Hide()
+-		end
+-	elseif hover.tag then
+-		hover.tag:Hide()
+-	end
+-	if not b then return end
+-	local okm, overButton = call(b, "IsMouseOver")
+-	overButton = okm and W.Plain(overButton) == true and b:IsShown()
+-	local keep = hover.place and (place or overButton or (hover.at and now - hover.at <= GRACE))
++			local overButton = false
++			if b.shown then
++				local okm, over = call(b, "IsMouseOver")
++				overButton = okm and W.Plain(over) == true
++			end
++			keep = overButton or (hover.at and W.Now() - hover.at <= GRACE)
++		end
++	end
+ 	if keep then
+ 		local p = place or hover.place
+ 		if b.place ~= p then
+@@ -672,10 +694,16 @@
+ 			b:SetFrameLevel(math.min(9990, level + 600))
+ 		end
+ 		PlaceCornerButton(b)
+-		b:Show()
++		if not b.shown then
++			b:Show()
++			b.shown = true
++		end
+ 	else
+ 		hover.place = nil
+-		b:Hide()
++		if b.shown then
++			b:Hide()
++			b.shown = false
++		end
+ 		b.place = nil
+ 	end
+ end
+@@ -811,7 +839,7 @@
+ 		end
+ 		UpdateHover()
+ 		PlaceOnlyPill()
+-		if hover.button and hover.button:IsShown() then PlaceCornerButton(hover.button) end
++		if hover.button and hover.button.shown then PlaceCornerButton(hover.button) end
+ 	end)
+ end
+ 

@@ -1,0 +1,41 @@
+--- a/Wuber/Theme/Tokens.lua
++++ b/Wuber/Theme/Tokens.lua
+@@ -572,23 +572,25 @@
+ 	end
+ 	return math.max(box.min, most)
+ end
++local function leansIn(f, ok, ...)
++	if not ok then return false end
++	for i = 1, select("#", ...) do
++		local o = select(i, ...)
++		if o ~= f then
++			for j = 1, tonumber(Try(o, "GetNumPoints")) or 0 do
++				local _, rel = Try(o, "GetPoint", j)
++				if rel == f then return true end
++			end
++		end
++	end
++	return false
++end
+ -- another frame or label of the same parent is placed off this one: growing would push it (a row: the 2.6.0 flow)
+ function Box.leans(f)
+ 	local parent = Try(f, "GetParent")
+ 	if not parent then return false end
+-	for _, how in ipairs({ "GetChildren", "GetRegions" }) do
+-		-- (every one of them: T.Try hands back four values at most)
+-		local list = type(parent[how]) == "function" and { pcall(parent[how], parent) } or { false }
+-		for i = 2, list[1] and #list or 1 do
+-			local o = list[i]
+-			if o ~= f then
+-				for i = 1, tonumber(Try(o, "GetNumPoints")) or 0 do
+-					local _, rel = Try(o, "GetPoint", i)
+-					if rel == f then return true end
+-				end
+-			end
+-		end
+-	end
++	if type(parent.GetChildren) == "function" and leansIn(f, pcall(parent.GetChildren, parent)) then return true end
++	if type(parent.GetRegions) == "function" and leansIn(f, pcall(parent.GetRegions, parent)) then return true end
+ 	return false
+ end
+ function Box.size(box, how, v)

@@ -1,0 +1,39 @@
+--- a/Wuber/Drive/Places.lua
++++ b/Wuber/Drive/Places.lua
+@@ -515,8 +515,9 @@
+ 	local nears = {} -- per word of this line: what it is near
+ 	local reach = { [0] = 0 } -- reach[i]: the letters of words 1..i written with a space after each (a run of words' length without writing it)
+ 	for i = 1, #words do reach[i] = reach[i - 1] + #words[i] + 1 end
+-	local function scan(names, into, skipEntry)
+-		for _, n in ipairs(names) do
++	local function scan(names, from, into, skipEntry)
++		for idx = from, #names do
++			local n = names[idx]
+ 			-- (perf audit) a name's word count, typo allowance and joined spelling do not change: worked out once
+ 			local info = NAME_INFO[n]
+ 			if not info then
+@@ -582,13 +583,11 @@
+ 			end
+ 		end
+ 	end
+-	scan(DR.DestNames(), mine)
++	scan(DR.DestNames(), 1, mine)
++	local found = {}
+ 	for _, entry in ipairs(PLACES) do
+ 		if entry ~= destEntry then
+-			local names = {}
+-			for i = 2, #entry do names[#names + 1] = entry[i] end
+-			local found = {}
+-			scan(names, found, entry)
++			scan(entry, 2, found, entry)
+ 			for _, m in ipairs(found) do
+ 				local taken = false
+ 				-- one word names one place: "darkshore" is Darkshore, not Duskwood's "darkshire"
+@@ -601,6 +600,7 @@
+ 				end
+ 				if not taken then others[#others + 1] = m end
+ 			end
++			for i = #found, 1, -1 do found[i] = nil end
+ 		end
+ 	end
+ 	-- the driver's own place against the others, word by word: the nearer spelling wins,
