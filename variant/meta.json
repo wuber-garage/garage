@@ -1,0 +1,7 @@
+{
+ "id": "20261210-065817-65",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Map/Map.lua",
+ "idea": "Reuse the canvas, map ID, stitched state, and shown check already read in `Tick` and `UpdateHover` by passing them to `Layout`, `UpdateHover`, and `M.PlaceUnderCursor`, avoiding repeated `MapShown`, `",
+ "added_so_far": 0
+}
