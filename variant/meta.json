@@ -1,0 +1,7 @@
+{
+ "id": "20261210-183212-116",
+ "goal": "desync",
+ "file": "Wuber/Drive/Team.lua",
+ "idea": "Prevent paid_lost after a solo driver /reload or logout by checking live group members and their proximity on login and restoring or promoting in-group riders to arrived (or joined) via DR.Apply(\"ST\",",
+ "added_so_far": 0
+}
