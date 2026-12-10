@@ -3004,6 +3004,29 @@
    "why": "none: the helper found nothing to change",
    "scores": {},
    "when": "2026-12-10 19:23 UTC"
+  },
+  {
+   "id": "20261210-073349-72-r1",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Rows.lua",
+   "idea": "repair of 20261210-073349-72: Add a 20% + 4px slack to pickWhat's T.TextWidth pre-check so forms close to r.what's width are verified with SetText/IsTruncated/T.TextWidth(fs) instead of being skipped ",
+   "result": "reject",
+   "why": "suite part 1: what players see differs",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 532572.4
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 326039.2
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 20:12 UTC"
   }
  ],
  "goal": "desync",
