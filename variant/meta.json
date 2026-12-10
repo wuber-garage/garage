@@ -1,0 +1,7 @@
+{
+ "id": "20261210-044445-31",
+ "goal": "calls-and-messages",
+ "file": "Wuber/FX/Effects.lua",
+ "idea": "Track shown state and glint position on crown sprite textures in crownExtra to skip redundant Show, Hide, ClearAllPoints, and SetPoint calls every tick.",
+ "added_so_far": 0
+}
