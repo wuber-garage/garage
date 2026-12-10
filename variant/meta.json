@@ -1,0 +1,7 @@
+{
+ "id": "20261210-033544-15",
+ "goal": "memory",
+ "file": "Wuber/Drive/Core.lua",
+ "idea": "Reuse pre-built raid/party unit token strings and a file-level helper in DR.Roster() to avoid allocating a closure and up to 40 strings on every roster scan.",
+ "added_so_far": 0
+}
