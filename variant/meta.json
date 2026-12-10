@@ -1,0 +1,7 @@
+{
+ "id": "20261210-033558-14",
+ "goal": "memory",
+ "file": "Wuber/Theme/Forms.lua",
+ "idea": "Compare cached layout fields directly on each row in rowLayout instead of allocating a 13-element table, a tostring(row.below) string, and a table.concat signature string on every row layout check.",
+ "added_so_far": 0
+}
