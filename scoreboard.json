@@ -1,5 +1,5 @@
 {
- "tries": 16,
+ "tries": 24,
  "kept": 0,
  "history": [
   {
@@ -899,6 +899,164 @@
     }
    },
    "when": "2026-12-10 05:07 UTC"
+  },
+  {
+   "id": "20261210-051132-39",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Minimap.lua",
+   "idea": "Short-circuit `dodgeAngle` and `boxOf` by removing the duplicate `InCombatLockdown` call, checking drive-button visibility before querying `UIParent`/`Minimap`, and testing the base minimap-button pos",
+   "result": "reject",
+   "why": "rules: banned word in an added line: _G",
+   "scores": {},
+   "when": "2026-12-10 05:11 UTC"
+  },
+  {
+   "id": "20261210-051201-44",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Toasts.lua",
+   "idea": "Add a fast-path overlap check in UI.ClearOfHud that reads GetTop/GetEffectiveScale first and skips GetBottom, GetLeft and GetRight for visible HUD frames that do not overlap the candidate box, avoidin",
+   "result": "reject",
+   "why": "rules: banned word in an added line: _G",
+   "scores": {},
+   "when": "2026-12-10 05:12 UTC"
+  },
+  {
+   "id": "20261210-051017-40",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Core/Places.lua",
+   "idea": "Read raw x and y fields directly from Vector2D tables in W.MyPosition and vecXY before falling back to pos:GetXY(), saving up to 5259.2 GetXY game calls per minute.",
+   "result": "reject",
+   "why": "no session's calls lower by 3% and message bytes not lower by 5% (driver 570572.5 -> 567176.1, rider 346446 -> 344583.2)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 567176.1
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 344583.2
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 05:16 UTC"
+  },
+  {
+   "id": "20261210-051033-41",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Map/Map.lua",
+   "idea": "Track the shown state of the private map hover tag and corner button and skip `W.Now()`, `IsMouseOver`, `IsShown`, and redundant `Hide`/`Show` calls in `UpdateHover` and `Tick` when no place is hovere",
+   "result": "reject",
+   "why": "no session's calls lower by 3% and message bytes not lower by 5% (driver 570572.5 -> 567572, rider 346446 -> 343444.9)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 567572.0
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 343444.9
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 05:16 UTC"
+  },
+  {
+   "id": "20261210-051034-43",
+   "goal": "calls-and-messages",
+   "file": "Wuber/FX/Effects.lua",
+   "idea": "Remove redundant ClearAllPoints calls before SetPoint(\"CENTER\", ...) on the crown glint and mote textures in crownExtra since those textures are only ever anchored at CENTER.",
+   "result": "reject",
+   "why": "no session's calls lower by 3% and message bytes not lower by 5% (driver 570572.5 -> 568680.2, rider 346446 -> 346446)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 568680.2
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 346446.0
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 05:16 UTC"
+  },
+  {
+   "id": "20261210-051035-38",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Drive/Core.lua",
+   "idea": "Cache a known ritual spell result in DR.Ritual() after login (invalidated on login, SPELLS_CHANGED, and input/API changes) and only call C_Spell.GetSpellName when needed, saving repeated C_Spell.GetSp",
+   "result": "reject",
+   "why": "no session's calls lower by 3% and message bytes not lower by 5% (driver 570572.5 -> 568840.1, rider 346446 -> 345593.6)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 568840.1
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 345593.6
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 05:16 UTC"
+  },
+  {
+   "id": "20261210-051043-45",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Draw.lua",
+   "idea": "Hoist `v.scroll:GetHeight()` out of the row loop and cache anchor positions and visibility in `drawQueue` (invalidated in `hideSell`) to eliminate redundant `GetHeight`, `ClearAllPoints`, `SetPoint`, ",
+   "result": "reject",
+   "why": "no session's calls lower by 3% and message bytes not lower by 5% (driver 570572.5 -> 568174, rider 346446 -> 346446)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 568174.0
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 346446.0
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 05:16 UTC"
+  },
+  {
+   "id": "20261210-051145-42",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Theme/Forms.lua",
+   "idea": "In `collectRows`, avoid `GetObjectType` calls on textures and plain frames by checking `type(r.GetText) == \"function\"` first, skip `GetChildren`/`IsShown` in `reach` at max depth 5, and reuse already-",
+   "result": "promising",
+   "why": "calls_driver 570572.5 -> 537505.8 a minute",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 537505.8
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 346446.0
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 05:16 UTC"
   }
  ],
  "goal": "calls-and-messages",
