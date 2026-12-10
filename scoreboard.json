@@ -531,6 +531,144 @@
     }
    },
    "when": "2026-12-10 04:13 UTC"
+  },
+  {
+   "id": "20261210-040817-26",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Drive/Core.lua",
+   "idea": "Cache the player's class in DR.Class() after login (keyed on UnitClass and W.myKey, and cleared on login) to avoid repeated UnitClass(\"player\") calls.",
+   "result": "drop",
+   "why": "measured again: its first count was compared with an untouched count from another job; the scorer now counts both in the same job",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 547464.7
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 323196.0
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 04:16 UTC"
+  },
+  {
+   "id": "20261210-040919-25",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Core/Runtime.lua",
+   "idea": "Cache W.UnitName results for player, party1..4, and raid1..40 after login and invalidate on roster/name/world events to avoid repeated UnitName calls.",
+   "result": "drop",
+   "why": "measured again: its first count was compared with an untouched count from another job; the scorer now counts both in the same job",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 524055.7
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 345759.6
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 04:16 UTC"
+  },
+  {
+   "id": "20261210-040924-28",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Core/Places.lua",
+   "idea": "Skip C_Map.GetPlayerMapPosition and pos:GetXY in W.DestHere when the player's map is a capital city (whose whole map is that city) or a map with no towns or dungeons in W.PLACES.",
+   "result": "drop",
+   "why": "measured again: its first count was compared with an untouched count from another job; the scorer now counts both in the same job",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 545820.5
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 333870.8
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 04:16 UTC"
+  },
+  {
+   "id": "20261210-040817-26r",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Drive/Core.lua",
+   "idea": "Cache the player's class in DR.Class() after login (keyed on UnitClass and W.myKey, and cleared on login) to avoid repeated UnitClass(\"player\") calls.",
+   "result": "promising",
+   "why": "calls_driver 570572.5 -> 547464.7 a minute; calls_rider 346446 -> 323196 a minute",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 547464.7
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 323196.0
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 04:23 UTC"
+  },
+  {
+   "id": "20261210-040919-25r",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Core/Runtime.lua",
+   "idea": "Cache W.UnitName results for player, party1..4, and raid1..40 after login and invalidate on roster/name/world events to avoid repeated UnitName calls.",
+   "result": "promising",
+   "why": "calls_driver 570572.5 -> 524055.7 a minute",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 524055.7
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 345759.6
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 04:23 UTC"
+  },
+  {
+   "id": "20261210-040924-28r",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Core/Places.lua",
+   "idea": "Skip C_Map.GetPlayerMapPosition and pos:GetXY in W.DestHere when the player's map is a capital city (whose whole map is that city) or a map with no towns or dungeons in W.PLACES.",
+   "result": "promising",
+   "why": "calls_driver 570572.5 -> 545820.5 a minute; calls_rider 346446 -> 333870.8 a minute",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 545820.5
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 333870.8
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 04:23 UTC"
   }
  ],
  "goal": "calls-and-messages",
