@@ -1,0 +1,7 @@
+{
+ "id": "20261210-165416-s3",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Window.lua",
+ "idea": "stack of 20261210-063107-59 + 20261210-073409-71: Cache `UI.HeadRoom` results and fixed button widths during `UI.RefreshNow`, and in `UI.HeadHit`/`cutOff` defer reading `win`'s rect until a control is",
+ "added_so_far": 0
+}
