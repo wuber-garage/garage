@@ -1,5 +1,5 @@
 {
- "tries": 13,
+ "tries": 8,
  "kept": 0,
  "history": [
   {
@@ -267,6 +267,278 @@
     }
    },
    "when": "2026-12-10 03:33 UTC"
+  },
+  {
+   "id": "20261210-033538-20",
+   "goal": "memory",
+   "file": "Wuber/UI/Window.lua",
+   "idea": "Eliminate the per-call closure and per-frame child table allocations in `backButtons` (called every second via `UI.RefreshNow` -> `UI.HeadPush` -> `UI.HeadHit`) by walking `GetChildren()` varargs dire",
+   "result": "drop",
+   "why": "its goal (memory) was retired before the result was read",
+   "scores": {},
+   "when": "2026-12-10 04:04 UTC"
+  },
+  {
+   "id": "20261210-033544-15",
+   "goal": "memory",
+   "file": "Wuber/Drive/Core.lua",
+   "idea": "Reuse pre-built raid/party unit token strings and a file-level helper in DR.Roster() to avoid allocating a closure and up to 40 strings on every roster scan.",
+   "result": "drop",
+   "why": "its goal (memory) was retired before the result was read",
+   "scores": {},
+   "when": "2026-12-10 04:04 UTC"
+  },
+  {
+   "id": "20261210-033556-18",
+   "goal": "memory",
+   "file": "Wuber/Core/Runtime.lua",
+   "idea": "Avoid allocating a temporary table and intermediate unit strings on every call to W.Money and W.MoneyIcons by concatenating the non-zero coin parts directly.",
+   "result": "drop",
+   "why": "its goal (memory) was retired before the result was read",
+   "scores": {},
+   "when": "2026-12-10 04:04 UTC"
+  },
+  {
+   "id": "20261210-033558-14",
+   "goal": "memory",
+   "file": "Wuber/Theme/Forms.lua",
+   "idea": "Compare cached layout fields directly on each row in rowLayout instead of allocating a 13-element table, a tostring(row.below) string, and a table.concat signature string on every row layout check.",
+   "result": "drop",
+   "why": "its goal (memory) was retired before the result was read",
+   "scores": {},
+   "when": "2026-12-10 04:04 UTC"
+  },
+  {
+   "id": "20261210-033601-16",
+   "goal": "memory",
+   "file": "Wuber/Core/Places.lua",
+   "idea": "Cache each place's normalised name on `W.PLACES` at load time and remove the per-place temporary tables, `W.NormPlace` calls, `:sub` substrings, and `add` closure in `W.FindPlace` and `W.SearchPlaces`",
+   "result": "drop",
+   "why": "its goal (memory) was retired before the result was read",
+   "scores": {},
+   "when": "2026-12-10 04:04 UTC"
+  },
+  {
+   "id": "20261210-033605-19",
+   "goal": "memory",
+   "file": "Wuber/Drive/Service.lua",
+   "idea": "Avoid allocating a sort comparator closure and calling DR.MainCaster() (which allocates tables in DR.Summoners()) on every DR.CastOrder() call by sorting only when #keys > 1 with plain table.sort and ",
+   "result": "drop",
+   "why": "its goal (memory) was retired before the result was read",
+   "scores": {},
+   "when": "2026-12-10 04:04 UTC"
+  },
+  {
+   "id": "20261210-033615-21",
+   "goal": "memory",
+   "file": "Wuber/Drive/Queue.lua",
+   "idea": "Cache DR.Market channel-match results per watchChannels setting (capped at 64 entries) to avoid allocating lowercased/trimmed strings and a gmatch closure on every CHAT_MSG_CHANNEL event.",
+   "result": "drop",
+   "why": "its goal (memory) was retired before the result was read",
+   "scores": {},
+   "when": "2026-12-10 04:04 UTC"
+  },
+  {
+   "id": "20261210-033630-17",
+   "goal": "memory",
+   "file": "Wuber/UI/Driver/Rows.lua",
+   "idea": "Hoist `layRow`'s inner helper closures (`textW`, `flow`, `put`) and replace its per-call chip placement tables and `\"TOP\" .. side` concatenations with a bounded reusable scratch table.",
+   "result": "drop",
+   "why": "its goal (memory) was retired before the result was read",
+   "scores": {},
+   "when": "2026-12-10 04:04 UTC"
+  },
+  {
+   "id": "20261210-040816-23",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Window.lua",
+   "idea": "Skip hidden pushed pages and hidden subtrees in `backButtons` when called from `UI.HeadHit`, avoiding thousands of `GetChildren` calls per minute on invisible frames.",
+   "result": "reject",
+   "why": "no session's calls lower by 3% and message bytes not lower by 5% (driver 570572.5 -> 564784.9, rider 346446 -> 340626.6)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 564784.9
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 340626.6
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 04:13 UTC"
+  },
+  {
+   "id": "20261210-040817-26",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Drive/Core.lua",
+   "idea": "Cache the player's class in DR.Class() after login (keyed on UnitClass and W.myKey, and cleared on login) to avoid repeated UnitClass(\"player\") calls.",
+   "result": "promising",
+   "why": "calls_driver 570572.5 -> 547464.7 a minute; calls_rider 346446 -> 323196 a minute",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 547464.7
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 323196.0
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 04:13 UTC"
+  },
+  {
+   "id": "20261210-040825-24",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Rows.lua",
+   "idea": "Skip redundant ClearAllPoints and SetPoint calls in layRow when a row child's anchor point and offsets have not changed.",
+   "result": "reject",
+   "why": "no session's calls lower by 3% and message bytes not lower by 5% (driver 570572.5 -> 563968.9, rider 346446 -> 342963.6)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 563968.9
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 342963.6
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 04:13 UTC"
+  },
+  {
+   "id": "20261210-040919-25",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Core/Runtime.lua",
+   "idea": "Cache W.UnitName results for player, party1..4, and raid1..40 after login and invalidate on roster/name/world events to avoid repeated UnitName calls.",
+   "result": "promising",
+   "why": "calls_driver 570572.5 -> 524055.7 a minute",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 524055.7
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 345759.6
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 04:13 UTC"
+  },
+  {
+   "id": "20261210-040924-28",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Core/Places.lua",
+   "idea": "Skip C_Map.GetPlayerMapPosition and pos:GetXY in W.DestHere when the player's map is a capital city (whose whole map is that city) or a map with no towns or dungeons in W.PLACES.",
+   "result": "promising",
+   "why": "calls_driver 570572.5 -> 545820.5 a minute; calls_rider 346446 -> 333870.8 a minute",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 545820.5
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 333870.8
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 04:13 UTC"
+  },
+  {
+   "id": "20261210-040927-29",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Map/Map.lua",
+   "idea": "Cache the \"Wuber only\" pill's fixed width and height and short-circuit edge checks in `WindowCoversPillHome` to avoid calling `GetWidth`, `GetHeight`, and unneeded frame edge getters (`GetLeft`, `GetT",
+   "result": "reject",
+   "why": "no session's calls lower by 3% and message bytes not lower by 5% (driver 570572.5 -> 563371.3, rider 346446 -> 339232.8)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 563371.3
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 339232.8
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 04:13 UTC"
+  },
+  {
+   "id": "20261210-040953-22",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Theme/Tokens.lua",
+   "idea": "Skip redundant SetFont, GetFont, SetSpacing, SetShadowOffset and SetShadowColor calls in T.SetFont when the font string already has those values set.",
+   "result": "reject",
+   "why": "driver memory held at the end (KB) rose from 73352 to 74066; rider memory held at the end (KB) rose from 84479 to 85329",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 529947.7
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 324683.6
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 04:13 UTC"
+  },
+  {
+   "id": "20261210-041017-27",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Minimap.lua",
+   "idea": "Stop `refreshMinimap` from calling `schedulePlace` (and thus `placeMinimap`/`dodgeAngle`/`boxOf` and the 0.6 s settle) on every `DRIVERS` refresh when neither the drive-button hook nor `W.db.minimapAn",
+   "result": "reject",
+   "why": "no session's calls lower by 3% and message bytes not lower by 5% (driver 570572.5 -> 566101.4, rider 346446 -> 340945.7)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 566101.4
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 340945.7
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 04:13 UTC"
   }
- ]
+ ],
+ "goal": "calls-and-messages",
+ "past_goals": {
+  "memory": {
+   "tries": 13,
+   "kept": 0
+  }
+ },
+ "exhausted": {}
 }
