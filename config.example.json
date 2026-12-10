@@ -1,0 +1,55 @@
+{
+  "org_file": "<file that holds the organisation name>",
+  "pause_flags": [
+    "<a file that, while it exists, pauses the loop>"
+  ],
+  "state_dir": "<a folder outside this repository for the loop's own files>",
+  "source_tree": "<a read-only copy of Wuber at the commit named in goals.json>",
+  "scrub": {
+    "checker": "<path to scrub-check.py>",
+    "pattern_files": [
+      "<public list>",
+      "<private list>"
+    ]
+  },
+  "agents": [
+    {
+      "name": "pi",
+      "command": [
+        "pi",
+        "-p",
+        "--no-session",
+        "--no-extensions",
+        "--no-mcp",
+        "--no-skills",
+        "--no-context-files",
+        "--no-approve",
+        "--tools",
+        "read,grep,find,ls",
+        "@{prompt_file}",
+        "Do what the attached file says."
+      ],
+      "timeout_seconds": 900
+    },
+    {
+      "name": "claude",
+      "command": [
+        "claude",
+        "-p",
+        "--model",
+        "sonnet",
+        "--tools",
+        "Read,Grep,Glob",
+        "--strict-mcp-config"
+      ],
+      "stdin": true,
+      "timeout_seconds": 900
+    }
+  ],
+  "tries_per_day": 30,
+  "poll_seconds": 60,
+  "backoff_seconds": 120,
+  "backoff_max_seconds": 900,
+  "score_timeout_seconds": 10800,
+  "pause_between_tries_seconds": 60
+}

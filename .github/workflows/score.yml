@@ -1,0 +1,167 @@
+# Tests and scores one variant branch. A branch variant/<id> holds variant/meta.json and the one changed file.
+# Free: standard ubuntu-latest runners only, public repository, no secrets.
+# One wave is at most 29 jobs (1 cheap + 2 measure + 1 numbers + 24 suite + 1 score), at most 24 at once.
+name: score
+on:
+  push:
+    branches: ["variant/**"]
+permissions:
+  contents: read
+concurrency:
+  group: score-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  WUBER_LUA: lua5.1
+  WUBER_COMMIT: 723109e91bc65dd2d45eda5eb43c6bc7084565c3
+jobs:
+  cheap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      ok: ${{ steps.cheap.outputs.ok }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: WuberAddon/wuber
+          ref: ${{ env.WUBER_COMMIT }}
+          path: wuber
+          persist-credentials: false
+      - name: Install Lua 5.1 (with retry)
+        run: |
+          for i in 1 2 3 4 5; do
+            sudo apt-get update && sudo apt-get install -y --no-install-recommends lua5.1 && break
+            echo "install failed, try $i"; sleep $((i * 15))
+          done
+          lua5.1 -v
+      - run: python3 -m scorer.ci trees
+      - id: cheap
+        run: python3 -m scorer.ci cheap
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: part-cheap
+          path: out/cheap.json
+          retention-days: 7
+          if-no-files-found: warn
+  measure:
+    needs: cheap
+    if: needs.cheap.outputs.ok == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        tree: [base, variant]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: WuberAddon/wuber
+          ref: ${{ env.WUBER_COMMIT }}
+          path: wuber
+          persist-credentials: false
+      - name: Install Lua 5.1 (with retry)
+        run: |
+          for i in 1 2 3 4 5; do
+            sudo apt-get update && sudo apt-get install -y --no-install-recommends lua5.1 && break
+            echo "install failed, try $i"; sleep $((i * 15))
+          done
+          lua5.1 -v
+      - run: python3 -m scorer.ci trees
+      - run: python3 -m scorer.ci measure ${{ matrix.tree }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: part-measure-${{ matrix.tree }}
+          path: out/measure-${{ matrix.tree }}.json
+          retention-days: 7
+          if-no-files-found: warn
+  numbers:
+    needs: measure
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run_suite: ${{ steps.numbers.outputs.run_suite }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: part-measure-*
+          path: out
+          merge-multiple: true
+      - id: numbers
+        run: python3 -m scorer.ci numbers
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: part-numbers
+          path: out/numbers.json
+          retention-days: 7
+          if-no-files-found: warn
+  suite:
+    needs: numbers
+    if: needs.numbers.outputs.run_suite == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 24
+      matrix:
+        group: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: WuberAddon/wuber
+          ref: ${{ env.WUBER_COMMIT }}
+          path: wuber
+          persist-credentials: false
+      - name: Install Lua 5.1 (with retry)
+        run: |
+          for i in 1 2 3 4 5; do
+            sudo apt-get update && sudo apt-get install -y --no-install-recommends lua5.1 && break
+            echo "install failed, try $i"; sleep $((i * 15))
+          done
+          lua5.1 -v
+      - run: python3 -m scorer.ci trees
+      - run: python3 -m scorer.ci suite ${{ matrix.group }} 24
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: part-suite-${{ matrix.group }}
+          path: out/suite-${{ matrix.group }}.json
+          retention-days: 7
+          if-no-files-found: warn
+  score:
+    needs: [cheap, measure, numbers, suite]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          pattern: part-*
+          path: out
+          merge-multiple: true
+      - run: python3 -m scorer.ci score
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: score
+          path: out/score.json
+          retention-days: 7
+          if-no-files-found: warn

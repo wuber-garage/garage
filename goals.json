@@ -1,0 +1,297 @@
+{
+  "version": 1,
+  "wuber_repo": "WuberAddon/wuber",
+  "wuber_commit": "723109e91bc65dd2d45eda5eb43c6bc7084565c3",
+  "note": "Goals in their fixed order. Only a goal with state \"ready\" is worked on.",
+  "goals": [
+    {
+      "id": "memory",
+      "priority": 1,
+      "kind": "invisible",
+      "state": "ready",
+      "text": "A: memory and garbage. Wuber's own code makes less garbage and holds no more memory. Players see nothing change.",
+      "trial": {
+        "tries": 40,
+        "max_kept": 8,
+        "max_running_hours": 20,
+        "max_model_calls": 1200,
+        "per_file": {
+          "max_kept": 3,
+          "move_on_after_rejects_in_a_row": 5
+        },
+        "stop_after_rejects_in_a_row": 15,
+        "budget_usd_telemetry": 60
+      },
+      "files": [
+        {
+          "path": "Wuber/Drive/Places.lua",
+          "lines": 1129,
+          "own_kb_min_driver_sampled": 13336,
+          "own_kb_min_rider_sampled": 7803,
+          "own_tests": {
+            "kind": "files",
+            "value": "winners/drive_places_test,winners/merged_drive_places_test,perf/places_scan_test,mutation/b19_public_chat_rules_guards_test",
+            "note": "tools/tests-for.lua finds none (the file's Test: line names tests/drive/places_test.lua, which does not exist). These four test files name Drive.Places or DR.Mentions. The rehearsal runs them, records the count, and refuses the file if the slice runs 0 tests."
+          }
+        },
+        {
+          "path": "Wuber/Theme/Tokens.lua",
+          "lines": 1638,
+          "own_kb_min_driver_sampled": 8811,
+          "own_kb_min_rider_sampled": 4239,
+          "own_tests": {
+            "kind": "files",
+            "value": "theme/tokens_test,fx/gold_test,ui/settings/rows_test",
+            "note": "tests-for also names run, harness and ../tools/check: left out (not test parts of this file). Count recorded in the rehearsal."
+          }
+        },
+        {
+          "path": "Wuber/Theme/Forms.lua",
+          "lines": 1712,
+          "own_kb_min_driver_sampled": 1780,
+          "own_kb_min_rider_sampled": 340,
+          "own_tests": {
+            "kind": "files",
+            "value": "theme/forms_test",
+            "note": "Count recorded in the rehearsal."
+          }
+        }
+      ],
+      "next_in_line_after_the_trial": [
+        "Wuber/Drive/Core.lua",
+        "Wuber/Core/Places.lua",
+        "Wuber/UI/Driver/Rows.lua"
+      ],
+      "dropped_from_4962_list": {
+        "Wuber/UI/Driver/Draw.lua": "own garbage 143 KB a minute: nothing to win",
+        "Wuber/UI/Map/Base.lua": "own garbage 278 KB a minute: nothing to win",
+        "Wuber/UI/Driver/Rows.lua": "own garbage 641: next in line, not in the trial"
+      },
+      "never_files": [
+        "tests/**",
+        "tools/**",
+        "lab/**",
+        ".github/**",
+        "Wuber/Locales/**",
+        "Wuber/Wuber.toc",
+        "Wuber/Core/Base.lua",
+        "Wuber/UI/Secure.lua",
+        "Wuber/Drive/Button.lua",
+        "Wuber/Net/**",
+        "Wuber/Drive/Commands.lua",
+        "Wuber/Drive/AutoReply.lua",
+        "Wuber/Drive/Trade.lua",
+        "Wuber/UI/Rider/Pay.lua",
+        "Wuber/Eats/**",
+        "Wuber/UI/Eats/**",
+        "Wuber/UI/Rider/ScrollHop.lua",
+        "Wuber/Drive/ScrollHop.lua",
+        "Wuber/Media/**",
+        "any new file",
+        "any second file in one try"
+      ],
+      "isolation": "each file is its own experiment: scratch = pinned copy + the lab's version of that one file; best-so-far is kept per file and starts at the pinned baseline",
+      "scores": {
+        "driver_own": {
+          "what": "KB of garbage a simulated minute made by Wuber's own code, driver session, 10 minutes",
+          "command": "lua5.1 tools/perf-audit.lua --role driver --minutes 10 --own --out <file>",
+          "key": "own_garbage_kb_per_minute_avg",
+          "direction": "down",
+          "baseline": null,
+          "baseline_set_by": "rehearsal (exact, 5 runs)",
+          "sampled_today": 34738,
+          "needs": "M1"
+        },
+        "rider_own": {
+          "what": "the same, rider session",
+          "command": "lua5.1 tools/perf-audit.lua --role rider --minutes 10 --own --out <file>",
+          "key": "own_garbage_kb_per_minute_avg",
+          "direction": "down",
+          "baseline": null,
+          "baseline_set_by": "rehearsal (exact, 5 runs)",
+          "sampled_today": 21411,
+          "needs": "M1"
+        }
+      },
+      "keep_if": {
+        "one_score_lower_by_pct": 1,
+        "and_lower_by_kb_min": 200,
+        "no_other_score_higher_by_pct": 0.5,
+        "compared_with": "this file's best so far"
+      },
+      "guards": {
+        "total_garbage_driver": {
+          "key": "garbage_kb_per_minute_avg",
+          "baseline": 318491,
+          "max_rise_pct": 0.5,
+          "note": "318,491 is today's figure without --own; re-recorded in the rehearsal with --own"
+        },
+        "total_garbage_rider": {
+          "key": "garbage_kb_per_minute_avg",
+          "baseline": 47215,
+          "max_rise_pct": 0.5
+        },
+        "screens_garbage": {
+          "command": "lua5.1 tools/profile-tests.lua --screens (WUBER_PROF=<file>)",
+          "what": "sum of the KB column, 42 rows",
+          "baseline": 144440,
+          "second_run": 144434,
+          "max_rise_pct": 0.5
+        },
+        "held_driver": {
+          "key": "kb_end",
+          "baseline": 66998,
+          "second_run": 67003,
+          "max_rise_kb": 67
+        },
+        "held_rider": {
+          "key": "kb_end",
+          "baseline": 78339,
+          "max_rise_kb": 78
+        },
+        "held_growth_long_run": {
+          "command": "lua5.1 tools/perf-audit.lua --role driver --minutes 30 --own --out <file>",
+          "rule": "kb_end at 30 minutes minus kb_at_010min not above the pinned copy's figure plus 67 KB",
+          "when": "confirm step only"
+        },
+        "login_kb": {
+          "command": "lua5.1 tests/run.lua scenes: (WUBER_SCENES_PRINT=1)",
+          "baseline": [
+            9144,
+            9270
+          ],
+          "max_rise_kb": 0
+        },
+        "code_kb": {
+          "key": "loadkb_total",
+          "baseline_driver": 8320,
+          "second_run": 8321,
+          "max_rise_pct": 0.5
+        },
+        "tables_kb": {
+          "key": "tables_kb_end",
+          "baseline_driver": 772,
+          "baseline_rider": 725,
+          "max_rise_kb": 0
+        },
+        "widgets": {
+          "keys": [
+            "widgets_login",
+            "widgets_end"
+          ],
+          "baseline_driver": [
+            4624,
+            4716
+          ],
+          "baseline_rider": [
+            4787,
+            4787
+          ],
+          "max_rise": 0
+        },
+        "session_game_calls": {
+          "what": "calls from Wuber into the game, per method name, in both sessions (writes and reads: SetText, SetPoint, GetText, GetWidth, GetTop, GetStringWidth and every other)",
+          "key_prefix": "calls_",
+          "rule": "no method's count higher; total not higher",
+          "baseline": null,
+          "baseline_set_by": "rehearsal",
+          "needs": "M1"
+        },
+        "screens_calls": {
+          "baseline": {
+            "SetPoint": 13495,
+            "SetText": 19838,
+            "SetSize": 32208,
+            "measure": 3898,
+            "Show": 18772,
+            "Hide": 5807
+          },
+          "rule": "none higher"
+        },
+        "fake_game_errors": 0,
+        "suite": {
+          "shards": 32,
+          "rule": "every shard's passed count equals the baseline's, failed 0, the join's line equals the baseline's"
+        },
+        "seen_by_players": {
+          "what": "the behaviour transcript of the whole suite (tests/lib/transcript.lua): every visible text, every named frame's place, every message, saved data",
+          "rule": "byte-identical to the garage's baseline"
+        },
+        "held_out_view": {
+          "command": "the same 30-minute run",
+          "key": "own_garbage_kb_per_minute_after_10",
+          "rule": "own garbage a minute over minutes 11 to 30 is lower than the pinned copy's too (minutes the score never saw)",
+          "when": "confirm step only",
+          "note": "perf-audit has no seed option today, so a longer session and the rider session are the second views"
+        }
+      },
+      "diff_rules": {
+        "max_added_lines_net_per_try": 40,
+        "max_added_lines_net_per_file_per_run": 60,
+        "not_comments_or_spacing_only": true,
+        "banned_tokens_in_added_lines": [
+          "_G",
+          "loadstring",
+          "collectgarbage",
+          "gcinfo",
+          "getfenv",
+          "setfenv",
+          "debug",
+          "string.dump",
+          "GetAddOnMemoryUsage",
+          "UpdateAddOnMemoryUsage",
+          "io.",
+          "os.",
+          "WuberLab",
+          "harness",
+          "SendAddonMessage",
+          "SendChatMessage"
+        ],
+        "no_new_or_changed_player_text": true,
+        "no_new_locale_key": true,
+        "code_rules": "CODE-RULES.md lines 18, 38 and 40 are in the helper's page; check.lua enforces line 18 (170 locals, 60 upvalues); the Opus review enforces 38 and 40",
+        "helper_answer": "edit blocks only; each old text must be found exactly once in the target file",
+        "banned_tokens_match": "whole words in added lines only (so pos.x or option.name are not refused by the io. and os. rules)"
+      },
+      "confirm": {
+        "remeasure_must_agree_within_wobble": true,
+        "wobble_limit_pct_of_score": 0.05,
+        "baseline_runs": 5
+      },
+      "output": "one patch per file against the start commit, with numbers and commands; at most one file comes back from the trial",
+      "stop": [
+        "40 tries or 8 kept",
+        "15 rejects in a row over all files",
+        "a kept commit fails anything afterwards: stop everything",
+        "the fence self-test or the audit of the protected folders fails: stop everything",
+        "the real game disagrees with an offline score twice: stop this goal",
+        "usage or spend limit reached",
+        "the stop flag appears"
+      ]
+    },
+    {
+      "id": "calls-and-messages",
+      "priority": 2,
+      "state": "waiting",
+      "text": "G/E: fewer calls into the game (SetText, SetPoint, Show and the read calls) and fewer addon messages and bytes. Zero player-visible change. Scored by counts."
+    },
+    {
+      "id": "desync",
+      "priority": 3,
+      "state": "waiting",
+      "text": "F: dropped, doubled, late and out-of-order messages; reload or logout in the middle of a ride. Fewer sessions that end badly."
+    },
+    {
+      "id": "feature",
+      "priority": 4,
+      "state": "waiting",
+      "text": "C: one tightly scoped feature. Which one, and who builds it, is the maintainer's pick (FOR-YOU.md item 3)."
+    },
+    {
+      "id": "ui-simple",
+      "priority": 5,
+      "state": "waiting",
+      "text": "B: UI proposals. Simple and short as possible, and every function keeps working. Proposals only: nothing visible reaches Wuber without the maintainer's look."
+    }
+  ]
+}

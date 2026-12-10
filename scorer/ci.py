@@ -1,0 +1,276 @@
+"""The steps the scoring workflow runs. Each writes one JSON file into out/; score() joins them.
+
+  python -m scorer.ci trees                      build work/base and work/variant from the pinned checkout in wuber/
+  python -m scorer.ci cheap                      rules, parse, check.lua, the file's own tests
+  python -m scorer.ci measure base|variant       two measurements and one 30-minute run
+  python -m scorer.ci numbers                    do the numbers win? sets run_suite
+  python -m scorer.ci suite GROUP GROUPS         the whole suite's parts for one runner, both trees
+  python -m scorer.ci score                      out/score.json
+"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+
+from . import measure, rules
+
+OUT = "out"
+PARTS_PER_GROUP = 2
+PART_TIMEOUT_S = 2100
+
+
+def load_json(path):
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def save(name, data):
+    os.makedirs(OUT, exist_ok=True)
+    with open(os.path.join(OUT, name), "w", encoding="utf-8") as fh:
+        json.dump(data, fh, indent=1, sort_keys=True)
+    print(json.dumps(data, sort_keys=True)[:4000])
+
+
+def goal_and_meta():
+    goals = load_json("goals.json")
+    meta = load_json("variant/meta.json")
+    goal = next(g for g in goals["goals"] if g["id"] == meta["goal"])
+    entry = next((f for f in goal.get("files", []) if f["path"] == meta["file"]), None)
+    if entry is None:
+        raise SystemExit("not a file of this goal: %r" % meta["file"])
+    return goal, meta, entry
+
+
+def read_text(path):
+    with open(path, "rb") as fh:
+        return fh.read().decode("utf-8", "surrogateescape")
+
+
+def trees():
+    _, meta, _ = goal_and_meta()
+    rel = meta["file"]
+    for name in ("base", "variant"):
+        tree = os.path.join("work", name)
+        shutil.copytree("wuber", tree, ignore=shutil.ignore_patterns(".git"), symlinks=True)
+        winner = os.path.join("winners", rel)
+        if os.path.exists(winner):
+            shutil.copyfile(winner, os.path.join(tree, rel))
+    shutil.copyfile(os.path.join("variant", rel), os.path.join("work", "variant", rel))
+
+
+def run(cmd, tree, timeout_s=900, extra=None):
+    env = measure._env(extra or {})
+    try:
+        p = subprocess.run(cmd, cwd=tree, env=env, timeout=timeout_s, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    except subprocess.TimeoutExpired:
+        return 124, "timed out"
+    return p.returncode, p.stdout.decode("utf-8", "replace")
+
+
+def cheap():
+    goal, meta, entry = goal_and_meta()
+    rel = meta["file"]
+
+    def result(ok, why):
+        save("cheap.json", {"ok": ok, "why": why})
+        output("ok", "true" if ok else "false")
+
+    old = read_text(os.path.join("work", "base", rel))
+    new = read_text(os.path.join("work", "variant", rel))
+    try:
+        rules.check_rules(old, new, int(meta.get("added_so_far", 0)), goal["diff_rules"])
+    except rules.Refused as e:
+        return result(False, "rules: %s" % e)
+    variant = os.path.join("work", "variant")
+    code, out = run([measure.LUA, "-e", "assert(loadfile(os.getenv('GATE_PARSE')))"], variant, 60, {"GATE_PARSE": rel})
+    if code:
+        return result(False, "the file does not parse: " + out.strip()[-300:])
+    code, out = run([measure.LUA, "tools/check.lua"], variant, 300)
+    if code:
+        return result(False, "check.lua failed: " + out.strip()[-600:])
+    counts = {}
+    for name in ("base", "variant"):
+        code, out = run([measure.LUA, "tests/run.lua", "--files=" + entry["own_tests"]["value"]], os.path.join("work", name), 600)
+        counts[name] = rules._counts(out)
+        if name == "base" and (code or not counts[name] or not counts[name]["passed"]):
+            raise SystemExit("the file's own tests do not pass on the untouched tree: " + out.strip()[-600:])
+    if counts["variant"] != counts["base"]:
+        return result(False, "own tests differ: %s, untouched %s" % (counts["variant"], counts["base"]))
+    result(True, "rules, check.lua and %d own tests pass" % counts["base"]["passed"])
+
+
+def measure_tree(name):
+    tree = os.path.join("work", name)
+    runs = [measure.measure(tree, 4), measure.measure(tree, 4)]
+    save("measure-%s.json" % name, {"runs": runs, "long": measure.confirm_extra(tree)})
+
+
+def judge(goal, base, variant):
+    """Keep only if the first measurement wins, no guard is worse, and the second one agrees."""
+    summary = measure.summarize(base["runs"])
+    best = dict(summary["best"], **base["long"])
+    first, second = variant["runs"][0], variant["runs"][1]
+    verdict = measure.verdict(goal, best, dict(first, **variant["long"]), summary["wobble"])
+    if verdict["keep"]:
+        again = measure.agrees(goal, first, second, summary["wobble"])
+        if not again["keep"]:
+            verdict = again
+    scores = {s: {"untouched": best[s], "variant": first[s]} for s in measure.SCORES}
+    return {"keep": verdict["keep"], "why": verdict["why"], "scores": scores}
+
+
+def numbers():
+    goal, _, _ = goal_and_meta()
+    got = judge(goal, load_json(os.path.join(OUT, "measure-base.json")), load_json(os.path.join(OUT, "measure-variant.json")))
+    save("numbers.json", got)
+    output("run_suite", "true" if got["keep"] else "false")
+
+
+def part_result(tree, k, total):
+    try:
+        with open(os.path.join(tree, "tests", "out", "results.%d-of-%d.txt" % (k, total)), "rb") as fh:
+            lines = fh.read().split(b"\n")
+    except OSError:
+        return None
+    end, failed = None, []
+    for line in lines:
+        p = line.rstrip(b"\r").split(b"\t")
+        if p[0] == b"T" and len(p) >= 6 and p[2] == b"0":
+            failed.append(p[5].decode("utf-8", "replace"))
+        elif p[0] == b"E" and len(p) >= 4:
+            end = p
+    if end is None:
+        return None
+    return {"passed": int(end[2]), "failed": int(end[3]), "failed_names": sorted(failed)}
+
+
+def transcript(tree, k, total):
+    try:
+        with open(os.path.join(tree, "tests", "out", "transcript.%d-of-%d.txt" % (k, total)), "rb") as fh:
+            return fh.read()
+    except OSError:
+        return None
+
+
+def compare_part(base, variant, base_again=None):
+    """None when the variant's part equals the untouched part, else why not.
+    base, variant, base_again: (result, transcript bytes). Records that differ between two untouched runs are ignored."""
+    if base[0] is None or base[1] is None:
+        return "broken: the untouched part did not finish"
+    if variant[0] is None or variant[1] is None:
+        return "the part did not finish"
+    if variant[0] != base[0]:
+        return "%d passed, %d failed; untouched %d passed, %d failed" % (
+            variant[0]["passed"], variant[0]["failed"], base[0]["passed"], base[0]["failed"])
+    if variant[1] == base[1]:
+        return None
+    if base_again is None or base_again[1] is None:
+        return "what players see differs"
+    a, b, v = (rules._records(x) for x in (base[1], base_again[1], variant[1]))
+    second = dict(b)
+    unstable = {name for name, rec in a if second.get(name) != rec}
+    if len(unstable) * 100 > len(a):
+        return "broken: %d of %d records change between two untouched runs" % (len(unstable), len(a))
+    if [r for r in a if r[0] not in unstable] != [r for r in v if r[0] not in unstable]:
+        return "what players see differs"
+    return None
+
+
+def suite(group, groups):
+    total = groups * PARTS_PER_GROUP
+    parts = [group + i * groups for i in range(PARTS_PER_GROUP)]
+
+    def one(job):
+        name, k = job
+        tree = os.path.join("work", name)
+        os.makedirs(os.path.join(tree, "tests", "out"), exist_ok=True)
+        run([measure.LUA, "tests/run.lua", "--record-transcript", "--shard", "%d/%d" % (k, total)], tree, PART_TIMEOUT_S)
+
+    def read(name, k):
+        tree = os.path.join("work", name)
+        return part_result(tree, k, total), transcript(tree, k, total)
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        list(pool.map(one, [(n, k) for n in ("base", "variant") for k in parts]))
+    results = {}
+    for k in parts:
+        base, variant = read("base", k), read("variant", k)
+        why = compare_part(base, variant)
+        if why == "what players see differs":
+            one(("base", k))
+            why = compare_part(base, variant, read("base", k))
+        results[str(k)] = why
+    save("suite-%d.json" % group, {"group": group, "groups": groups, "parts": results})
+
+
+def final_score(meta, cheap_r, numbers_r, suite_rs, sha):
+    """The one answer the driver reads. complete False means "no verdict", never "rejected"."""
+    score = {"id": meta["id"], "file": meta["file"], "sha": sha, "keep": False, "complete": False,
+             "stage": "cheap", "why": "", "scores": {}}
+    if cheap_r is None:
+        score["why"] = "the cheap checks gave no result"
+        return score
+    if not cheap_r["ok"]:
+        score.update(complete=True, why=cheap_r["why"])
+        return score
+    score["stage"] = "numbers"
+    if numbers_r is None:
+        score["why"] = "the measurement gave no result"
+        return score
+    score["scores"] = numbers_r["scores"]
+    if not numbers_r["keep"]:
+        score.update(complete=True, why=numbers_r["why"])
+        return score
+    score["stage"] = "suite"
+    parts, groups = {}, 0
+    for s in suite_rs:
+        groups = s["groups"]
+        parts.update(s["parts"])
+    bad = {k: w for k, w in parts.items() if w}
+    real = [k for k, w in bad.items() if not w.startswith("broken:")]
+    if real:
+        score.update(complete=True, why="suite part %s: %s" % (real[0], bad[real[0]]))
+    elif bad or not groups or len(parts) != groups * PARTS_PER_GROUP:
+        score["why"] = "the suite did not finish (%d parts reported)" % len(parts)
+    else:
+        score.update(complete=True, keep=True, stage="done", why=numbers_r["why"])
+    return score
+
+
+def score():
+    meta = load_json("variant/meta.json")
+
+    def maybe(name):
+        path = os.path.join(OUT, name)
+        return load_json(path) if os.path.exists(path) else None
+
+    names = os.listdir(OUT) if os.path.isdir(OUT) else []
+    suites = [maybe(n) for n in names if n.startswith("suite-") and n.endswith(".json")]
+    save("score.json", final_score(meta, maybe("cheap.json"), maybe("numbers.json"), suites, os.environ.get("GITHUB_SHA", "")))
+
+
+def output(key, value):
+    path = os.environ.get("GITHUB_OUTPUT")
+    if path:
+        with open(path, "a", encoding="utf-8") as fh:
+            fh.write("%s=%s\n" % (key, value))
+
+
+if __name__ == "__main__":
+    what, args = sys.argv[1], sys.argv[2:]
+    if what == "trees":
+        trees()
+    elif what == "cheap":
+        cheap()
+    elif what == "measure":
+        measure_tree(args[0])
+    elif what == "numbers":
+        numbers()
+    elif what == "suite":
+        suite(int(args[0]), int(args[1]))
+    elif what == "score":
+        score()
+    else:
+        raise SystemExit(__doc__)
