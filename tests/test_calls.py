@@ -160,13 +160,21 @@ def test_ci_uses_the_calls_scorer_for_goal_2(tmp_path, monkeypatch):
     ci.measure_tree("base")
     ci.measure_tree("variant")
     files = [f["path"] for f in goal()["files"]]
-    assert seen == [(os.path.join("work", "base"), files), (os.path.join("work", "variant"), None)]
+    assert seen[0] == (os.path.join("work", "base"), files)
+    assert sorted(seen[1:]) == [(os.path.join("work", "base"), None), (os.path.join("work", "variant"), None)]
+    assert json.loads((tmp_path / "out" / "measure-base-here.json").read_text()) == {"runs": []}
     assert json.loads((tmp_path / "out" / "measure-base.json").read_text()) == {"runs": []}
     (tmp_path / "variant" / "base.json").write_text(json.dumps({"runs": [base(), base()]}))
     (tmp_path / "out" / "measure-variant.json").write_text(json.dumps({"runs": [base(calls_rider=4000.0)] * 2}))
+    (tmp_path / "out" / "measure-base-here.json").unlink()
     ci.numbers()
     got = json.loads((tmp_path / "out" / "numbers.json").read_text())
     assert got["keep"] and "calls_rider" in got["why"]
+    # the untouched tree counted in the same job wins over the cached one
+    (tmp_path / "out" / "measure-base-here.json").write_text(json.dumps({"runs": [base(calls_rider=4100.0)] * 2}))
+    ci.numbers()
+    got = json.loads((tmp_path / "out" / "numbers.json").read_text())
+    assert not got["keep"] and got["scores"]["calls_rider"]["untouched"] == 4100.0
 
 
 # ---- calls.lua against a real Wuber tree (only where one is named: WUBER_TREE and WUBER_LUA)

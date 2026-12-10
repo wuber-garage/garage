@@ -114,9 +114,17 @@ def measure_tree(name):
     tree = os.path.join("work", name)
     goal, meta, _ = goal_and_meta()
     if uses_calls(goal):
-        # a base run also finds the busiest functions of every file of the goal, for the coding agent's prompt
-        targets = [f["path"] for f in goal.get("files", [])] if name == "base" else None
-        save("measure-%s.json" % name, calls.measure_tree(tree, targets))
+        if name == "base":
+            # a base run also finds the busiest functions of every file of the goal, for the coding agent's prompt
+            save("measure-base.json", calls.measure_tree(tree, [f["path"] for f in goal.get("files", [])]))
+            return
+        # The counts repeat exactly on one machine, but differ a little between machines (or hours): the untouched
+        # tree is counted again here, side by side with the change, and the change is judged against that.
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            here = pool.submit(calls.measure_tree, os.path.join("work", "base"))
+            mine = pool.submit(calls.measure_tree, tree)
+            save("measure-base-here.json", here.result())
+            save("measure-%s.json" % name, mine.result())
         return
     runs = [measure.measure(tree, 4), measure.measure(tree, 4)]
     save("measure-%s.json" % name, {"runs": runs, "long": measure.confirm_extra(tree)})
@@ -138,8 +146,14 @@ def judge(goal, base, variant):
 
 def numbers():
     goal, _, _ = goal_and_meta()
-    judge_ = calls.judge if uses_calls(goal) else judge
-    got = judge_(goal, load_json("variant/base.json"), load_json(os.path.join(OUT, "measure-variant.json")))
+    base = load_json("variant/base.json")
+    judge_ = judge
+    if uses_calls(goal):
+        judge_ = calls.judge
+        here = os.path.join(OUT, "measure-base-here.json")
+        if os.path.exists(here):
+            base = load_json(here)
+    got = judge_(goal, base, load_json(os.path.join(OUT, "measure-variant.json")))
     save("numbers.json", got)
 
 
