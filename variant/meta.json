@@ -1,0 +1,7 @@
+{
+ "id": "20261210-032736-10",
+ "goal": "memory",
+ "file": "Wuber/Theme/Tokens.lua",
+ "idea": "Replace the three per-frame method wrapper closures and temporary method-name table allocated in `T.Box` with three shared file-level functions that read the original methods from fields on the frame.",
+ "added_so_far": 0
+}
