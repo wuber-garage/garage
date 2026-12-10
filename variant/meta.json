@@ -1,0 +1,7 @@
+{
+ "id": "20261210-032920-13",
+ "goal": "memory",
+ "file": "Wuber/Theme/Tokens.lua",
+ "idea": "Hoist the coordinate-mapping closure out of `T.NineSlice` to a file-level helper and build `T.MEDIA .. name` once per call instead of nine times, saving one closure and eight string concatenations per",
+ "added_so_far": 0
+}
