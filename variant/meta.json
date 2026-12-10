@@ -1,0 +1,7 @@
+{
+ "id": "20261210-033605-19",
+ "goal": "memory",
+ "file": "Wuber/Drive/Service.lua",
+ "idea": "Avoid allocating a sort comparator closure and calling DR.MainCaster() (which allocates tables in DR.Summoners()) on every DR.CastOrder() call by sorting only when #keys > 1 with plain table.sort and ",
+ "added_so_far": 0
+}
