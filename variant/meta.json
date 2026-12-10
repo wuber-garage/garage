@@ -1,0 +1,7 @@
+{
+ "id": "20261210-032025-8",
+ "goal": "memory",
+ "file": "Wuber/Theme/Tokens.lua",
+ "idea": "Replace the five per-instance method wrapper closures allocated in `T.Text` with shared file-level functions that read the original methods from fields on the font string.",
+ "added_so_far": 0
+}
