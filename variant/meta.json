@@ -1,0 +1,7 @@
+{
+ "id": "20261210-023825-2",
+ "goal": "memory",
+ "file": "Wuber/Drive/Places.lua",
+ "idea": "Reuse a single bounded `PUB_WORDS` table and populate it during the first `norm:gmatch(\"%S+\")` pass in `DR.PublicWant`, eliminating a per-chat-line `words` table allocation and a duplicate `gmatch` cl",
+ "added_so_far": 0
+}
