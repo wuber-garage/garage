@@ -1,0 +1,7 @@
+{
+ "id": "20261210-051145-42-g",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Theme/Forms.lua",
+ "idea": "In `collectRows`, avoid `GetObjectType` calls on textures and plain frames by checking `type(r.GetText) == \"function\"` first, skip `GetChildren`/`IsShown` in `reach` at max depth 5, and reuse already-",
+ "added_so_far": 0
+}
