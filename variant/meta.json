@@ -1,0 +1,7 @@
+{
+ "id": "20261210-142042-102",
+ "goal": "desync",
+ "file": "Wuber/Drive/Core.lua",
+ "idea": "Prevent paid_lost after a driver reload or logout during the request or group step by saving invited riders in DR.Snapshot and restoring queued or invited riders in DR.RestoreQueue (promoting them to ",
+ "added_so_far": 0
+}
