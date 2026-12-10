@@ -1,0 +1,7 @@
+{
+ "id": "20261210-121959-93",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Draw.lua",
+ "idea": "Cache the slot's text, bar colour, hero look, word/bar visibility, and skip visibility on `v.slot`, `v.hero`, and `v` in `slotWords` and `drawSlot` so unchanged refreshes skip redundant `SetText`, `T.",
+ "added_so_far": 0
+}
