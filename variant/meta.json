@@ -1,0 +1,7 @@
+{
+ "id": "20261210-032833-12",
+ "goal": "memory",
+ "file": "Wuber/Theme/Tokens.lua",
+ "idea": "Avoid allocating up to three temporary tables per call in `Box.leans` by passing the `pcall` results of `GetChildren` and `GetRegions` directly as varargs to a helper using `select`.",
+ "added_so_far": 0
+}
