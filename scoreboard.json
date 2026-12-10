@@ -1,5 +1,5 @@
 {
- "tries": 73,
+ "tries": 75,
  "kept": 1,
  "history": [
   {
@@ -2023,6 +2023,39 @@
     }
    },
    "when": "2026-12-10 12:31 UTC"
+  },
+  {
+   "id": "20261210-123417-95",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Core/Runtime.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-10 12:34 UTC"
+  },
+  {
+   "id": "20261210-123730-96",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Core/Runtime.lua",
+   "idea": "Cache W.InCombat() and W.InGroup() across dispatches after login and invalidate on combat, group, world, and login events, W.Try, or function replacement to avoid repeated InCombatLockdown and IsInGro",
+   "result": "reject",
+   "why": "no session's calls lower by 3% and message bytes not lower by 5% (driver 527863.3 -> 519940.9, rider 340705.4 -> 334492.2)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 527863.3,
+     "variant": 519940.9
+    },
+    "calls_rider": {
+     "untouched": 340705.4,
+     "variant": 334492.2
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 12:40 UTC"
   }
  ],
  "goal": "calls-and-messages",
