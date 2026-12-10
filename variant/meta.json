@@ -1,0 +1,7 @@
+{
+ "id": "20261210-041017-27",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Minimap.lua",
+ "idea": "Stop `refreshMinimap` from calling `schedulePlace` (and thus `placeMinimap`/`dodgeAngle`/`boxOf` and the 0.6 s settle) on every `DRIVERS` refresh when neither the drive-button hook nor `W.db.minimapAn",
+ "added_so_far": 0
+}
