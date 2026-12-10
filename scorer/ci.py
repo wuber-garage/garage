@@ -99,7 +99,10 @@ def cheap():
     old = read_text(os.path.join("work", "base", rel))
     new = read_text(os.path.join("work", "variant", rel))
     try:
-        rules.check_rules(old, new, int(meta.get("added_so_far", 0)), goal["diff_rules"])
+        limits = goal["diff_rules"]
+        if meta.get("retest"):  # a kept file moved onto a new release may hold several kept changes
+            limits = dict(limits, max_added_lines_net_per_try=limits["max_added_lines_net_per_file_per_run"])
+        rules.check_rules(old, new, int(meta.get("added_so_far", 0)), limits)
     except rules.Refused as e:
         return result(False, "rules: %s" % e)
     variant = os.path.join("work", "variant")

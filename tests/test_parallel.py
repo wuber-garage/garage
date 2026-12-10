@@ -28,7 +28,7 @@ def make(tmp_path, run, files=FILES, batch=8, parallel=8):
     (tmp_path / "org.txt").write_text("some-org")
     cfg = {"org_file": str(tmp_path / "org.txt"), "flags_dir": str(tmp_path / "flags"),
            "pause_flags": [str(tmp_path / "pause.flag")], "state_dir": str(tmp_path / "state"),
-           "source_tree": str(source), "batch": batch, "parallel_agents": parallel,
+           "source_tree": str(source), "follow_releases": False, "batch": batch, "parallel_agents": parallel,
            "agents": [{"name": "pi", "command": [sys.executable, "--provider", "google-ai-ultra", "{prompt_file}"]}]}
     sleeps = []
     d = loop.Driver(cfg, repo=str(repo), run=run, sleep=sleeps.append, log=lambda m: None)

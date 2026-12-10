@@ -30,3 +30,12 @@ in a row) is marked used up and the loop moves on to the next ready goal; it sto
 wait for their tools.
 
 Setting it up: [SETUP.md](SETUP.md).
+
+## Which Wuber it tests against
+
+`goals.json` names the commit (`wuber_commit`) and, once it has moved, the release (`wuber_release`). Between batches
+the loop looks at Wuber's latest published release (read only). If that release is newer than the pin, the pin moves
+to it; ordinary merges never move it, and it never moves backwards. Before any new try, every kept change and every
+banked idea is then re-tested on the new version. What still works stays; the rest goes to `retired/` (kept changes)
+or the "Retired" part of the ideas bank, with the reason. The old version's winners are moved to `before/`.
+Nothing is deleted. Code: `driver/release.py`, `driver/retest.py`.

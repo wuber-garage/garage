@@ -50,7 +50,7 @@ def test_the_workflow_runs_the_suite_only_on_suite_branches_at_the_pinned_commit
         text = fh.read()
     suite = text[text.index("\n  suite:\n"):text.index("\n  score:\n")]
     assert "if: startsWith(github.ref_name, 'suite/')" in suite
-    assert goals()["wuber_commit"] in text
+    assert "ref: ${{ steps.pin.outputs.commit }}" in suite and "goals.json" in suite and "wuber_commit" in suite
 
 
 # ---- a whole round against a fake GitHub

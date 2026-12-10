@@ -26,7 +26,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from scorer import calls, desync, rules
-from . import agent_errors, answer, ideas, prompting
+from . import agent_errors, answer, ideas, plain, prompting, retest
 
 REPO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROTECTED_OWNER = "wuberaddon"
@@ -343,9 +343,12 @@ def upgrade_pending(p):
     return {"phase": "suite", "goal": p["goal"], "items": [item]}
 
 
-class Driver:
+class Driver(retest.Retester):
+    stop_error, skip_error, no_answer_error = Stop, Skip, NoAnswer
+
     def __init__(self, cfg, repo=REPO_DIR, run=sh, sleep=time.sleep, log=None):
         self.cfg, self.repo, self.run, self.sleep = cfg, repo, run, sleep
+        self.first_source = cfg["source_tree"] if "source_tree" in cfg else None  # the copy of the first pin
         self.log = log or (lambda msg: print(time.strftime("%Y-%m-%d %H:%M:%S"), msg, flush=True))
         self.gate = threading.Lock()  # held while the agents back off together
         self.bursts = 0               # back-offs so far
@@ -592,8 +595,11 @@ class Driver:
         return self.git("commit-tree", tree, "-p", parent, "-m", message)
 
     def meta(self, item):
-        return json.dumps({"id": item["id"], "goal": item["goal"], "file": item["file"], "idea": item["idea"],
-                           "added_so_far": item.get("added_so_far", 0)}, indent=1) + "\n"
+        data = {"id": item["id"], "goal": item["goal"], "file": item["file"], "idea": item["idea"],
+                "added_so_far": item.get("added_so_far", 0)}
+        if item.get("retest"):
+            data["retest"] = True
+        return json.dumps(data, indent=1) + "\n"
 
     def commit_variant(self, pending, text, base):
         """The changed file plus the cached measurement of the untouched one, so the runner measures only the change."""
@@ -742,8 +748,15 @@ class Driver:
             row = "| %s | %s | %s | %s | %s |\n" % (
                 datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M"), winner["goal"], winner["file"],
                 gain.replace("|", "/"), self.git("rev-parse", "--short", "HEAD"))
-            with open(readme, "a", encoding="utf-8") as fh:
-                fh.write(row)
+            with open(readme, encoding="utf-8") as fh:
+                top, mark, bottom = fh.read().partition("\n" + retest.RETIRED_HEAD)
+            if mark:  # the new row belongs to the table of live keepers, above the retired ones
+                text = top.rstrip("\n") + "\n" + row + mark + bottom
+            else:
+                text = top + ("" if top.endswith("\n") else "\n") + row
+            with open(readme + ".new", "w", encoding="utf-8") as fh:
+                fh.write(text)
+            os.replace(readme + ".new", readme)
 
     def check_broken(self, state):
         if state["broken_in_a_row"] >= 3:
@@ -1197,9 +1210,18 @@ class Driver:
             raise Stop("this folder is not on its main branch")
         with open(os.path.join(self.repo, "goals.json"), encoding="utf-8") as fh:
             goals = json.load(fh)
+        self.use_pin(goals)
         state = self.load_state()
         state["pending"] = upgrade_pending(state["pending"])
         self.retire_stale(goals, state)
+        if not state["pending"]:  # between batches: a new release moves the pin, and everything saved is re-tested
+            if self.follow_release(org, goals, state):
+                with open(os.path.join(self.repo, "goals.json"), encoding="utf-8") as fh:
+                    goals = json.load(fh)
+                self.use_pin(goals)
+            if (state.get("retest") or {}).get("active"):
+                return self.retest_round(org, goals, state)
+        self.describe(state)
         if not state["pending"] and not self.bank_round(org, goals, state):
             try:
                 nothing = self.write_batch(org, goals, state)
@@ -1224,6 +1246,26 @@ class Driver:
             if not best:
                 return "reject"
         return self.run_suite(org, goal, state)
+
+    def describe(self, state):
+        """A plain-English line for banked ideas that have none, for the status page. Asked of the coding agent; never
+        a try, never scored, and a failure only leaves the page's own wording."""
+        if not self.cfg.get("describe_ideas"):
+            return
+        todo = [e for e in plain.undescribed(state.get("bank") or {}) if not e.get("described")][:25]
+        if not todo:
+            return
+        self.halted = None
+        try:
+            reply = self.ask_agent(plain.describe_prompt(todo, state.get("bank") or {}))
+        except (Skip, NoAnswer) as e:
+            self.log("no plain descriptions this round: %s" % e)
+            return
+        n = plain.read_descriptions(reply, state["bank"])
+        for e in todo:
+            e["described"] = True
+        self.save_state(state)
+        self.log("described %d of %d banked ideas in plain words" % (n, len(todo)))
 
     def flush_notes(self, state):
         """Logs and saves what next_target noted (a goal used up)."""
@@ -1280,7 +1322,7 @@ class Driver:
                         raise
                     wait = self.until_tomorrow()
                     self.log("%s: waiting %d min for tomorrow" % (e, wait // 60))
-                    self.nap(wait)
+                    self.nap(min(wait, 1800))  # wakes now and then: a new release does not wait for tomorrow
                     continue
                 if once:
                     return 0

@@ -9,7 +9,8 @@ Each of these is scored and suite-gated exactly as a new idea. Pure functions; t
 
 An entry's status: open (waiting for a regate, repair or stack), busy (one is being measured), in_stack (merged into a
 stack entry, whose fate it shares), kept, unkept, stale (its file changed since: a kept change), spent (a repair, regate
-or stack try, kept for the record; its root entry carries the outcome).
+or stack try, kept for the record; its root entry carries the outcome), retired (a new Wuber release: it no longer
+helps or applies there; see retest.py).
 """
 import datetime
 import difflib
@@ -19,7 +20,8 @@ import re
 REPAIRS = 2
 STACK_MAX = 3
 OPEN, BUSY, IN_STACK, KEPT, UNKEPT, STALE, SPENT = "open", "busy", "in_stack", "kept", "unkept", "stale", "spent"
-FINAL = (KEPT, UNKEPT, STALE)
+RETIRED = "retired"
+FINAL = (KEPT, UNKEPT, STALE, RETIRED)
 KIND_WORDS = {"failed_tests": "cleared the bar, failed tests", "under_bar": "under the bar",
               "failed_guard": "a guard rose", "out_of_date": "out of date", "stack": "stack"}
 
@@ -265,7 +267,10 @@ def entry_md(e, diff_name):
              "- Goal: %s" % e["goal"], "- File: %s" % e["file"], "- Kind: %s" % KIND_WORDS.get(e["kind"], e["kind"]),
              "- Status: %s%s" % (e["status"], (" (" + e["end"] + ")") if e.get("end") else ""),
              "- Gain: %s%%" % e["gain"], "- Came from: %s%s" % (e["origin"], (" of " + ", ".join(e["from"] + e["members"])) if (e["from"] or e["members"]) else ""),
-             "- Variant commit: %s" % (e.get("sha") or "?"), "- Banked: %s" % e["when"], "",
+             "- Variant commit: %s" % (e.get("sha") or "?"), "- Banked: %s" % e["when"]]
+    if e.get("retested"):
+        lines.append("- Re-tested on: Wuber %s" % e["retested"])
+    lines += ["",
              "## Idea", "", e["idea"] or "(none given)", "",
              "## Numbers (untouched -> changed)", "", nums, "",
              "## Why it was not kept", "", e["why"] or "?", "",
@@ -276,19 +281,29 @@ def entry_md(e, diff_name):
 
 
 def table(bank, repo_url=""):
-    """IDEAS.md: one row per banked idea (not the spent tries), sorted by gain."""
+    """IDEAS.md: one row per banked idea (not the spent tries), sorted by gain; the retired ones in their own part."""
     rows = [e for e in bank.values() if e["status"] != SPENT]
     rows.sort(key=lambda e: (-e["gain"], e["id"]))
-    out = ["# Garage ideas bank", "",
-           "Every try that lowered its goal's score at all, or cleared the bar but failed tests. Sorted by gain. "
-           "Files: ideas/<goal>/<id>.md and .diff in the garage repository.", "",
-           "| Gain | Goal | File | Status | Kind | Why not kept | Idea | Entry |", "|---:|---|---|---|---|---|---|---|"]
-    for e in rows:
+    head = ["| Gain | Goal | File | Status | Kind | Why not kept | Idea | Entry |", "|---:|---|---|---|---|---|---|---|"]
+
+    def row(e):
         md, _ = entry_paths(e)
         link = "[%s](%s/blob/main/%s)" % (e["id"], repo_url, md) if repo_url else e["id"]
-        out.append("| %s%% | %s | %s | %s | %s | %s | %s | %s |" % (
-            e["gain"], e["goal"], e["file"].replace("Wuber/", ""), e["status"] + (": " + _cell(e["end"], 80) if e.get("end") else ""),
-            KIND_WORDS.get(e["kind"], e["kind"]), _cell(e["why"]), _cell(e["idea"], 120), link))
+        status = e["status"] + (": " + _cell(e["end"], 80) if e.get("end") else "")
+        if e.get("retested") and e["status"] != RETIRED:
+            status += " (re-tested on %s)" % e["retested"]
+        return "| %s%% | %s | %s | %s | %s | %s | %s | %s |" % (
+            e["gain"], e["goal"], e["file"].replace("Wuber/", ""), status,
+            KIND_WORDS.get(e["kind"], e["kind"]), _cell(e["why"]), _cell(e["idea"], 120), link)
+
+    out = ["# Garage ideas bank", "",
+           "Every try that lowered its goal's score at all, or cleared the bar but failed tests. Sorted by gain. "
+           "Files: ideas/<goal>/<id>.md and .diff in the garage repository.", ""] + head
+    out += [row(e) for e in rows if e["status"] != RETIRED]
+    gone = [row(e) for e in rows if e["status"] == RETIRED]
+    if gone:
+        out += ["", "## Retired", "", "No longer helps, or no longer applies, on a newer Wuber release. Nothing is deleted.",
+                ""] + head + gone
     return "\n".join(out) + "\n"
 
 
