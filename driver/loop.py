@@ -251,6 +251,8 @@ class Driver:
 
     def wuber_busy(self):
         """Why we must wait, or None. Read only. No answer from GitHub counts as busy."""
+        if not self.cfg.get("wait_for_wuber_ci", True):
+            return None  # separation test 10 Dec: the org has its own runner pool
         code, out, err = self.run(["gh", "run", "list", "-R", WATCHED_REPO, "-L", "100", "--json", "status,createdAt"])
         if code:
             return "cannot read Wuber's CI: %s" % err.strip()[-200:]
