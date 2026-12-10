@@ -1,0 +1,7 @@
+{
+ "id": "20261210-162543-s7",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Minimap.lua",
+ "idea": "stack of 20261210-041017-27 + 20261210-065908-63: Skip redundant `schedulePlace` calls during `refreshMinimap` when neither the drive-button hook nor `W.db.minimapAngle` changed, and use multi-return ",
+ "added_so_far": 0
+}
