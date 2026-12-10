@@ -26,7 +26,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from scorer import calls, desync, rules
-from . import agent_errors, answer, prompting
+from . import agent_errors, answer, ideas, prompting
 
 REPO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROTECTED_OWNER = "wuberaddon"
@@ -141,7 +141,19 @@ def fresh_state():
     past_goals when the next goal starts. exhausted: goals that used up their trial (not goals.json's hand-set state)."""
     return {"tries": 0, "kept": 0, "rejects_in_a_row": 0, "broken_in_a_row": 0, "files": {}, "seen": [],
             "history": [], "pending": None, "promising": [], "base_run": None, "day": "", "tries_today": 0,
-            "goal": None, "past_goals": {}, "exhausted": {}, "stopped": None}
+            "goal": None, "past_goals": {}, "exhausted": {}, "stopped": None, "bank": {}, "bank_files": {},
+            "bank_day": "", "bank_today": 0}
+
+
+def counters(state, goal_id):
+    """The counters (tries, kept, rejects_in_a_row, files) of goal_id: the live ones when they belong to it, else its
+    saved ones in past_goals (a repair of an older goal's idea counts there, never against the goal being worked)."""
+    if state.get("goal") in (None, goal_id):
+        return state
+    past = state.setdefault("past_goals", {}).setdefault(goal_id, {})
+    for k, v in (("tries", 0), ("kept", 0), ("rejects_in_a_row", 0), ("files", {})):
+        past.setdefault(k, v)
+    return past
 
 
 def file_state(state, path):
@@ -254,9 +266,12 @@ def add_history(state, goal, pending, outcome, why, scores=None):
                              "when": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")})
 
 
-def record(state, goal, pending, outcome, why, scores=None):
-    """Counts one result. An idea is one try however many results it gets (promising first, kept later)."""
-    f = file_state(state, pending["file"])
+def record(state, goal, pending, outcome, why, scores=None, defer=False):
+    """Counts one result. An idea is one try however many results it gets (promising first, kept later).
+    defer: a reject that went into the ideas bank (or a regate, repair or stack try): it counts as a reject only when
+    the banked idea ends unkept (count_unkept)."""
+    c = counters(state, goal["id"])
+    f = file_state(c, pending["file"])
     per = goal["trial"]["per_file"]
     if outcome == "broken":
         state["broken_in_a_row"] += 1
@@ -264,19 +279,29 @@ def record(state, goal, pending, outcome, why, scores=None):
         state["broken_in_a_row"] = 0
         if not pending.get("counted"):
             pending["counted"] = True
-            state["tries"] += 1
+            c["tries"] += 1
             f["ideas"] = (f["ideas"] + [pending["idea"]])[-20:]
         if outcome == "keep":
-            state["kept"] += 1
+            c["kept"] += 1
             f["kept"] += 1
             f["added"] += pending.get("added", 0)
-            f["rejects_in_a_row"] = state["rejects_in_a_row"] = 0
-        elif outcome == "reject":
+            f["rejects_in_a_row"] = c["rejects_in_a_row"] = 0
+        elif outcome == "reject" and not defer:
             f["rejects_in_a_row"] += 1
-            state["rejects_in_a_row"] += 1
+            c["rejects_in_a_row"] += 1
         if f["kept"] >= per["max_kept"] or f["rejects_in_a_row"] >= per["move_on_after_rejects_in_a_row"]:
             f["done"] = True
     add_history(state, goal, pending, outcome, why, scores)
+
+
+def count_unkept(state, goal, entry):
+    """A banked idea ended unkept: now it counts as the reject it was."""
+    c = counters(state, goal["id"])
+    f = file_state(c, entry["file"])
+    f["rejects_in_a_row"] += 1
+    c["rejects_in_a_row"] += 1
+    if f["rejects_in_a_row"] >= goal["trial"]["per_file"]["move_on_after_rejects_in_a_row"]:
+        f["done"] = True
 
 
 def scoreboard(state):
@@ -540,6 +565,8 @@ class Driver:
             pending["why"] = "rules: %s" % e
             return pending, None
         pending["added"] = added - removed
+        pending["base_hash"] = ideas.text_hash(source)
+        pending["diff"] = ideas.diff_text(rel, source, new)
         return pending, new
 
     def commit_files(self, files, parent, message):
@@ -674,6 +701,12 @@ class Driver:
             files["winners/" + winner["file"]] = body
         if not self.scrub(files):
             raise Stop("the scrub check found something in the scoreboard: nothing pushed")
+        bank_files = dict(state.get("bank_files") or {})
+        if bank_files and not self.scrub(bank_files):  # one at a time, so one refused file holds back no other
+            for rel, text in bank_files.items():
+                if not self.scrub({rel: text}):
+                    bank_files[rel] = "(withheld: the scrub check refused this file)\n"
+        files.update(bank_files)
         for rel, text in files.items():
             path = os.path.join(self.repo, rel)
             os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -682,6 +715,31 @@ class Driver:
         self.git("add", "--", *files)
         self.git("commit", "-m", message)
         self.push(org, "HEAD:refs/heads/main")
+        if bank_files:
+            state["bank_files"] = {}
+            self.save_state(state)
+        self.write_keepers(org, state, winner)
+
+    def write_keepers(self, org, state, winner=None):
+        """The keepers folder on this PC (not in the repository): IDEAS.md, the bank sorted by gain, and a README row for
+        every kept change."""
+        folder = self.cfg.get("keepers_dir")
+        if not folder or not os.path.isdir(folder):
+            return
+        url = "https://github.com/%s/garage" % org
+        with open(os.path.join(folder, "IDEAS.md.new"), "w", encoding="utf-8") as fh:
+            fh.write(ideas.table(state.get("bank") or {}, url))
+        os.replace(os.path.join(folder, "IDEAS.md.new"), os.path.join(folder, "IDEAS.md"))
+        readme = os.path.join(folder, "README.md")
+        if winner and os.path.exists(readme):
+            gain = ideas.gain_words(winner.get("scores")) or "?"
+            if winner.get("bank_kind"):
+                gain += " (%s of banked idea %s)" % (winner["bank_kind"], winner["bank_root"])
+            row = "| %s | %s | %s | %s | %s |\n" % (
+                datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M"), winner["goal"], winner["file"],
+                gain.replace("|", "/"), self.git("rev-parse", "--short", "HEAD"))
+            with open(readme, "a", encoding="utf-8") as fh:
+                fh.write(row)
 
     def check_broken(self, state):
         if state["broken_in_a_row"] >= 3:
@@ -781,9 +839,12 @@ class Driver:
             scores = (score or {}).get("scores") or {}
             if outcome == "reject" and score.get("improved") is True:
                 outcome = "promising"
-            record(state, goal, item, outcome, why, scores)
+            kind = ideas.kind_of(why, scores) if outcome == "reject" else None
+            record(state, goal, item, outcome, why, scores, defer=bool(item.get("bank_kind")) or ideas.deferred(kind))
             if outcome == "promising":
                 state["promising"].append(dict(item, scores=scores, why=why))
+            else:
+                self.bank_result(state, goal, item, outcome, kind, why, scores, (score or {}).get("failures"))
             self.log("%s %s: %s" % (outcome, item["id"], why))
 
     def pick_best(self, goals, goal, state):
@@ -792,12 +853,14 @@ class Driver:
         for item in state["promising"]:
             if item["goal"] != goal["id"]:
                 continue
-            if file_state(state, item["file"])["kept"] >= goal["trial"]["per_file"]["max_kept"]:
-                add_history(state, goal, item, "reject", "its file already has all the changes it may keep",
-                            item["scores"])
+            why = None
+            if file_state(counters(state, goal["id"]), item["file"])["kept"] >= goal["trial"]["per_file"]["max_kept"]:
+                why = "its file already has all the changes it may keep"
             elif item["base_key"] != self.base_key(goals, item["file"], goal):
-                add_history(state, goal, item, "reject", "out of date: the file or the Wuber commit changed since it "
-                            "was measured", item["scores"])
+                why = "out of date: the file or the Wuber commit changed since it was measured"
+            if why:
+                add_history(state, goal, item, "reject", why, item["scores"])
+                self.bank_result(state, goal, item, "reject", "out_of_date", why, item["scores"], None)
             else:
                 fits.append(item)
         best = max(fits, key=lambda i: gain(i["scores"])) if fits else None
@@ -824,13 +887,292 @@ class Driver:
         score = self.wait_for_score(org, item["suite_branch"], item["suite_sha"], item["id"])
         outcome = decide(score, {"id": item["id"], "sha": item["suite_sha"]})
         why = (score or {}).get("why") or "no score came back"
-        record(state, goal, item, outcome, why, (score or {}).get("scores") or item.get("scores"))
+        scores = (score or {}).get("scores") or item.get("scores")
+        kind = ideas.kind_of(why, scores) if outcome == "reject" else None
+        record(state, goal, item, outcome, why, scores, defer=bool(item.get("bank_kind")) or ideas.deferred(kind))
+        self.bank_result(state, goal, item, outcome, kind, why, scores, (score or {}).get("failures"))
         state["pending"] = None
         self.save_state(state)
         self.log("%s %s: %s" % (outcome, item["id"], why))
         self.publish(org, state, "%s %s" % (RESULT_WORDS[outcome], item["id"]), item if outcome == "keep" else None)
         self.check_broken(state)
         return outcome
+
+    # ---- the ideas bank (driver/ideas.py): no good idea is thrown away
+
+    def untouched_text(self, rel):
+        """The file as a new idea would start from now (its kept winner, else the pinned copy)."""
+        return prompting.current_text(self.repo, self.cfg["source_tree"], rel)
+
+    def variant_text(self, sha, rel):
+        """The changed file a variant commit holds (fetched from the garage when this folder lacks the commit)."""
+        code, body, err = self.run(["git", "-C", self.repo, "show", "%s:variant/%s" % (sha, rel)])
+        if code:
+            self.run(["git", "-C", self.repo, "fetch", "--no-tags", push_url(org_name(self.cfg)), sha], timeout=300)
+            code, body, err = self.run(["git", "-C", self.repo, "show", "%s:variant/%s" % (sha, rel)])
+        if code:
+            raise Skip("cannot read variant %s: %s" % (sha[:12], err.strip()[-200:]))
+        return body.replace("\r\n", "\n")
+
+    def queue_bank_files(self, state, entry, diff=None):
+        """The entry's page (and its diff) go out with the next scoreboard push."""
+        md, dpath = ideas.entry_paths(entry)
+        files = state.setdefault("bank_files", {})
+        files[md] = ideas.entry_md(entry, os.path.basename(dpath))
+        if diff is not None:
+            files[dpath] = diff
+
+    def bank_result(self, state, goal, item, outcome, kind, why, scores, failures):
+        """Banks a near miss, or settles a regate, repair or stack try. Counts the ideas that end unkept."""
+        bank = state.setdefault("bank", {})
+        if item.get("bank_kind"):
+            if outcome == "promising" or item.get("bank_root") not in bank:
+                return
+            ended, counted = ideas.settle(bank, item, outcome, kind, why, scores or {}, failures)
+            if item["id"] in bank and item["id"] != item["bank_root"]:
+                self.queue_bank_files(state, bank[item["id"]], item.get("diff"))
+            for e in [bank[item["bank_root"]]] + ended + counted:
+                self.queue_bank_files(state, e)
+            for e in counted:
+                count_unkept(state, goal, e)
+            stat = state.setdefault("bank_stats", {})
+            key = "%s_%s" % (item["bank_kind"], "kept" if outcome == "keep" else "tried")
+            stat[key] = stat.get(key, 0) + 1
+            self.log("ideas bank: %s %s of %s: %s" % (item["bank_kind"], item["id"], item["bank_root"], outcome))
+            return
+        if outcome != "reject" or not kind:
+            return
+        e = ideas.make_entry(item, goal["id"], kind, why, scores, failures)
+        e["counted"] = not ideas.deferred(kind)  # a guard or an out-of-date one counted (or not) as before
+        bank[e["id"]] = e
+        self.queue_bank_files(state, e, item.get("diff"))
+        self.log("ideas bank: banked %s (%s, %s%%)" % (e["id"], kind, e["gain"]))
+
+    def bank_round(self, org, goals, state):
+        """Second chances for banked ideas (regate, repair, stack), one goal at a time, before any new idea.
+        -> True when a batch of them is waiting to be measured."""
+        bank = state.get("bank") or {}
+        if not bank:
+            return False
+        today = time.strftime("%Y-%m-%d")
+        if state.get("bank_day") != today:
+            state.update(bank_day=today, bank_today=0)
+        allowance = self.cfg.get("bank_tries_per_day", 24)
+        if state.get("bank_today", 0) >= allowance:
+            return False
+        gmap = {g["id"]: g for g in goals["goals"] if g.get("trial") and g.get("diff_rules")}
+        hashes = {}
+
+        def now_hash(gid, rel):
+            if rel not in hashes:
+                try:
+                    hashes[rel] = ideas.text_hash(self.untouched_text(rel))
+                except (OSError, prompting.Refused):
+                    hashes[rel] = "gone"
+            return hashes[rel]
+
+        for e in ideas.stale_ones(bank, now_hash):
+            for c in ideas.finish(bank, e, ideas.STALE, "its file changed since (a change was kept)"):
+                if c["goal"] in gmap:
+                    count_unkept(state, gmap[c["goal"]], c)
+            self.queue_bank_files(state, e)
+        work = [w for w in ideas.candidates(bank, now_hash) if w[1][0]["goal"] in gmap]
+        if not work:
+            self.save_state(state)
+            return False
+        goal = gmap[work[0][1][0]["goal"]]
+        room = min(self.cfg.get("batch", BATCH), allowance - state.get("bank_today", 0))
+        work = [w for w in work if w[1][0]["goal"] == goal["id"]][:max(1, room)]
+        self.wait_for_quiet()
+        page = self.page_text(goal)
+        jobs = []
+        for what, members in work:
+            rel = members[0]["file"]
+            key, base = self.ensure_base(org, goals, goal, rel, state)
+            source = self.untouched_text(rel)
+            job = {"what": what, "members": members, "key": key, "base": base, "rel": rel, "source": source,
+                   "prompt": None}
+            try:
+                if what == "regate":
+                    job["text"] = self.variant_text(members[0]["sha"], rel)
+                elif what == "repair":
+                    root = members[0]
+                    work_sha = (root.get("work") or {}).get("sha") or root["sha"]
+                    changed = self.variant_text(work_sha, rel)
+                    job["changed"] = changed
+                    job["prompt"] = ideas.repair_prompt(page, rel, root["idea"], root["why"], root["failures"],
+                                                        ideas.diff_text(rel, source, changed), changed)
+                else:
+                    diffs = {m["id"]: ideas.diff_text(rel, source, self.variant_text(m["sha"], rel)) for m in members}
+                    job["prompt"] = ideas.stack_prompt(page, rel, members, diffs, source)
+            except Skip as e:
+                self.log("ideas bank: %s" % e)
+                for m in members:
+                    for c in ideas.finish(bank, m, ideas.UNKEPT, str(e)):
+                        count_unkept(state, goal, c)
+                    self.queue_bank_files(state, m)
+                continue
+            jobs.append(job)
+        self.check_pause()
+        state["bank_today"] = state.get("bank_today", 0) + len(jobs)
+        self.save_state(state)
+        asks = [j for j in jobs if j["prompt"]]
+        replies, stop = {}, None
+        self.halted = None
+        if asks:
+            workers = max(1, min(self.cfg.get("parallel_agents", PARALLEL), len(asks)))
+            self.log("ideas bank: asking Pi for %d repairs or stacks" % len(asks))
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                asked = {pool.submit(self.ask_agent, j["prompt"]): n for n, j in enumerate(jobs) if j["prompt"]}
+                for done in as_completed(asked):
+                    try:
+                        replies[asked[done]] = done.result()
+                    except (Skip, NoAnswer) as e:
+                        replies[asked[done]] = e
+                    except (Stop, Paused) as e:
+                        stop = stop or e
+        if stop:
+            raise stop
+        pending = {"phase": "measure", "goal": goal["id"], "items": [], "bank": True}
+        stamp = time.strftime("%Y%m%d-%H%M%S", time.gmtime())
+        for n, job in enumerate(jobs):
+            item = self.bank_item(goal, job, replies.get(n), stamp, n, state)
+            if item:
+                pending["items"].append(item)
+        state["pending"] = pending if pending["items"] else None
+        self.save_state(state)
+        return bool(pending["items"])
+
+    def bank_item(self, goal, job, reply, stamp, n, state):
+        """-> the pending item of one regate, repair or stack, committed; None when it ended before any push."""
+        bank = state["bank"]
+        what, members, rel, source = job["what"], job["members"], job["rel"], job["source"]
+        root = members[0]
+        f = file_state(counters(state, goal["id"]), rel)
+        if what == "stack":
+            vid = "%s-s%d" % (stamp, n)
+            ids = [m["id"] for m in members]
+            entry = ideas.make_entry({"id": vid, "file": rel, "idea": "stack of %s" % " + ".join(ids),
+                                      "base_hash": ideas.text_hash(source), "members": ids,
+                                      "priority": min(m["priority"] for m in members)},
+                                     goal["id"], "stack", "", {}, origin="stack")
+            bank[vid] = entry
+            for m in members:
+                m["status"] = ideas.IN_STACK
+            root = entry
+        elif what == "regate":
+            vid = "%s-g" % root["id"]
+        else:
+            vid = "%s-r%d" % (root["id"], root["repairs"] + 1)
+        item = {"id": vid, "goal": goal["id"], "file": rel, "idea": root["idea"], "sha": "", "added": 0, "why": "",
+                "bank_kind": what, "bank_root": root["id"], "bank_of": [m["id"] for m in members], "counted": True,
+                "base_hash": ideas.text_hash(source), "added_so_far": f["added"], "base_key": job["key"]}
+        root["status"], root["busy"] = ideas.BUSY, vid
+
+        def ended(why):
+            self.bank_result(state, goal, item, "reject", None, why, {}, None)
+            add_history(state, goal, item, "reject", why)
+            self.log("ideas bank: %s %s ended before any push: %s" % (what, vid, why))
+            return None
+
+        if what == "regate":
+            new = job["text"]
+        else:
+            if isinstance(reply, Exception) or reply is None:
+                if isinstance(reply, NoAnswer) or reply is None:  # nobody answered: the idea waits for the next round
+                    root["status"] = ideas.OPEN
+                    root.pop("busy", None)
+                    if what == "stack":
+                        for m in members:
+                            m["status"] = ideas.OPEN
+                        del bank[vid]
+                    return None
+                return ended("Pi: %s" % reply)
+            base_text = job["changed"] if what == "repair" else source
+            idea, edits, refused = answer.parse_answer(reply, rel, base_text)
+            word = "repair of %s" % root["id"] if what == "repair" else "stack of %s" % " + ".join(item["bank_of"])
+            item["idea"] = ("%s: %s" % (word, idea or "(no idea given)"))[:200]
+            if refused:
+                return ended(refused[0])
+            try:
+                new = rules.apply_edits(base_text, edits)
+            except rules.Refused as e:
+                return ended("answer: %s" % e)
+            checksum = rules.change_checksum(rel, new)
+            if checksum in state["seen"]:
+                return ended("this change was tried before")
+            state["seen"].append(checksum)
+        try:
+            added, removed = rules.check_rules(source, new, f["added"], goal["diff_rules"])
+        except rules.Refused as e:
+            return ended("rules: %s" % e)
+        item["added"] = added - removed
+        item["diff"] = ideas.diff_text(rel, source, new)
+        if what == "stack":
+            self.queue_bank_files(state, root, item["diff"])
+        sha = self.commit_variant(item, new, job["base"])
+        if sha is None:
+            return ended("the scrub check refused the change")
+        item["sha"] = sha
+        self.log("ideas bank: %s %s for %s" % (what, vid, rel))
+        return item
+
+    def page_text(self, goal):
+        page = goal.get("prompt", "prompt.md")
+        if os.path.basename(page) != page or not page.endswith(".md"):
+            raise Stop("not a prompt page of this repository: %s" % page)
+        with open(os.path.join(self.repo, page), encoding="utf-8") as fh:
+            return fh.read()
+
+    def backfill(self, first=None):
+        """One time: puts the past near misses of the history into the bank (their variant branches on the garage hold
+        the changed files) and publishes them. Their rejects were counted when they were tried."""
+        org = org_name(self.cfg)
+        with open(os.path.join(self.repo, "goals.json"), encoding="utf-8") as fh:
+            gmap = {g["id"]: g for g in json.load(fh)["goals"]}
+        state = self.load_state()
+        bank = state.setdefault("bank", {})
+        last = {}
+        for h in state["history"]:
+            if h["result"] != "drop":
+                last[h["id"]] = h
+        out = self.must(["git", "ls-remote", push_url(org), "refs/heads/variant/*"])
+        shas = {}
+        for line in out.splitlines():
+            if "\t" in line:
+                sha, ref = line.split("\t", 1)
+                shas[ref.strip()[len("refs/heads/variant/"):]] = sha
+        want, missing = [], []
+        for vid, h in last.items():
+            kind = ideas.kind_of(h["why"], h.get("scores"))
+            if vid in bank or h["goal"] not in gmap or h["result"] != "reject" or not kind:
+                continue
+            (want if vid in shas else missing).append((h, kind))
+        if want:
+            self.run(["git", "-C", self.repo, "fetch", "--no-tags", push_url(org)] + [shas[h["id"]] for h, _ in want],
+                     timeout=600)
+        added = []
+        for h, kind in want:
+            vid, rel, sha = h["id"], h["file"], shas[h["id"]]
+            new = self.variant_text(sha, rel)
+            code, old, _ = self.run(["git", "-C", self.repo, "show", "%s^:winners/%s" % (sha, rel)])
+            if code:
+                with open(prompting.safe_path(self.cfg["source_tree"], rel), "rb") as fh:
+                    old = fh.read().decode("utf-8", "surrogateescape")
+            old = old.replace("\r\n", "\n")
+            item = {"id": vid, "file": rel, "idea": h["idea"], "sha": sha, "base_hash": ideas.text_hash(old),
+                    "priority": 0 if vid == first else 1}
+            e = ideas.make_entry(item, h["goal"], kind, h["why"], h.get("scores"))
+            e.update(counted=True, when=h["when"], backfill=True)
+            bank[vid] = e
+            self.queue_bank_files(state, e, ideas.diff_text(rel, old, new))
+            added.append(e)
+        state.setdefault("log_lines", []).extend(
+            "ideas bank: no variant branch for %s" % h["id"] for h, _ in missing)
+        self.flush_notes(state)
+        self.save_state(state)
+        self.publish(org, state, "ideas bank: %d past ideas" % len(added))
+        return added, [h["id"] for h, _ in missing]
 
     def one_try(self):
         """One round: write a batch, measure it, run the suite for the best. Picks up where a stop left off."""
@@ -843,7 +1185,7 @@ class Driver:
         state = self.load_state()
         state["pending"] = upgrade_pending(state["pending"])
         self.retire_stale(goals, state)
-        if not state["pending"]:
+        if not state["pending"] and not self.bank_round(org, goals, state):
             nothing = self.write_batch(org, goals, state)
             if nothing and not state["promising"]:
                 return nothing
@@ -876,13 +1218,13 @@ class Driver:
         live = {g["id"] for g in goals["goals"] if g["state"] == "ready" and g["id"] not in state.get("exhausted", {})}
         dropped = []
         p = state["pending"]
-        if p and p["goal"] not in live:
+        if p and p["goal"] not in live and not p.get("bank"):  # second chances of banked ideas run for any goal
             dropped += p["items"]
             state["pending"] = None
-        old = [i for i in state["promising"] if i["goal"] not in live]
+        old = [i for i in state["promising"] if i["goal"] not in live and not i.get("bank_kind")]
         if old:
             dropped += old
-            state["promising"] = [i for i in state["promising"] if i["goal"] in live]
+            state["promising"] = [i for i in state["promising"] if i["goal"] in live or i.get("bank_kind")]
         for item in dropped:
             add_history(state, {"id": item["goal"]}, item, "drop", "its goal (%s) was retired before the result was "
                         "read" % item["goal"], item.get("scores"))
@@ -937,8 +1279,9 @@ class Driver:
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config", required=True)
-    ap.add_argument("what", choices=("check", "init", "run"))
+    ap.add_argument("what", choices=("check", "init", "run", "backfill"))
     ap.add_argument("--once", action="store_true")
+    ap.add_argument("--first", help="backfill: the idea to give a second chance first")
     a = ap.parse_args(argv)
     lower_priority()
     try:
@@ -955,6 +1298,12 @@ def main(argv=None):
             return d.loop(a.once)
         if a.what == "init":
             d.init()
+            return 0
+        if a.what == "backfill":
+            added, missing = d.backfill(a.first)
+            for e in added:
+                print("banked %s %s %s %s%% %s" % (e["id"], e["goal"], e["file"], e["gain"], e["kind"]))
+            print("%d banked, %d without a variant branch: %s" % (len(added), len(missing), ", ".join(missing)))
             return 0
         print("pause flag:   %s" % (paused(cfg) or "none"))
         print("Wuber's CI:   %s" % (d.wuber_busy() or "quiet"))

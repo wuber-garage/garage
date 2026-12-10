@@ -15,6 +15,12 @@ none except fewer broken rides).
   (`suite/<id>`); the others wait as "promising".
 - A kept change is copied into `winners/`. It reaches Wuber only as an ordinary pull request that someone reviews.
 - Results: [SCOREBOARD.md](SCOREBOARD.md).
+- Ideas bank ([ideas/](ideas/)): a change that lowered its goal's score at all, or won its numbers but failed tests, is
+  never thrown away. Each is saved as `ideas/<goal>/<id>.md` (idea, numbers, why it was not kept, failing tests and
+  their lines) and `.diff` (against the untouched file). A change that failed tests gets up to 2 repair tries: the
+  coding agent sees the failing tests and fixes the code (tests are never edited). Two or three changes under the bar
+  on the same file of the same goal may be merged into one. Each second chance is scored and suite-gated exactly as a
+  new idea. A banked change counts as a reject only when it ends unkept.
 
 Goals, in order: memory (done); fewer game calls and messages (used up, `scorer/calls.py` and `scorer/calls.lua`);
 desync: fewer rides that end badly when addon messages are lost, doubled, late or out of order, or a player reloads or

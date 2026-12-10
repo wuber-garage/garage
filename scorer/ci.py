@@ -73,12 +73,27 @@ def run(cmd, tree, timeout_s=900, extra=None):
     return p.returncode, p.stdout.decode("utf-8", "replace")
 
 
+def failure_lines(out, limit=12):
+    """[{"test", "line"}] from a run's "FAIL  name" lines and the indented error lines under them."""
+    lines = out.replace("\r\n", "\n").split("\n")
+    found = []
+    for i, line in enumerate(lines):
+        if line.startswith("FAIL  "):
+            err = []
+            for nxt in lines[i + 1:i + 5]:
+                if not nxt.startswith("      "):
+                    break
+                err.append(nxt.strip())
+            found.append({"test": line[6:].strip(), "line": " | ".join(err)[:400]})
+    return found[:limit]
+
+
 def cheap():
     goal, meta, entry = goal_and_meta()
     rel = meta["file"]
 
-    def result(ok, why):
-        save("cheap.json", {"ok": ok, "why": why})
+    def result(ok, why, failures=None):
+        save("cheap.json", dict({"ok": ok, "why": why}, **({"failures": failures} if failures else {})))
         output("ok", "true" if ok else "false")
 
     old = read_text(os.path.join("work", "base", rel))
@@ -94,14 +109,17 @@ def cheap():
     code, out = run([measure.LUA, "tools/check.lua"], variant, 300)
     if code:
         return result(False, "check.lua failed: " + out.strip()[-600:])
-    counts = {}
+    counts, fails = {}, {}
     for name in ("base", "variant"):
         code, out = run([measure.LUA, "tests/run.lua", "--files=" + entry["own_tests"]["value"]], os.path.join("work", name), 600)
         counts[name] = rules._counts(out)
+        fails[name] = failure_lines(out, 50)
         if name == "base" and (code or not counts[name] or not counts[name]["passed"]):
             raise SystemExit("the file's own tests do not pass on the untouched tree: " + out.strip()[-600:])
     if counts["variant"] != counts["base"]:
-        return result(False, "own tests differ: %s, untouched %s" % (counts["variant"], counts["base"]))
+        known = {f["test"] for f in fails["base"]}
+        new = [f for f in fails["variant"] if f["test"] not in known][:12]
+        return result(False, "own tests differ: %s, untouched %s" % (counts["variant"], counts["base"]), new)
     result(True, "rules, check.lua and %d own tests pass" % counts["base"]["passed"])
 
 
@@ -193,6 +211,49 @@ def part_result(tree, k, total):
     return {"passed": int(end[2]), "failed": int(end[3]), "failed_names": sorted(failed)}
 
 
+def part_errors(tree, k, total):
+    """{test name: its error} of the part's failed tests (the results file's T lines)."""
+    try:
+        with open(os.path.join(tree, "tests", "out", "results.%d-of-%d.txt" % (k, total)), "rb") as fh:
+            lines = fh.read().split(b"\n")
+    except OSError:
+        return {}
+    out = {}
+    for line in lines:
+        p = line.rstrip(b"\r").split(b"\t")
+        if p[0] == b"T" and len(p) >= 6 and p[2] == b"0":
+            err = p[6].decode("utf-8", "replace") if len(p) > 6 else ""
+            out[p[5].decode("utf-8", "replace")] = err.replace("\\n", " | ").replace("\\t", " ")[:400]
+    return out
+
+
+def transcript_diffs(base, variant, base_again=None, limit=8):
+    """[{"test", "line"}]: the transcript records (one per test) that differ, with their first differing line.
+    Records that differ between two untouched runs are left out."""
+    a = rules._records(base or b"")
+    unstable = set()
+    if base_again:
+        second = dict(rules._records(base_again))
+        unstable = {name for name, rec in a if second.get(name) != rec}
+    mine = dict(rules._records(variant or b""))
+    out = []
+    for name, rec in a:
+        if name in unstable or mine.get(name) == rec:
+            continue
+        old = rec.decode("utf-8", "replace").split("\n")
+        new = (mine.get(name) or b"").decode("utf-8", "replace").split("\n")
+        line = "(the test left no record)" if name not in mine else ""
+        for i in range(max(len(old), len(new))):
+            o = old[i] if i < len(old) else "(nothing)"
+            n = new[i] if i < len(new) else "(nothing)"
+            if o != n and not line:
+                line = "players saw %r where the untouched tree shows %r" % (n[:150], o[:150])
+        out.append({"test": name, "line": line})
+        if len(out) >= limit:
+            break
+    return out
+
+
 def transcript(tree, k, total):
     try:
         with open(os.path.join(tree, "tests", "out", "transcript.%d-of-%d.txt" % (k, total)), "rb") as fh:
@@ -241,15 +302,26 @@ def suite(group, groups):
 
     with ThreadPoolExecutor(max_workers=4) as pool:
         list(pool.map(one, [(n, k) for n in ("base", "variant") for k in parts]))
-    results = {}
+    results, failures = {}, {}
     for k in parts:
         base, variant = read("base", k), read("variant", k)
         why = compare_part(base, variant)
+        again = None
         if why == "what players see differs":
             one(("base", k))
-            why = compare_part(base, variant, read("base", k))
+            again = read("base", k)
+            why = compare_part(base, variant, again)
         results[str(k)] = why
-    save("suite-%d.json" % group, {"group": group, "groups": groups, "parts": results})
+        if why and not why.startswith("broken:"):
+            known = part_errors(os.path.join("work", "base"), k, total)
+            mine = part_errors(os.path.join("work", "variant"), k, total)
+            found = [{"test": n, "line": e} for n, e in sorted(mine.items()) if n not in known]
+            found += [{"test": n, "line": "passes on the changed tree, fails untouched: %s" % e[:200]}
+                      for n, e in sorted(known.items()) if n not in mine]
+            if why == "what players see differs":
+                found += transcript_diffs(base[1], variant[1], again and again[1])
+            failures[str(k)] = found[:12]
+    save("suite-%d.json" % group, {"group": group, "groups": groups, "parts": results, "failures": failures})
 
 
 def base_score(meta, base_r, sha):
@@ -266,6 +338,8 @@ def final_score(meta, cheap_r, numbers_r, suite_rs, sha, phase="suite"):
         return score
     if not cheap_r["ok"]:
         score.update(complete=True, why=cheap_r["why"])
+        if cheap_r.get("failures"):
+            score["failures"] = cheap_r["failures"]
         return score
     score["stage"] = "numbers"
     if numbers_r is None:
@@ -279,14 +353,17 @@ def final_score(meta, cheap_r, numbers_r, suite_rs, sha, phase="suite"):
         score.update(complete=True, improved=True, why=numbers_r["why"])
         return score
     score["stage"] = "suite"
-    parts, groups = {}, 0
+    parts, groups, fails = {}, 0, {}
     for s in suite_rs:
         groups = s["groups"]
         parts.update(s["parts"])
+        fails.update(s.get("failures") or {})
     bad = {k: w for k, w in parts.items() if w}
-    real = [k for k, w in bad.items() if not w.startswith("broken:")]
+    real = sorted((k for k, w in bad.items() if not w.startswith("broken:")), key=int)
     if real:
         score.update(complete=True, why="suite part %s: %s" % (real[0], bad[real[0]]))
+        score["failures"] = [dict(f, part=k) for k in real for f in fails.get(k) or [
+            {"test": "(part %s)" % k, "line": bad[k]}]][:12]
     elif bad or not groups or len(parts) != groups * PARTS_PER_GROUP:
         score["why"] = "the suite did not finish (%d parts reported)" % len(parts)
     else:
