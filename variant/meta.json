@@ -1,0 +1,7 @@
+{
+ "id": "20261210-162543-s4",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Draw.lua",
+ "idea": "stack of 20261210-114954-81 + 20261210-121959-93 + 20261210-062859-57: Cache unchanged widget states in `slotWords`/`drawSlot`, `drawControls`, and `D.PaintOpenHeader`/`drawOpenHeader` so repeated con",
+ "added_so_far": 0
+}
