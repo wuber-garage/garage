@@ -1,0 +1,7 @@
+{
+ "id": "20261210-044416-30",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Theme/Forms.lua",
+ "idea": "Skip redundant `SetHeight` and `SetShown` calls on `fd.top` and `fd.bottom` in `T.EdgeFade`'s `fd.Update` when the fade height and visibility have not changed.",
+ "added_so_far": 0
+}
