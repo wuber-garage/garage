@@ -1,5 +1,25 @@
 {
- "tries": 0,
+ "tries": 1,
  "kept": 0,
- "history": []
+ "history": [
+  {
+   "id": "20261210-014646-1",
+   "goal": "memory",
+   "file": "Wuber/Drive/Places.lua",
+   "idea": "Stop `DR.Mentions` from allocating a `names` table and a `found` table for every entry in `PLACES` (~200 tables per call) by scanning `entry` directly from index 2 and reusing a single `found` table.",
+   "result": "reject",
+   "why": "suite part 23: 188 passed, 1 failed; untouched 189 passed, 0 failed",
+   "scores": {
+    "driver_own": {
+     "untouched": 25403,
+     "variant": 13786
+    },
+    "rider_own": {
+     "untouched": 16070,
+     "variant": 9350
+    }
+   },
+   "when": "2026-12-10 02:36 UTC"
+  }
+ ]
 }
