@@ -1,0 +1,7 @@
+{
+ "id": "20261210-150911-110",
+ "goal": "desync",
+ "file": "Wuber/Drive/Team.lua",
+ "idea": "Prevent paid_lost after a driver /reload or logout by recreating a missing in-group customer at the arrived state via DR.Apply(\"ST\", ...) inside DR.Do(\"PAID\", ...) before applying the payment.",
+ "added_so_far": 0
+}
