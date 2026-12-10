@@ -1,0 +1,7 @@
+{
+ "id": "20261210-033556-18",
+ "goal": "memory",
+ "file": "Wuber/Core/Runtime.lua",
+ "idea": "Avoid allocating a temporary table and intermediate unit strings on every call to W.Money and W.MoneyIcons by concatenating the non-zero coin parts directly.",
+ "added_so_far": 0
+}
