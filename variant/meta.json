@@ -1,0 +1,7 @@
+{
+ "id": "20261210-055548-46-g",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Theme/Tokens.lua",
+ "idea": "Step directly to the next distinct snapped scale size in `T.Fit` and `realFit` (and avoid redundant `IsTruncated` checks in `realFit`) so fitting never re-applies the same snapped font size via `T.Set",
+ "added_so_far": 0
+}
