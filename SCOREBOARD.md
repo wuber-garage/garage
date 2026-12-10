@@ -1,9 +1,12 @@
 # Scoreboard
 
-Goal desync: 18 tries, 0 kept. Goal memory before it: 13 tries, 0 kept. Goal calls-and-messages before it: 77 tries, 2 kept.
+Goal desync: 21 tries, 0 kept. Goal memory before it: 13 tries, 0 kept. Goal calls-and-messages before it: 77 tries, 2 kept.
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-10 19:23 UTC | desync | Wuber/Drive/Core.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-10 19:22 UTC | desync | Wuber/Net/Requests.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-10 19:21 UTC | desync | Wuber/Net/Base.lua | rejected |  | none | none: the helper found nothing to change |
 | 2026-12-10 19:18 UTC | desync | Wuber/Drive/Queue.lua | rejected | bad_per_1000 63.8, 63.8; bad_sessions 37, 37 | Prevent paid_lost after a driver /reload or logout following the land step by clearing c.walked in applyPaid before firing DRIVE_PAID when a rider pays, so a la | bad sessions 37 -> 37 (63.8 -> 63.8 per 1,000): not 20% fewer |
 | 2026-12-10 19:18 UTC | desync | Wuber/Drive/Team.lua | rejected | bad_per_1000 63.8, 63.8; bad_sessions 37, 37 | Prevent paid_lost after a solo driver /reload or logout by checking live group members and their proximity on login and restoring or promoting in-group riders t | bad sessions 37 -> 37 (63.8 -> 63.8 per 1,000): not 20% fewer |
 | 2026-12-10 18:33 UTC | desync | Wuber/Net/Rides.lua | rejected |  | none | none: the helper found nothing to change |
