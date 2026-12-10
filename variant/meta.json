@@ -1,0 +1,7 @@
+{
+ "id": "20261210-065908-63",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Minimap.lua",
+ "idea": "Use WoW's multi-return geometry getters `GetRect()` in `boxOf` and `GetSize()` in `dodgeAngle` (with fallbacks to `GetLeft`/`GetRight`/`GetBottom`/`GetTop` and `GetWidth`/`GetHeight`) to replace four-",
+ "added_so_far": 0
+}
