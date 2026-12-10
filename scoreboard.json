@@ -1212,6 +1212,29 @@
     }
    },
    "when": "2026-12-10 06:01 UTC"
+  },
+  {
+   "id": "20261210-055548-46",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Theme/Tokens.lua",
+   "idea": "Step directly to the next distinct snapped scale size in `T.Fit` and `realFit` (and avoid redundant `IsTruncated` checks in `realFit`) so fitting never re-applies the same snapped font size via `T.Set",
+   "result": "reject",
+   "why": "suite part 23: 189 passed, 0 failed; untouched 188 passed, 1 failed",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 528797.9
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 324489.4
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 06:26 UTC"
   }
  ],
  "goal": "calls-and-messages",
