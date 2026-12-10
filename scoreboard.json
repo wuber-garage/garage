@@ -1,6 +1,6 @@
 {
  "tries": 56,
- "kept": 0,
+ "kept": 1,
  "history": [
   {
    "id": "20261210-014646-1",
@@ -1716,6 +1716,29 @@
     }
    },
    "when": "2026-12-10 07:38 UTC"
+  },
+  {
+   "id": "20261210-073313-73",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Core/Runtime.lua",
+   "idea": "Cache W.UnitName, W.InCombat, W.InGroup, and W.InInstance only for the duration of a single OnEvent, W.After, W.Every, or W.Fire dispatch (clearing on exit, W.Try, or nested OnEvent) to avoid repeated",
+   "result": "keep",
+   "why": "calls_driver 570572.5 -> 527863.3 a minute",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 527863.3
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 340705.4
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 07:53 UTC"
   }
  ],
  "goal": "calls-and-messages",

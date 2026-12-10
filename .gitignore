@@ -2,4 +2,4 @@ __pycache__/
 .pytest_cache/
 out/
 work/
-wuber/
+/wuber/
