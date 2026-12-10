@@ -564,6 +564,13 @@ def main(argv=None):
         cfg = load_config(a.config)
         d = Driver(cfg)
         if a.what == "run":
+            import msvcrt
+            lock = open(os.path.join(cfg["state_dir"], "run.lock"), "a+")
+            try:
+                msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+            except OSError:
+                print("stopped: the garage is already running (one copy only)")
+                return 1
             return d.loop(a.once)
         if a.what == "init":
             d.init()
