@@ -4,6 +4,7 @@ Goal desync: 21 tries, 0 kept. Goal memory before it: 13 tries, 0 kept. Goal cal
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-10 20:31 UTC | calls-and-messages | Wuber/Drive/Core.lua | dropped | calls_driver 570572.5, 547464.7; calls_rider 346446.0, 323196.0; msg_bytes 309.6, 309.6 | Cache the player's class in DR.Class() after login (keyed on UnitClass and W.myKey, and cleared on login) to avoid repeated UnitClass("player") calls. | its goal (calls-and-messages) was retired before the result was read |
 | 2026-12-10 20:12 UTC | calls-and-messages | Wuber/UI/Driver/Rows.lua | rejected | calls_driver 570572.5, 532572.4; calls_rider 346446.0, 326039.2; msg_bytes 309.6, 309.6 | repair of 20261210-073349-72: Add a 20% + 4px slack to pickWhat's T.TextWidth pre-check so forms close to r.what's width are verified with SetText/IsTruncated/T | suite part 1: what players see differs |
 | 2026-12-10 19:23 UTC | desync | Wuber/Drive/Core.lua | rejected |  | none | none: the helper found nothing to change |
 | 2026-12-10 19:22 UTC | desync | Wuber/Net/Requests.lua | rejected |  | none | none: the helper found nothing to change |

@@ -3027,6 +3027,29 @@
     }
    },
    "when": "2026-12-10 20:12 UTC"
+  },
+  {
+   "id": "20261210-040817-26r-g",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Drive/Core.lua",
+   "idea": "Cache the player's class in DR.Class() after login (keyed on UnitClass and W.myKey, and cleared on login) to avoid repeated UnitClass(\"player\") calls.",
+   "result": "drop",
+   "why": "its goal (calls-and-messages) was retired before the result was read",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 547464.7
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 323196.0
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 20:31 UTC"
   }
  ],
  "goal": "desync",
