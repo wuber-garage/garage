@@ -1,0 +1,7 @@
+{
+ "id": "20261210-151205-109",
+ "goal": "desync",
+ "file": "Wuber/Drive/Queue.lua",
+ "idea": "Prevent paid_lost after a driver /reload or logout following the summon or land step by recording summoned rider keys (and their locked fare/Wuber ride fields) on CAST/arrived in DR.char() (cleared on",
+ "added_so_far": 0
+}
