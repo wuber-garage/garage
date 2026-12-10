@@ -1,0 +1,7 @@
+{
+ "id": "20261210-044701-36-r5",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Rows.lua",
+ "idea": "repair of 20261210-044701-36: Also include Pioneer status, source label, font size, and text-measurement state in the D.PaintRow paint cache so unchanged repaints still skip redundant widget calls wit",
+ "added_so_far": 0
+}
