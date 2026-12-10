@@ -95,6 +95,7 @@ def test_monthly_allowance_stops_without_claude(tmp_path):
 def test_a_second_stop_keeps_the_first_message(tmp_path):
     d, _, _, _ = setup(tmp_path, [MONTHLY])
     for _ in range(2):
+        d.halted = None  # a new round
         with pytest.raises(loop.Stop):
             d.ask_agent("p")
     assert len(flag(tmp_path, "garage-quota.flag").splitlines()) == 2

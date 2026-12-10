@@ -4,8 +4,8 @@
   python -m driver.loop --config FILE init      create ORG/garage (public) and push this folder
   python -m driver.loop --config FILE run       the loop (add --once for a single try)
 
-One round: measure the untouched file once (cached per Wuber commit), ask the coding agent for "batch" ideas
-(default 4; a try is one idea), push each as branch variant/<id> so they are measured side by side, reject those
+One round: measure the untouched file once (cached per Wuber commit), ask for "batch" ideas (default 4; a try is
+one idea), each for a different file, with up to "parallel_agents" agents at once (default 1), push each as branch variant/<id> so they are measured side by side, reject those
 that do not improve, and run the whole suite (branch suite/<id>) only for the best one. The other improvers wait
 in state["promising"]. A change that passes is kept (copied into winners/). Then the scoreboard is written.
 It never pushes to the WuberAddon account, and before every push it waits while Wuber's own CI is busy.
@@ -21,7 +21,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from scorer import rules
 from . import agent_errors, answer, prompting
@@ -35,6 +37,7 @@ PILOT_PROVIDER = "google-ai-ultra"
 BURST_WAIT_SECONDS = 60
 BURST_RETRIES = 5
 BATCH = 4
+PARALLEL = 1
 RESULT_WORDS = {"keep": "kept", "reject": "rejected", "drop": "dropped", "broken": "no verdict",
                 "promising": "promising"}
 
@@ -49,6 +52,10 @@ class Paused(Exception):
 
 class Skip(Exception):
     """This variant is given up; the loop goes on."""
+
+
+class NoAnswer(Stop):
+    """No agent answered this one prompt. The loop ends only if none of the round's prompts was answered."""
 
 
 def sh(cmd, cwd=None, stdin=None, env=None, timeout=600):
@@ -157,6 +164,16 @@ def next_target(goals, state):
     raise Stop("every goal is done")
 
 
+def next_targets(goals, state, count):
+    """(goal, up to count different files of it that are not used up), or Stop with the reason."""
+    goal, _ = next_target(goals, state)
+    entries = []
+    for entry in goal["files"]:
+        if not file_state(state, entry["path"])["done"] and entry["path"] not in [e["path"] for e in entries]:
+            entries.append(entry)
+    return goal, entries[:max(1, count)]
+
+
 def decide(score, pending):
     """'keep', 'reject' or 'broken'. Only a complete score for exactly the pushed commit can keep anything."""
     if not isinstance(score, dict) or score.get("id") != pending["id"] or score.get("sha") != pending["sha"]:
@@ -235,6 +252,10 @@ class Driver:
     def __init__(self, cfg, repo=REPO_DIR, run=sh, sleep=time.sleep, log=None):
         self.cfg, self.repo, self.run, self.sleep = cfg, repo, run, sleep
         self.log = log or (lambda msg: print(time.strftime("%Y-%m-%d %H:%M:%S"), msg, flush=True))
+        self.gate = threading.Lock()  # held while the agents back off together
+        self.bursts = 0               # back-offs so far
+        self.halt_lock = threading.Lock()
+        self.halted = None            # why no agent may be started any more this round
 
     # ---- small things
 
@@ -339,12 +360,37 @@ class Driver:
             fh.write("%s %s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), message))
         raise Stop("%s (see %s)" % (message, path))
 
-    def run_agent(self, agent, cmd, prompt):
+    def check_halt(self):
+        if self.halted:
+            raise Stop(self.halted)
+
+    def halt(self, name, message):
+        """Stops every agent of the round and writes the flag, once however many agents hit the same error."""
+        with self.halt_lock:
+            self.check_halt()
+            try:
+                self.stop_with_flag(name, message)
+            except Stop as e:
+                self.halted = str(e)
+                raise
+
+    def back_off(self, seen):
+        """All agents wait together. seen: the back-off count when the limited call started; several calls that were
+        running side by side and hit the same limit cause one wait, not one each."""
+        with self.gate:
+            if self.bursts == seen:
+                self.bursts += 1
+                self.nap(BURST_WAIT_SECONDS)
+
+    def run_agent(self, agent, cmd, prompt, work):
         """Runs one agent. The pilot's own errors are handled here: they never fall through to the next agent."""
         retries = 0
         while True:
+            with self.gate:  # nobody starts during a back-off
+                seen = self.bursts
+            self.check_halt()
             self.check_pause()
-            code, out, err = self.run(cmd, cwd=self.cfg["source_tree"], stdin=prompt if agent.get("stdin") else None,
+            code, out, err = self.run(cmd, cwd=work, stdin=prompt if agent.get("stdin") else None,
                                       timeout=agent.get("timeout_seconds", 900))
             kind = agent_errors.classify(code, out, err) if PILOT_PROVIDER in agent["command"] else None
             said = " ".join((err.strip() or out.strip()).split())[-400:]
@@ -352,23 +398,24 @@ class Driver:
                 retries += 1
                 self.log("agent %s: burst limit, retry %d of %d in %d s" % (
                     agent["name"], retries, BURST_RETRIES, BURST_WAIT_SECONDS))
-                self.nap(BURST_WAIT_SECONDS)
+                self.back_off(seen)
                 continue
             if kind == agent_errors.BURST:
-                self.stop_with_flag("garage-quota.flag", "still limited after %d retries, variant skipped: %s" % (
+                self.halt("garage-quota.flag", "still limited after %d retries, round stopped: %s" % (
                     BURST_RETRIES, said))
             if kind == agent_errors.QUOTA:
-                self.stop_with_flag("garage-quota.flag", "monthly allowance reached: %s" % said)
+                self.halt("garage-quota.flag", "monthly allowance reached: %s" % said)
             if kind == agent_errors.SIGNIN:
-                self.stop_with_flag("garage-relogin.flag", "sign-in expired, run /login in Pi: %s" % said)
+                self.halt("garage-relogin.flag", "sign-in expired, run /login in Pi: %s" % said)
             if kind == agent_errors.UNSUPPORTED:
                 raise Skip("agent %s: unsupported request: %s" % (agent["name"], said))
             return code, out, err
 
     def ask_agent(self, prompt):
-        """Tries each configured agent command in order. -> its answer text."""
-        work = os.path.join(self.cfg["state_dir"], "agent")
-        os.makedirs(work, exist_ok=True)
+        """Tries each configured agent command in order, in a work folder of its own. -> its answer text."""
+        root = os.path.join(self.cfg["state_dir"], "agent")
+        os.makedirs(root, exist_ok=True)
+        work = tempfile.mkdtemp(dir=root, prefix="a-")
         prompt_file = os.path.join(work, "prompt.md")
         with open(prompt_file, "w", encoding="utf-8", errors="surrogateescape") as fh:
             fh.write(prompt)
@@ -378,24 +425,28 @@ class Driver:
                 self.log("agent %s: not installed" % agent["name"])
                 continue
             cmd = [exe] + [a.replace("{prompt_file}", prompt_file) for a in agent["command"][1:]]
-            code, out, err = self.run_agent(agent, cmd, prompt)
+            code, out, err = self.run_agent(agent, cmd, prompt, work)
             if code == 0 and out.strip():
                 return out
             self.log("agent %s failed (%d): %s" % (agent["name"], code, err.strip()[-200:]))
-        raise Stop("no coding agent gave an answer")
+        raise NoAnswer("no coding agent gave an answer")
 
-    def make_variant(self, goal, entry, state, others=()):
+    def make_prompt(self, entry, state):
+        """-> (prompt, the target file's text)."""
+        rel = entry["path"]
+        try:
+            waiting = [i["idea"] for i in state["promising"] if i["file"] == rel]
+            return prompting.build_prompt(self.repo, self.cfg["source_tree"], rel,
+                                          file_state(state, rel)["ideas"] + waiting)
+        except prompting.Refused as e:
+            raise Stop("refused to build the prompt: %s" % e)
+
+    def make_variant(self, goal, entry, state, source, reply, number):
         """-> (pending, new file text) or (pending, None) when the answer is refused before any push."""
         rel = entry["path"]
         f = file_state(state, rel)
-        try:
-            waiting = [i["idea"] for i in list(state["promising"]) + list(others) if i["file"] == rel]
-            prompt, source = prompting.build_prompt(self.repo, self.cfg["source_tree"], rel, f["ideas"] + waiting)
-        except prompting.Refused as e:
-            raise Stop("refused to build the prompt: %s" % e)
-        self.check_pause()
-        idea, edits, refused = answer.parse_answer(self.ask_agent(prompt), rel, source)
-        vid = "%s-%d" % (time.strftime("%Y%m%d-%H%M%S", time.gmtime()), state["tries_today"])
+        idea, edits, refused = answer.parse_answer(reply, rel, source)
+        vid = "%s-%d" % (time.strftime("%Y%m%d-%H%M%S", time.gmtime()), number)
         pending = {"id": vid, "goal": goal["id"], "file": rel, "idea": idea[:200] or "(no idea given)", "sha": "",
                    "added": 0, "why": ""}
         if refused:
@@ -558,50 +609,74 @@ class Driver:
     # ---- one round
 
     def write_batch(self, org, goals, state):
-        """Asks the agent for up to "batch" ideas. Each is saved at once, so a stop loses none.
-        -> "skip" or "reject" when none of them can be pushed, else None."""
+        """Asks for up to "batch" ideas, each for a different file, "parallel_agents" at once. Each is saved as it
+        arrives, so a stop loses none. -> "skip" or "reject" when none of them can be pushed, else None."""
         today = time.strftime("%Y-%m-%d")
         if state["day"] != today:
             state.update(day=today, tries_today=0)
         per_day = self.cfg.get("tries_per_day", 30)
         if state["tries_today"] >= per_day:
             raise Stop("today's %d tries are used" % state["tries_today"])
-        goal, entry = next_target(goals, state)
+        goal, _ = next_target(goals, state)
         left = per_day - state["tries_today"]
         if "tries" in goal["trial"]:
             left = min(left, goal["trial"]["tries"] - state["tries"])
-        self.wait_for_quiet()  # before the agent too: no use writing a change we cannot push
-        key, base = self.ensure_base(org, goals, goal, entry["path"], state)
-        pending = {"phase": "measure", "goal": goal["id"], "items": []}
-        outcome = "skip"
-        for _ in range(max(1, min(self.cfg.get("batch", BATCH), left))):
-            if file_state(state, entry["path"])["done"]:
-                break
-            self.check_pause()
+        goal, entries = next_targets(goals, state, min(self.cfg.get("batch", BATCH), left))
+        self.wait_for_quiet()  # before the agents too: no use writing a change we cannot push
+        jobs = []
+        for entry in entries:  # all the measuring and prompt building first, one at a time
+            key, base = self.ensure_base(org, goals, goal, entry["path"], state)
+            prompt, source = self.make_prompt(entry, state)
+            jobs.append({"entry": entry, "key": key, "base": base, "prompt": prompt, "source": source})
+        self.check_pause()
+        for job in jobs:
             state["tries_today"] += 1
-            self.save_state(state)
-            try:
-                item, text = self.make_variant(goal, entry, state, pending["items"])
-            except Skip as e:
-                self.log("skipped the variant: %s" % e)
-                continue
-            item["added_so_far"] = file_state(state, entry["path"])["added"]
-            item["base_key"] = key
-            if text is not None:
-                sha = self.commit_variant(item, text, base)
-                if sha is None:
-                    item.update(why="the scrub check refused the change", idea="(withheld by the scrub check)")
-                else:
-                    item["sha"] = sha
-            if not item["sha"]:
-                record(state, goal, item, "reject", item["why"])
+            job["number"] = state["tries_today"]
+        self.save_state(state)
+        pending = {"phase": "measure", "goal": goal["id"], "items": []}
+        outcome, stop, unanswered = "skip", None, 0
+        self.halted = None
+        workers = max(1, min(self.cfg.get("parallel_agents", PARALLEL), len(jobs)))
+        self.log("asking for %d ideas, %d agents at once" % (len(jobs), workers))
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            asked = {pool.submit(self.ask_agent, job["prompt"]): job for job in jobs}
+            for done in as_completed(asked):  # state is only touched here, on the main thread
+                job = asked[done]
+                rel = job["entry"]["path"]
+                try:
+                    reply = done.result()
+                except Skip as e:
+                    self.log("skipped the variant for %s: %s" % (rel, e))
+                    continue
+                except NoAnswer as e:
+                    self.log("skipped the variant for %s: %s" % (rel, e))
+                    unanswered += 1
+                    continue
+                except (Stop, Paused) as e:
+                    stop = stop or e
+                    continue
+                item, text = self.make_variant(goal, job["entry"], state, job["source"], reply, job["number"])
+                item["added_so_far"] = file_state(state, rel)["added"]
+                item["base_key"] = job["key"]
+                if text is not None:
+                    sha = self.commit_variant(item, text, job["base"])
+                    if sha is None:
+                        item.update(why="the scrub check refused the change", idea="(withheld by the scrub check)")
+                    else:
+                        item["sha"] = sha
+                if not item["sha"]:
+                    record(state, goal, item, "reject", item["why"])
+                    self.save_state(state)
+                    self.log("rejected before any push: %s: %s" % (rel, item["why"]))
+                    outcome = "reject"
+                    continue
+                pending["items"].append(item)
+                state["pending"] = pending
                 self.save_state(state)
-                self.log("rejected before any push: %s" % item["why"])
-                outcome = "reject"
-                continue
-            pending["items"].append(item)
-            state["pending"] = pending
-            self.save_state(state)
+        if stop:
+            raise stop
+        if unanswered == len(jobs):
+            raise Stop("no coding agent gave an answer")
         return None if pending["items"] else outcome
 
     def measure_batch(self, org, goal, state):

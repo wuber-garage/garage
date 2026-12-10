@@ -55,13 +55,89 @@
             "value": "theme/forms_test",
             "note": "Count recorded in the rehearsal."
           }
+        },
+        {
+          "path": "Wuber/Drive/Core.lua",
+          "own_kb_min_driver_sampled": 1559,
+          "own_kb_min_rider_sampled": 1086,
+          "own_tests": {
+            "kind": "files",
+            "value": "round13_c,round6_engine",
+            "note": "Added 10 Dec so that 8 files can be worked on at once; passes on the pinned copy."
+          }
+        },
+        {
+          "path": "Wuber/Core/Places.lua",
+          "own_kb_min_driver_sampled": 707,
+          "own_kb_min_rider_sampled": 950,
+          "own_tests": {
+            "kind": "files",
+            "value": "winners/core_places_test,winners/merged_core_places_test,mutation/b6_core_stats_wrapped_places_guards_test",
+            "note": "Added 10 Dec so that 8 files can be worked on at once; passes on the pinned copy."
+          }
+        },
+        {
+          "path": "Wuber/UI/Driver/Rows.lua",
+          "own_kb_min_driver_sampled": 641,
+          "own_kb_min_rider_sampled": 251,
+          "own_tests": {
+            "kind": "files",
+            "value": "ui/driver/rows_test,run1_i_redrop",
+            "note": "Added 10 Dec so that 8 files can be worked on at once; passes on the pinned copy."
+          }
+        },
+        {
+          "path": "Wuber/Core/Runtime.lua",
+          "own_kb_min_driver_sampled": 403,
+          "own_kb_min_rider_sampled": 387,
+          "own_tests": {
+            "kind": "files",
+            "value": "tools/checklist_test",
+            "note": "Added 10 Dec so that 8 files can be worked on at once; passes on the pinned copy."
+          }
+        },
+        {
+          "path": "Wuber/Drive/Service.lua",
+          "own_kb_min_driver_sampled": 371,
+          "own_kb_min_rider_sampled": 149,
+          "own_tests": {
+            "kind": "files",
+            "value": "round13_c",
+            "note": "Added 10 Dec so that 8 files can be worked on at once; passes on the pinned copy."
+          }
+        },
+        {
+          "path": "Wuber/UI/Window.lua",
+          "own_kb_min_driver_sampled": 269,
+          "own_kb_min_rider_sampled": 245,
+          "own_tests": {
+            "kind": "files",
+            "value": "ui/window_test,r25_a2_tips",
+            "note": "Added 10 Dec so that 8 files can be worked on at once; passes on the pinned copy."
+          }
+        },
+        {
+          "path": "Wuber/Drive/Queue.lua",
+          "own_kb_min_driver_sampled": 211,
+          "own_kb_min_rider_sampled": 141,
+          "own_tests": {
+            "kind": "files",
+            "value": "drive/queue_test,lab_passive",
+            "note": "Added 10 Dec so that 8 files can be worked on at once; passes on the pinned copy."
+          }
+        },
+        {
+          "path": "Wuber/UI/Kit.lua",
+          "own_kb_min_driver_sampled": 99,
+          "own_kb_min_rider_sampled": 256,
+          "own_tests": {
+            "kind": "files",
+            "value": "ui/phone_test,r25_a2_tips",
+            "note": "Added 10 Dec so that 8 files can be worked on at once; passes on the pinned copy."
+          }
         }
       ],
-      "next_in_line_after_the_trial": [
-        "Wuber/Drive/Core.lua",
-        "Wuber/Core/Places.lua",
-        "Wuber/UI/Driver/Rows.lua"
-      ],
+      "next_in_line_after_the_trial": [],
       "dropped_from_4962_list": {
         "Wuber/UI/Driver/Draw.lua": "own garbage 143 KB a minute: nothing to win",
         "Wuber/UI/Map/Base.lua": "own garbage 278 KB a minute: nothing to win",

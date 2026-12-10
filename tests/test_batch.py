@@ -10,6 +10,7 @@ from scorer import ci
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FILE = "Wuber/Drive/Places.lua"
+FILES = [FILE, "Wuber/Theme/Tokens.lua", "Wuber/Theme/Forms.lua", "Wuber/Drive/Core.lua"]
 META = {"id": "v1", "file": FILE}
 OK = {"ok": True, "why": ""}
 
@@ -51,13 +52,20 @@ def test_the_workflow_runs_the_suite_only_on_suite_branches_at_the_pinned_commit
 
 # ---- a whole round against a fake GitHub
 
+@pytest.fixture(autouse=True)
+def answers_in_order(monkeypatch):
+    """So that idea 1 is for the first file, idea 2 for the second, and so on."""
+    monkeypatch.setattr(loop, "as_completed", list)
+
 class Garage:
     """A driver whose git, GitHub and agent are fakes. saved: what each idea in turn saves (None = no improvement)."""
 
-    def __init__(self, tmp_path, saved, suite_keeps=True, **cfg):
+    def __init__(self, tmp_path, saved, suite_keeps=True, files=4, **cfg):
         self.repo = tmp_path / "repo"
         (self.repo / "scorer").mkdir(parents=True)
-        shutil.copy(os.path.join(HERE, "goals.json"), self.repo)
+        data = goals()
+        data["goals"][0]["files"] = [{"path": p} for p in FILES[:files]]
+        (self.repo / "goals.json").write_text(json.dumps(data), encoding="utf-8")
         (self.repo / "scorer" / "measure.py").write_text("measurer")
         org = tmp_path / "org.txt"
         org.write_text("some-org")
@@ -69,13 +77,15 @@ class Garage:
         d = self.d = loop.Driver(self.cfg, repo=str(self.repo), run=lambda cmd, **kw: (0, "new text", ""),
                                  sleep=lambda s: None, log=lambda m: None)
         d.git = lambda *a, **k: "main"
+        d.make_prompt = lambda entry, state: ("prompt for " + entry["path"], "source")
+        d.ask_agent = lambda prompt: "reply"
         d.make_variant = self.make_variant
         d.commit_files = self.commit_files
         d.push = self.push
         d.wait_for_score = self.score
         d.scrub = lambda files: True
 
-    def make_variant(self, goal, entry, state, others=()):
+    def make_variant(self, goal, entry, state, source, reply, number):
         self.written += 1
         saved = self.saved.pop(0) if self.saved else None
         item = {"id": "v%d" % self.written, "goal": goal["id"], "file": entry["path"], "idea": "idea %d" % self.written,
@@ -149,23 +159,26 @@ def test_a_waiting_idea_is_retried_when_nothing_new_improves(tmp_path):
     assert g.d.load_state()["tries"] == 5
 
 
-def test_five_rejects_still_move_on_but_a_waiting_idea_gets_its_suite_run(tmp_path):
-    g = Garage(tmp_path, [50, 300, None, 100] + [None] * 4, suite_keeps=False)
+def test_a_waiting_idea_gets_its_suite_run_even_when_its_file_is_used_up(tmp_path):
+    g = Garage(tmp_path, [50, 300], suite_keeps=False)
     g.d.one_try()
+    state = g.d.load_state()
+    state["files"][FILE]["done"] = True
+    g.d.save_state(state)
     g.d.one_try()
-    assert g.d.load_state()["files"][FILE]["done"]
-    assert g.branches("suite") == ["suite/v2", "suite/v4"]
+    assert g.branches("suite") == ["suite/v2", "suite/v1"]
 
 
 def test_a_keep_makes_the_waiting_ones_of_that_file_out_of_date(tmp_path):
-    g = Garage(tmp_path, [50, 300] + [None] * 6)
-    assert g.d.one_try() == "keep"
-    assert (g.repo / "winners" / FILE).read_text() == "new text"
+    g = Garage(tmp_path, [50, 300, 500], files=2)
+    assert g.d.one_try() == "keep"  # v2, second file; v1 waits
+    assert (g.repo / "winners" / FILES[1]).read_text() == "new text"
+    assert g.d.one_try() == "keep"  # v3, a better one for the first file
     g.d.one_try()
     state = g.d.load_state()
-    assert state["promising"] == [] and g.branches("suite") == ["suite/v2"] and state["kept"] == 1
+    assert state["promising"] == [] and g.branches("suite") == ["suite/v2", "suite/v3"] and state["kept"] == 2
     assert any(h["id"] == "v1" and h["why"].startswith("out of date") for h in state["history"])
-    assert len(g.branches("base")) == 2  # the file changed, so it is measured again
+    assert len(g.branches("base")) == 3  # each changed file is measured again
 
 
 def test_the_batch_size_follows_the_settings_and_the_limits(tmp_path):

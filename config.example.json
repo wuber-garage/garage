@@ -22,7 +22,7 @@
         "--provider",
         "google-ai-ultra",
         "--model",
-        "gemini-4-hydrogen",
+        "gemini-4-neon",
         "--no-session",
         "--no-extensions",
         "--no-mcp",
@@ -50,7 +50,8 @@
       "timeout_seconds": 900
     }
   ],
-  "batch": 4,
+  "batch": 8,
+  "parallel_agents": 8,
   "tries_per_day": 30,
   "poll_seconds": 60,
   "backoff_seconds": 120,
