@@ -1,0 +1,7 @@
+{
+ "id": "20261210-073349-72-r1",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Rows.lua",
+ "idea": "repair of 20261210-073349-72: Add a 20% + 4px slack to pickWhat's T.TextWidth pre-check so forms close to r.what's width are verified with SetText/IsTruncated/T.TextWidth(fs) instead of being skipped ",
+ "added_so_far": 0
+}
