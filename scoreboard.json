@@ -1,5 +1,5 @@
 {
- "tries": 75,
+ "tries": 77,
  "kept": 1,
  "history": [
   {
@@ -2056,6 +2056,39 @@
     }
    },
    "when": "2026-12-10 12:40 UTC"
+  },
+  {
+   "id": "20261210-124255-97",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Core/Runtime.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-10 12:42 UTC"
+  },
+  {
+   "id": "20261210-124556-98",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Core/Runtime.lua",
+   "idea": "Enable the existing per-dispatch scratch cache during `W.Safe` calls so repeated `W.InCombat`, `W.InGroup`, `W.InInstance`, and `W.UnitName` calls inside `W.Safe` callbacks reuse cached results instea",
+   "result": "reject",
+   "why": "no session's calls lower by 3% and message bytes not lower by 5% (driver 527863.3 -> 525328.3, rider 340705.4 -> 340595.6)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 527863.3,
+     "variant": 525328.3
+    },
+    "calls_rider": {
+     "untouched": 340705.4,
+     "variant": 340595.6
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 12:49 UTC"
   }
  ],
  "goal": "calls-and-messages",
