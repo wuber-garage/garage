@@ -1,0 +1,7 @@
+{
+ "id": "20261210-051033-41",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Map/Map.lua",
+ "idea": "Track the shown state of the private map hover tag and corner button and skip `W.Now()`, `IsMouseOver`, `IsShown`, and redundant `Hide`/`Show` calls in `UpdateHover` and `Tick` when no place is hovere",
+ "added_so_far": 0
+}
