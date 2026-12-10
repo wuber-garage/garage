@@ -1,9 +1,13 @@
 # Scoreboard
 
-9 tries, 0 kept.
+13 tries, 0 kept.
 
 | When | File | Result | Driver KB/min (before, after) | Rider KB/min (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-10 03:33 UTC | Wuber/Theme/Tokens.lua | rejected | 25403, 25403 | 16070, 16070 | Hoist the coordinate-mapping closure out of `T.NineSlice` to a file-level helper and build `T.MEDIA .. name` once per call instead of nine times, saving one clo | no score lower by 1% and 200 KB a minute |
+| 2026-12-10 03:33 UTC | Wuber/Theme/Tokens.lua | rejected | 25403, 25403 | 16070, 15987 | Avoid allocating up to three temporary tables per call in `Box.leans` by passing the `pcall` results of `GetChildren` and `GetRegions` directly as varargs to a  | no score lower by 1% and 200 KB a minute |
+| 2026-12-10 03:33 UTC | Wuber/Theme/Tokens.lua | rejected | 25403, 25402 | 16070, 16069 | Hoist the constant `coords` table out of `T.PillFill` into a file-level constant and build the `"pill"` texture path once per call instead of three times, savin | no score lower by 1% and 200 KB a minute |
+| 2026-12-10 03:33 UTC | Wuber/Theme/Tokens.lua | rejected | 25403, 25403 | 16070, 16070 | Replace the three per-frame method wrapper closures and temporary method-name table allocated in `T.Box` with three shared file-level functions that read the or | no score lower by 1% and 200 KB a minute |
 | 2026-12-10 03:26 UTC | Wuber/Theme/Tokens.lua | rejected | 25403, 25402 | 16070, 16069 | Replace the per-instance `SetTextColor` and `SetVertexColor` wrapper closures created in `T.Text` and `trackVertex` with two shared file-level functions that re | no score lower by 1% and 200 KB a minute |
 | 2026-12-10 03:26 UTC | Wuber/Theme/Tokens.lua | rejected | 25403, 25404 | 16070, 16071 | Replace the five per-instance method wrapper closures allocated in `T.Text` with shared file-level functions that read the original methods from fields on the f | no score lower by 1% and 200 KB a minute |
 | 2026-12-10 03:26 UTC | Wuber/Theme/Tokens.lua | rejected | 25403, 25403 | 16070, 16069 | Avoid temporary string concatenations (`cur .. " " .. word`) and redundant `gsub` calls in `measureAt`, `lineCount`, and `wraps` by computing raw unscaled text  | no score lower by 1% and 200 KB a minute |

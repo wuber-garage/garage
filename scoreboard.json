@@ -1,5 +1,5 @@
 {
- "tries": 9,
+ "tries": 13,
  "kept": 0,
  "history": [
   {
@@ -191,6 +191,82 @@
     }
    },
    "when": "2026-12-10 03:26 UTC"
+  },
+  {
+   "id": "20261210-032736-10",
+   "goal": "memory",
+   "file": "Wuber/Theme/Tokens.lua",
+   "idea": "Replace the three per-frame method wrapper closures and temporary method-name table allocated in `T.Box` with three shared file-level functions that read the original methods from fields on the frame.",
+   "result": "reject",
+   "why": "no score lower by 1% and 200 KB a minute",
+   "scores": {
+    "driver_own": {
+     "untouched": 25403,
+     "variant": 25403
+    },
+    "rider_own": {
+     "untouched": 16070,
+     "variant": 16070
+    }
+   },
+   "when": "2026-12-10 03:33 UTC"
+  },
+  {
+   "id": "20261210-032813-11",
+   "goal": "memory",
+   "file": "Wuber/Theme/Tokens.lua",
+   "idea": "Hoist the constant `coords` table out of `T.PillFill` into a file-level constant and build the `\"pill\"` texture path once per call instead of three times, saving four temporary tables and two string c",
+   "result": "reject",
+   "why": "no score lower by 1% and 200 KB a minute",
+   "scores": {
+    "driver_own": {
+     "untouched": 25403,
+     "variant": 25402
+    },
+    "rider_own": {
+     "untouched": 16070,
+     "variant": 16069
+    }
+   },
+   "when": "2026-12-10 03:33 UTC"
+  },
+  {
+   "id": "20261210-032833-12",
+   "goal": "memory",
+   "file": "Wuber/Theme/Tokens.lua",
+   "idea": "Avoid allocating up to three temporary tables per call in `Box.leans` by passing the `pcall` results of `GetChildren` and `GetRegions` directly as varargs to a helper using `select`.",
+   "result": "reject",
+   "why": "no score lower by 1% and 200 KB a minute",
+   "scores": {
+    "driver_own": {
+     "untouched": 25403,
+     "variant": 25403
+    },
+    "rider_own": {
+     "untouched": 16070,
+     "variant": 15987
+    }
+   },
+   "when": "2026-12-10 03:33 UTC"
+  },
+  {
+   "id": "20261210-032920-13",
+   "goal": "memory",
+   "file": "Wuber/Theme/Tokens.lua",
+   "idea": "Hoist the coordinate-mapping closure out of `T.NineSlice` to a file-level helper and build `T.MEDIA .. name` once per call instead of nine times, saving one closure and eight string concatenations per",
+   "result": "reject",
+   "why": "no score lower by 1% and 200 KB a minute",
+   "scores": {
+    "driver_own": {
+     "untouched": 25403,
+     "variant": 25403
+    },
+    "rider_own": {
+     "untouched": 16070,
+     "variant": 16070
+    }
+   },
+   "when": "2026-12-10 03:33 UTC"
   }
  ]
 }
