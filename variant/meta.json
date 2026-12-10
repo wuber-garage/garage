@@ -1,0 +1,7 @@
+{
+ "id": "20261210-051017-40",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Core/Places.lua",
+ "idea": "Read raw x and y fields directly from Vector2D tables in W.MyPosition and vecXY before falling back to pos:GetXY(), saving up to 5259.2 GetXY game calls per minute.",
+ "added_so_far": 0
+}
