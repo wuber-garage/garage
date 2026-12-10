@@ -135,6 +135,12 @@ def stale_ones(bank, current_hash):
 
 # ---------------------------------------------------------------- results
 
+def budget_words(net_now, most):
+    """The added-lines budget for a second chance, in words for the prompt."""
+    return ("Counted against the untouched file, the whole change may add at most %d lines (added minus removed); "
+            "it adds %d now, so your fix may add at most %d more, or must remove some." % (most, net_now, max(0, most - net_now)))
+
+
 def finish(bank, entry, status, why):
     """Ends an entry (and the members of a stack). -> the entries that must now count as a reject (new ideas that end
     unkept and were not counted yet)."""
@@ -213,30 +219,30 @@ def _fail_lines(failures):
     return "".join("- %s: %s\n" % (f.get("test", "?"), f.get("line", "")) for f in failures[:12])
 
 
-def repair_prompt(page, rel, idea, why, failures, diff, changed_text):
+def repair_prompt(page, rel, idea, why, failures, diff, changed_text, budget=""):
     return ("%s\n\n## This time: repair a change that broke tests\n\n"
             "An earlier change to %s saved enough to be kept, but it broke tests.\n"
             "Its idea: %s\nWhy it was not kept: %s\nThe failing tests and their failure lines:\n%s\n"
             "The change, as a diff against the untouched file:\n\n%s\n"
             "Fix the CODE of %s so that these tests pass again and the saving stays. Never edit, skip or weaken a test: "
             "you can only edit this one file, and the tests are run unchanged. Keep the change's idea and all the rules "
-            "above. Your OLD/NEW blocks are applied to the file WITH the change, shown below. If it cannot be fixed, "
+            "above. %sYour OLD/NEW blocks are applied to the file WITH the change, shown below. If it cannot be fixed, "
             "answer only: IDEA: none\n\nTarget file: %s\nThe file with the change applied:\n\n%s\n\n"
-            "Answer in the answer format above.\n" % (page, rel, idea, why, _fail_lines(failures), diff, rel, rel,
-                                                      changed_text))
+            "Answer in the answer format above.\n" % (page, rel, idea, why, _fail_lines(failures), diff, rel,
+                                                      budget + " " if budget else "", rel, changed_text))
 
 
-def stack_prompt(page, rel, members, diffs, source):
+def stack_prompt(page, rel, members, diffs, source, budget=""):
     parts = "".join("### Change %d (%s)\nIdea: %s\nNumbers: %s\n\n%s\n" % (n, m["id"], m["idea"], gain_words(m["scores"]),
                                                                        diffs[m["id"]])
                     for n, m in enumerate(members, 1))
     return ("%s\n\n## This time: merge changes that each saved too little\n\n"
             "Each of these %d changes to %s lowered the score a little, too little to be kept alone. Merge them into ONE "
             "change that keeps every saving. Drop a part only when two parts clash, and then keep the bigger saving. "
-            "All the rules above apply to the merged change (also the limit of added lines).\n\n%s\n"
+            "All the rules above apply to the merged change (also the limit of added lines). %s\n\n%s\n"
             "Your OLD/NEW blocks are applied to the UNTOUCHED file, shown below. If they cannot be merged, answer only: "
             "IDEA: none\n\nTarget file: %s\nThe untouched file:\n\n%s\n\nAnswer in the answer format above.\n"
-            % (page, len(members), rel, parts, rel, source))
+            % (page, len(members), rel, budget, parts, rel, source))
 
 
 # ---------------------------------------------------------------- files for the repository and the keepers folder

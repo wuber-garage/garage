@@ -247,7 +247,12 @@ def transcript_diffs(base, variant, base_again=None, limit=8):
             o = old[i] if i < len(old) else "(nothing)"
             n = new[i] if i < len(new) else "(nothing)"
             if o != n and not line:
-                line = "players saw %r where the untouched tree shows %r" % (n[:150], o[:150])
+                p = 0
+                while p < min(len(o), len(n)) and o[p] == n[p]:
+                    p += 1
+                at = max(0, p - 60)
+                line = "line %d: players saw %r where the untouched tree shows %r" % (
+                    i + 1, ("..." if at else "") + n[at:p + 90], ("..." if at else "") + o[at:p + 90])
         out.append({"test": name, "line": line})
         if len(out) >= limit:
             break

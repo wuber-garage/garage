@@ -985,6 +985,7 @@ class Driver:
         work = [w for w in work if w[1][0]["goal"] == goal["id"]][:max(1, room)]
         self.wait_for_quiet()
         page = self.page_text(goal)
+        most = goal["diff_rules"]["max_added_lines_net_per_try"]
         jobs = []
         for what, members in work:
             rel = members[0]["file"]
@@ -1001,10 +1002,15 @@ class Driver:
                     changed = self.variant_text(work_sha, rel)
                     job["changed"] = changed
                     job["prompt"] = ideas.repair_prompt(page, rel, root["idea"], root["why"], root["failures"],
-                                                        ideas.diff_text(rel, source, changed), changed)
+                                                        ideas.diff_text(rel, source, changed), changed,
+                                                        ideas.budget_words(self.net_added(source, changed), most))
                 else:
-                    diffs = {m["id"]: ideas.diff_text(rel, source, self.variant_text(m["sha"], rel)) for m in members}
-                    job["prompt"] = ideas.stack_prompt(page, rel, members, diffs, source)
+                    texts = {m["id"]: self.variant_text(m["sha"], rel) for m in members}
+                    diffs = {k: ideas.diff_text(rel, source, t) for k, t in texts.items()}
+                    each = ", ".join("%d" % self.net_added(source, t) for t in texts.values())
+                    job["prompt"] = ideas.stack_prompt(page, rel, members, diffs, source,
+                                                       "The merged change may add at most %d lines (added minus removed);"
+                                                       " the changes add %s lines one by one." % (most, each))
             except Skip as e:
                 self.log("ideas bank: %s" % e)
                 for m in members:
@@ -1116,6 +1122,11 @@ class Driver:
         item["sha"] = sha
         self.log("ideas bank: %s %s for %s" % (what, vid, rel))
         return item
+
+    @staticmethod
+    def net_added(old, new):
+        added, removed = rules._line_changes(old, new)
+        return len(added) - removed
 
     def page_text(self, goal):
         page = goal.get("prompt", "prompt.md")

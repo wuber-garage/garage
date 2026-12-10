@@ -319,6 +319,20 @@ def test_the_score_carries_the_failures():
     assert s["why"].startswith("suite part 2") and s["failures"][0]["test"] == FAIL[0]["test"]
 
 
+def test_a_long_line_shows_where_it_differs():
+    head = "x" * 300
+    base = ("=== t\n" + head + " Texture=10\n").encode()
+    mine = ("=== t\n" + head + " Texture=11\n").encode()
+    (got,) = ci.transcript_diffs(base, mine)
+    assert "Texture=11" in got["line"] and "Texture=10" in got["line"] and got["line"].startswith("line 2")
+
+
+def test_a_repair_prompt_states_the_line_budget():
+    words = ideas.budget_words(38, 40)
+    assert "at most 40" in words and "adds 38 now" in words and "at most 2 more" in words
+    assert words in ideas.repair_prompt("PAGE", FILE, "i", "w", FAIL, "diff", "text", words)
+
+
 def test_transcript_differences_name_the_test():
     base = b"=== one\nsays hello\n=== two\nsays bye\n"
     mine = b"=== one\nsays hello\n=== two\nsays BYE\n"
