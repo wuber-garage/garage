@@ -50,6 +50,7 @@
       "timeout_seconds": 900
     }
   ],
+  "batch": 4,
   "tries_per_day": 30,
   "poll_seconds": 60,
   "backoff_seconds": 120,

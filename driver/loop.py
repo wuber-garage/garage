@@ -4,13 +4,16 @@
   python -m driver.loop --config FILE init      create ORG/garage (public) and push this folder
   python -m driver.loop --config FILE run       the loop (add --once for a single try)
 
-One try: pick the goal and file, ask the coding agent for one change, push it as branch variant/<id>,
-wait for the score, keep it (copy into winners/) or drop it, write the scoreboard.
+One round: measure the untouched file once (cached per Wuber commit), ask the coding agent for "batch" ideas
+(default 4; a try is one idea), push each as branch variant/<id> so they are measured side by side, reject those
+that do not improve, and run the whole suite (branch suite/<id>) only for the best one. The other improvers wait
+in state["promising"]. A change that passes is kept (copied into winners/). Then the scoreboard is written.
 It never pushes to the WuberAddon account, and before every push it waits while Wuber's own CI is busy.
 """
 import argparse
 import ctypes
 import datetime
+import hashlib
 import json
 import os
 import re
@@ -31,6 +34,9 @@ STALE_RUN_HOURS = 24
 PILOT_PROVIDER = "google-ai-ultra"
 BURST_WAIT_SECONDS = 60
 BURST_RETRIES = 5
+BATCH = 4
+RESULT_WORDS = {"keep": "kept", "reject": "rejected", "drop": "dropped", "broken": "no verdict",
+                "promising": "promising"}
 
 
 class Stop(Exception):
@@ -123,7 +129,7 @@ def busy_runs(runs, now):
 
 def fresh_state():
     return {"tries": 0, "kept": 0, "rejects_in_a_row": 0, "broken_in_a_row": 0, "files": {}, "seen": [],
-            "history": [], "pending": None, "day": "", "tries_today": 0}
+            "history": [], "pending": None, "promising": [], "base_run": None, "day": "", "tries_today": 0}
 
 
 def file_state(state, path):
@@ -152,36 +158,48 @@ def next_target(goals, state):
 
 
 def decide(score, pending):
-    """'keep', 'drop' or 'broken'. Only a complete score for exactly the pushed commit can keep anything."""
+    """'keep', 'reject' or 'broken'. Only a complete score for exactly the pushed commit can keep anything."""
     if not isinstance(score, dict) or score.get("id") != pending["id"] or score.get("sha") != pending["sha"]:
         return "broken"
     if score.get("complete") is not True:
         return "broken"
-    return "keep" if score.get("keep") is True else "drop"
+    return "keep" if score.get("keep") is True else "reject"
+
+
+def gain(scores):
+    """How much a measured change saves: the sum over the scores of the share saved. Bigger is better."""
+    return sum((s["untouched"] - s["variant"]) / float(s["untouched"]) for s in (scores or {}).values() if s["untouched"])
+
+
+def add_history(state, goal, pending, outcome, why, scores=None):
+    state["history"].append({"id": pending["id"], "goal": goal["id"], "file": pending["file"], "idea": pending["idea"],
+                             "result": outcome, "why": why, "scores": scores or {},
+                             "when": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")})
 
 
 def record(state, goal, pending, outcome, why, scores=None):
+    """Counts one result. An idea is one try however many results it gets (promising first, kept later)."""
     f = file_state(state, pending["file"])
     per = goal["trial"]["per_file"]
     if outcome == "broken":
         state["broken_in_a_row"] += 1
     else:
         state["broken_in_a_row"] = 0
-        state["tries"] += 1
-        f["ideas"] = (f["ideas"] + [pending["idea"]])[-20:]
+        if not pending.get("counted"):
+            pending["counted"] = True
+            state["tries"] += 1
+            f["ideas"] = (f["ideas"] + [pending["idea"]])[-20:]
         if outcome == "keep":
             state["kept"] += 1
             f["kept"] += 1
             f["added"] += pending.get("added", 0)
             f["rejects_in_a_row"] = state["rejects_in_a_row"] = 0
-        else:
+        elif outcome == "reject":
             f["rejects_in_a_row"] += 1
             state["rejects_in_a_row"] += 1
         if f["kept"] >= per["max_kept"] or f["rejects_in_a_row"] >= per["move_on_after_rejects_in_a_row"]:
             f["done"] = True
-    state["history"].append({"id": pending["id"], "goal": goal["id"], "file": pending["file"], "idea": pending["idea"],
-                             "result": outcome, "why": why, "scores": scores or {},
-                             "when": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")})
+    add_history(state, goal, pending, outcome, why, scores)
 
 
 def scoreboard(state):
@@ -199,10 +217,18 @@ def scoreboard(state):
         for key in ("driver_own", "rider_own"):
             s = h["scores"].get(key)
             nums.append("%s, %s" % (s["untouched"], s["variant"]) if s else "")
-        result = {"keep": "kept", "drop": "dropped", "broken": "no verdict"}[h["result"]]
+        result = RESULT_WORDS.get(h["result"], h["result"])
         lines.append("| %s | %s | %s | %s | %s | %s | %s |" % (
             h["when"], h["file"], result, nums[0], nums[1], cell(h["idea"]), cell(h["why"])))
     return "\n".join(lines) + "\n", json.dumps(data, indent=1) + "\n"
+
+
+def upgrade_pending(p):
+    """A variant pushed by the one-at-a-time loop: its own run does everything, so wait for it as a suite run."""
+    if not p or "items" in p:
+        return p
+    item = dict(p, suite_sha=p["sha"], suite_branch="variant/" + p["id"], suite_pushed=bool(p.get("pushed")), scores={})
+    return {"phase": "suite", "goal": p["goal"], "items": [item]}
 
 
 class Driver:
@@ -358,17 +384,18 @@ class Driver:
             self.log("agent %s failed (%d): %s" % (agent["name"], code, err.strip()[-200:]))
         raise Stop("no coding agent gave an answer")
 
-    def make_variant(self, goal, entry, state):
+    def make_variant(self, goal, entry, state, others=()):
         """-> (pending, new file text) or (pending, None) when the answer is refused before any push."""
         rel = entry["path"]
         f = file_state(state, rel)
         try:
-            prompt, source = prompting.build_prompt(self.repo, self.cfg["source_tree"], rel, f["ideas"])
+            waiting = [i["idea"] for i in list(state["promising"]) + list(others) if i["file"] == rel]
+            prompt, source = prompting.build_prompt(self.repo, self.cfg["source_tree"], rel, f["ideas"] + waiting)
         except prompting.Refused as e:
             raise Stop("refused to build the prompt: %s" % e)
         self.check_pause()
         idea, edits, refused = answer.parse_answer(self.ask_agent(prompt), rel, source)
-        vid = "%s-%d" % (time.strftime("%Y%m%d-%H%M%S", time.gmtime()), state["tries"] + 1)
+        vid = "%s-%d" % (time.strftime("%Y%m%d-%H%M%S", time.gmtime()), state["tries_today"])
         pending = {"id": vid, "goal": goal["id"], "file": rel, "idea": idea[:200] or "(no idea given)", "sha": "",
                    "added": 0, "why": ""}
         if refused:
@@ -388,17 +415,15 @@ class Driver:
         pending["added"] = added - removed
         return pending, new
 
-    def commit_variant(self, pending, text):
-        """A commit on top of HEAD with the changed file, made without touching the working folder."""
-        meta = {"id": pending["id"], "goal": pending["goal"], "file": pending["file"], "idea": pending["idea"],
-                "added_so_far": pending.get("added_so_far", 0)}
-        files = {"variant/meta.json": json.dumps(meta, indent=1) + "\n", "variant/" + pending["file"]: text}
+    def commit_files(self, files, parent, message):
+        """A commit on top of parent with these files, made without touching the working folder.
+        None when the scrub check refuses them."""
         if not self.scrub(files):
             return None
         os.makedirs(self.cfg["state_dir"], exist_ok=True)
         tmp = tempfile.mkdtemp(dir=self.cfg["state_dir"], prefix="index-")
         env = dict(os.environ, GIT_INDEX_FILE=os.path.join(tmp, "index"))
-        self.git("read-tree", "HEAD", env=env)
+        self.git("read-tree", parent, env=env)
         for n, (rel, body) in enumerate(files.items()):
             path = os.path.join(tmp, "blob%d" % n)
             with open(path, "wb") as fh:
@@ -406,28 +431,89 @@ class Driver:
             blob = self.git("hash-object", "-w", "--no-filters", path)
             self.git("update-index", "--add", "--cacheinfo", "100644,%s,%s" % (blob, rel), env=env)
         tree = self.git("write-tree", env=env)
-        return self.git("commit-tree", tree, "-p", "HEAD", "-m", "variant %s" % pending["id"])
+        return self.git("commit-tree", tree, "-p", parent, "-m", message)
+
+    def meta(self, item):
+        return json.dumps({"id": item["id"], "goal": item["goal"], "file": item["file"], "idea": item["idea"],
+                           "added_so_far": item.get("added_so_far", 0)}, indent=1) + "\n"
+
+    def commit_variant(self, pending, text, base):
+        """The changed file plus the cached measurement of the untouched one, so the runner measures only the change."""
+        files = {"variant/meta.json": self.meta(pending), "variant/" + pending["file"]: text,
+                 "variant/base.json": json.dumps(base, sort_keys=True) + "\n"}
+        return self.commit_files(files, "HEAD", "variant %s" % pending["id"])
+
+    # ---- the untouched file's measurement, once per Wuber commit
+
+    def base_key(self, goals, rel):
+        """Changes when the Wuber commit, the measuring code or the file's kept winner changes."""
+        h = hashlib.sha256(goals["wuber_commit"].encode())
+        winner = os.path.join(self.repo, "winners", rel)
+        for path, label in ((os.path.join(self.repo, "scorer", "measure.py"), ""), (winner, rel)):
+            if os.path.exists(path):
+                with open(path, "rb") as fh:
+                    h.update(b"\0" + label.encode() + b"\0" + fh.read().replace(b"\r\n", b"\n"))
+        return h.hexdigest()[:16]
+
+    def ensure_base(self, org, goals, goal, rel, state):
+        """-> (key, measurement). Measures on a runner (branch base/<name>) only when the cache has none."""
+        key = self.base_key(goals, rel)
+        path = os.path.join(self.cfg["state_dir"], "base", key + ".json")
+        while True:
+            try:
+                with open(path, encoding="utf-8") as fh:
+                    return key, json.load(fh)
+            except (OSError, ValueError):
+                pass
+            run = state.get("base_run")
+            if not run or run["key"] != key:
+                name = "%s-%s" % (key, time.strftime("%Y%m%d-%H%M%S", time.gmtime()))
+                item = {"id": name, "goal": goal["id"], "file": rel, "idea": "measure the untouched file"}
+                sha = self.commit_files({"variant/meta.json": self.meta(item)}, "HEAD", "base %s" % name)
+                if sha is None:
+                    raise Stop("the scrub check refused the base measurement's commit")
+                self.push(org, "%s:refs/heads/base/%s" % (sha, name))
+                run = state["base_run"] = {"key": key, "id": name, "sha": sha}
+                self.save_state(state)
+                self.log("measuring the untouched tree: base/%s" % name)
+            score = self.wait_for_score(org, "base/" + run["id"], run["sha"], run["id"])
+            state["base_run"] = None
+            if decide(score, run) != "broken" and score.get("base"):
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path + ".new", "w", encoding="utf-8") as fh:
+                    json.dump(score["base"], fh)
+                os.replace(path + ".new", path)
+                state["broken_in_a_row"] = 0
+                self.save_state(state)
+                continue
+            state["broken_in_a_row"] += 1
+            self.save_state(state)
+            self.log("the base measurement gave no result")
+            if state["broken_in_a_row"] >= 3:
+                state["broken_in_a_row"] = 0
+                self.save_state(state)
+                raise Stop("3 runs in a row gave no verdict: look at the runs on GitHub")
 
     # ---- the score
 
-    def wait_for_score(self, org, pending):
+    def wait_for_score(self, org, branch, sha, name):
         """The score dict of the pushed commit, or None when there is none in time."""
         repo = "%s/garage" % org
         poll = self.cfg.get("poll_seconds", 60)
         left = self.cfg.get("score_timeout_seconds", 3 * 3600)
         while left > 0:
             code, out, _ = self.run(["gh", "run", "list", "-R", repo, "--workflow", "score.yml", "--branch",
-                                     "variant/" + pending["id"], "--json", "databaseId,status,headSha"])
+                                     branch, "--json", "databaseId,status,headSha"])
             runs = []
             if code == 0:
                 try:
-                    runs = [r for r in json.loads(out) if r.get("headSha") == pending["sha"]]
+                    runs = [r for r in json.loads(out) if r.get("headSha") == sha]
                 except ValueError:
                     pass
             if runs and runs[0]["status"] == "completed":
                 root = os.path.join(self.cfg["state_dir"], "scores")
                 os.makedirs(root, exist_ok=True)
-                dest = tempfile.mkdtemp(dir=root, prefix=pending["id"] + "-")
+                dest = tempfile.mkdtemp(dir=root, prefix=name + "-")
                 code, _, err = self.run(["gh", "run", "download", str(runs[0]["databaseId"]), "-R", repo,
                                          "-n", "score", "-D", dest])
                 if code:
@@ -442,16 +528,16 @@ class Driver:
             left -= poll
         return None
 
-    def publish(self, org, state, pending, outcome):
+    def publish(self, org, state, message, winner=None):
         """Writes the scoreboard (and a winner) into this folder, commits and pushes main."""
         md, js = scoreboard(state)
         files = {"SCOREBOARD.md": md, "scoreboard.json": js}
-        if outcome == "keep":
-            sha_file = "%s:variant/%s" % (pending["sha"], pending["file"])
+        if winner:
+            sha_file = "%s:variant/%s" % (winner["sha"], winner["file"])
             code, body, err = self.run(["git", "-C", self.repo, "show", sha_file])
             if code:
                 raise Stop("cannot read the winner: %s" % err.strip()[-200:])
-            files["winners/" + pending["file"]] = body
+            files["winners/" + winner["file"]] = body
         if not self.scrub(files):
             raise Stop("the scrub check found something in the scoreboard: nothing pushed")
         for rel, text in files.items():
@@ -460,12 +546,133 @@ class Driver:
             with open(path, "wb") as fh:
                 fh.write(text.encode("utf-8", "surrogateescape"))
         self.git("add", "--", *files)
-        self.git("commit", "-m", "%s %s" % ({"keep": "keep", "drop": "drop", "broken": "no verdict"}[outcome], pending["id"]))
+        self.git("commit", "-m", message)
         self.push(org, "HEAD:refs/heads/main")
 
-    # ---- one try
+    def check_broken(self, state):
+        if state["broken_in_a_row"] >= 3:
+            state["broken_in_a_row"] = 0
+            self.save_state(state)
+            raise Stop("3 tries in a row gave no verdict: look at the runs on GitHub")
+
+    # ---- one round
+
+    def write_batch(self, org, goals, state):
+        """Asks the agent for up to "batch" ideas. Each is saved at once, so a stop loses none.
+        -> "skip" or "reject" when none of them can be pushed, else None."""
+        today = time.strftime("%Y-%m-%d")
+        if state["day"] != today:
+            state.update(day=today, tries_today=0)
+        per_day = self.cfg.get("tries_per_day", 30)
+        if state["tries_today"] >= per_day:
+            raise Stop("today's %d tries are used" % state["tries_today"])
+        goal, entry = next_target(goals, state)
+        left = per_day - state["tries_today"]
+        if "tries" in goal["trial"]:
+            left = min(left, goal["trial"]["tries"] - state["tries"])
+        self.wait_for_quiet()  # before the agent too: no use writing a change we cannot push
+        key, base = self.ensure_base(org, goals, goal, entry["path"], state)
+        pending = {"phase": "measure", "goal": goal["id"], "items": []}
+        outcome = "skip"
+        for _ in range(max(1, min(self.cfg.get("batch", BATCH), left))):
+            if file_state(state, entry["path"])["done"]:
+                break
+            self.check_pause()
+            state["tries_today"] += 1
+            self.save_state(state)
+            try:
+                item, text = self.make_variant(goal, entry, state, pending["items"])
+            except Skip as e:
+                self.log("skipped the variant: %s" % e)
+                continue
+            item["added_so_far"] = file_state(state, entry["path"])["added"]
+            item["base_key"] = key
+            if text is not None:
+                sha = self.commit_variant(item, text, base)
+                if sha is None:
+                    item.update(why="the scrub check refused the change", idea="(withheld by the scrub check)")
+                else:
+                    item["sha"] = sha
+            if not item["sha"]:
+                record(state, goal, item, "reject", item["why"])
+                self.save_state(state)
+                self.log("rejected before any push: %s" % item["why"])
+                outcome = "reject"
+                continue
+            pending["items"].append(item)
+            state["pending"] = pending
+            self.save_state(state)
+        return None if pending["items"] else outcome
+
+    def measure_batch(self, org, goal, state):
+        """Pushes every idea first (they are measured side by side), then reads the results."""
+        items = state["pending"]["items"]
+        for item in items:
+            if not item.get("pushed"):
+                self.push(org, "%s:refs/heads/variant/%s" % (item["sha"], item["id"]))
+                item["pushed"] = True
+                self.save_state(state)
+                self.log("pushed variant/%s (%s)" % (item["id"], item["file"]))
+        results = [(i, self.wait_for_score(org, "variant/" + i["id"], i["sha"], i["id"])) for i in items]
+        for item, score in results:
+            outcome = decide(score, item)
+            why = (score or {}).get("why") or "no score came back"
+            scores = (score or {}).get("scores") or {}
+            if outcome == "reject" and score.get("improved") is True:
+                outcome = "promising"
+            record(state, goal, item, outcome, why, scores)
+            if outcome == "promising":
+                state["promising"].append(dict(item, scores=scores, why=why))
+            self.log("%s %s: %s" % (outcome, item["id"], why))
+
+    def pick_best(self, goals, goal, state):
+        """Takes the best promising change that still fits its file, or None. Out-of-date ones are rejected."""
+        fits = []
+        for item in state["promising"]:
+            if item["goal"] != goal["id"]:
+                continue
+            if file_state(state, item["file"])["kept"] >= goal["trial"]["per_file"]["max_kept"]:
+                add_history(state, goal, item, "reject", "its file already has all the changes it may keep",
+                            item["scores"])
+            elif item["base_key"] != self.base_key(goals, item["file"]):
+                add_history(state, goal, item, "reject", "out of date: the file or the Wuber commit changed since it "
+                            "was measured", item["scores"])
+            else:
+                fits.append(item)
+        best = max(fits, key=lambda i: gain(i["scores"])) if fits else None
+        state["promising"] = [i for i in fits if i is not best] + [
+            i for i in state["promising"] if i["goal"] != goal["id"]]
+        return best
+
+    def run_suite(self, org, goal, state):
+        """The whole suite for the one chosen change. -> the outcome; publishes."""
+        item = state["pending"]["items"][0]
+        if not item.get("suite_sha"):
+            numbers = {"keep": True, "why": item["why"], "scores": item["scores"]}
+            sha = self.commit_files({"variant/numbers.json": json.dumps(numbers) + "\n"}, item["sha"],
+                                    "suite %s" % item["id"])
+            if sha is None:
+                raise Stop("the scrub check refused the suite commit")
+            item.update(suite_sha=sha, suite_branch="suite/" + item["id"], suite_pushed=False)
+            self.save_state(state)
+        if not item.get("suite_pushed"):
+            self.push(org, "%s:refs/heads/%s" % (item["suite_sha"], item["suite_branch"]))
+            item["suite_pushed"] = True
+            self.save_state(state)
+            self.log("running the suite: %s" % item["suite_branch"])
+        score = self.wait_for_score(org, item["suite_branch"], item["suite_sha"], item["id"])
+        outcome = decide(score, {"id": item["id"], "sha": item["suite_sha"]})
+        why = (score or {}).get("why") or "no score came back"
+        record(state, goal, item, outcome, why, (score or {}).get("scores") or item.get("scores"))
+        state["pending"] = None
+        self.save_state(state)
+        self.log("%s %s: %s" % (outcome, item["id"], why))
+        self.publish(org, state, "%s %s" % (RESULT_WORDS[outcome], item["id"]), item if outcome == "keep" else None)
+        self.check_broken(state)
+        return outcome
 
     def one_try(self):
+        """One round: write a batch, measure it, run the suite for the best. Picks up where a stop left off."""
         self.check_pause()
         org = org_name(self.cfg)
         if self.git("rev-parse", "--abbrev-ref", "HEAD") != "main":
@@ -473,53 +680,26 @@ class Driver:
         with open(os.path.join(self.repo, "goals.json"), encoding="utf-8") as fh:
             goals = json.load(fh)
         state = self.load_state()
+        state["pending"] = upgrade_pending(state["pending"])
+        if not state["pending"]:
+            nothing = self.write_batch(org, goals, state)
+            if nothing and not state["promising"]:
+                return nothing
         pending = state["pending"]
-        if not pending:
-            today = time.strftime("%Y-%m-%d")
-            if state["day"] != today:
-                state.update(day=today, tries_today=0)
-            if state["tries_today"] >= self.cfg.get("tries_per_day", 30):
-                raise Stop("today's %d tries are used" % state["tries_today"])
-            goal, entry = next_target(goals, state)
-            self.wait_for_quiet()  # before the agent too: no use writing a change we cannot push
-            state["tries_today"] += 1
+        goal_id = pending["goal"] if pending else state["promising"][0]["goal"]
+        goal = next(g for g in goals["goals"] if g["id"] == goal_id)
+        if not pending or pending["phase"] == "measure":
+            if pending:
+                self.measure_batch(org, goal, state)
+            best = self.pick_best(goals, goal, state)
+            state["pending"] = {"phase": "suite", "goal": goal["id"], "items": [best]} if best else None
             self.save_state(state)
-            try:
-                pending, text = self.make_variant(goal, entry, state)
-            except Skip as e:
-                self.log("skipped the variant: %s" % e)
-                return "skip"
-            pending["added_so_far"] = file_state(state, entry["path"])["added"]
-            if text is not None:
-                sha = self.commit_variant(pending, text)
-                if sha is None:
-                    pending.update(why="the scrub check refused the change", idea="(withheld by the scrub check)")
-                else:
-                    pending["sha"] = sha
-            if not pending["sha"]:
-                record(state, goal, pending, "drop", pending["why"])
-                self.save_state(state)
-                self.log("dropped before any push: %s" % pending["why"])
-                return "drop"
-            state["pending"] = pending
-            self.save_state(state)
-        goal = next(g for g in goals["goals"] if g["id"] == pending["goal"])
-        if not pending.get("pushed"):
-            self.push(org, "%s:refs/heads/variant/%s" % (pending["sha"], pending["id"]))
-            pending["pushed"] = True
-            self.save_state(state)
-            self.log("pushed variant/%s (%s)" % (pending["id"], pending["file"]))
-        score = self.wait_for_score(org, pending)
-        outcome = decide(score, pending)
-        why = (score or {}).get("why") or "no score came back"
-        record(state, goal, pending, outcome, why, (score or {}).get("scores"))
-        state["pending"] = None
-        self.save_state(state)
-        self.log("%s: %s" % (outcome, why))
-        self.publish(org, state, pending, outcome)
-        if state["broken_in_a_row"] >= 3:
-            raise Stop("3 tries in a row gave no verdict: look at the runs on GitHub")
-        return outcome
+            name = pending["items"][0]["id"] if pending else "waiting ideas"
+            self.publish(org, state, "measured %s" % name)
+            self.check_broken(state)
+            if not best:
+                return "reject"
+        return self.run_suite(org, goal, state)
 
     def loop(self, once=False):
         try:

@@ -1,10 +1,11 @@
-# Tests and scores one variant branch. A branch variant/<id> holds variant/meta.json and the one changed file.
-# Free: standard ubuntu-latest runners only, public repository, no secrets.
-# One wave is at most 29 jobs (1 cheap + 2 measure + 1 numbers + 24 suite + 1 score), at most 24 at once.
+# Tests and scores. The branch says what to do; free standard ubuntu-latest runners only, public repository, no secrets.
+#   base/<name>    one job: measure the untouched tree (the driver caches the result per Wuber commit)
+#   variant/<id>   one job: cheap checks, measure the change, compare with the cached measurement (variant/base.json)
+#   suite/<id>     the whole suite (24 jobs and 1 score job), only for the best change whose numbers won
 name: score
 on:
   push:
-    branches: ["variant/**"]
+    branches: ["base/**", "variant/**", "suite/**"]
 permissions:
   contents: read
 concurrency:
@@ -14,11 +15,10 @@ env:
   WUBER_LUA: lua5.1
   WUBER_COMMIT: 723109e91bc65dd2d45eda5eb43c6bc7084565c3
 jobs:
-  cheap:
+  measure:
+    if: ${{ !startsWith(github.ref_name, 'suite/') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    outputs:
-      ok: ${{ steps.cheap.outputs.ok }}
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
         with:
@@ -38,77 +38,25 @@ jobs:
           lua5.1 -v
       - run: python3 -m scorer.ci trees
       - id: cheap
+        if: startsWith(github.ref_name, 'variant/')
         run: python3 -m scorer.ci cheap
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: part-cheap
-          path: out/cheap.json
-          retention-days: 7
-          if-no-files-found: warn
-  measure:
-    needs: cheap
-    if: needs.cheap.outputs.ok == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      max-parallel: 2
-      matrix:
-        tree: [base, variant]
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: actions/checkout@v7
-        with:
-          repository: WuberAddon/wuber
-          ref: ${{ env.WUBER_COMMIT }}
-          path: wuber
-          persist-credentials: false
-      - name: Install Lua 5.1 (with retry)
+      - if: startsWith(github.ref_name, 'base/')
+        run: python3 -m scorer.ci measure base
+      - if: steps.cheap.outputs.ok == 'true'
         run: |
-          for i in 1 2 3 4 5; do
-            sudo apt-get update && sudo apt-get install -y --no-install-recommends lua5.1 && break
-            echo "install failed, try $i"; sleep $((i * 15))
-          done
-          lua5.1 -v
-      - run: python3 -m scorer.ci trees
-      - run: python3 -m scorer.ci measure ${{ matrix.tree }}
+          python3 -m scorer.ci measure variant
+          python3 -m scorer.ci numbers
+      - if: always()
+        run: python3 -m scorer.ci score
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: part-measure-${{ matrix.tree }}
-          path: out/measure-${{ matrix.tree }}.json
-          retention-days: 7
-          if-no-files-found: warn
-  numbers:
-    needs: measure
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      run_suite: ${{ steps.numbers.outputs.run_suite }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@v8
-        with:
-          pattern: part-measure-*
-          path: out
-          merge-multiple: true
-      - id: numbers
-        run: python3 -m scorer.ci numbers
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: part-numbers
-          path: out/numbers.json
+          name: score
+          path: out/score.json
           retention-days: 7
           if-no-files-found: warn
   suite:
-    needs: numbers
-    if: needs.numbers.outputs.run_suite == 'true'
+    if: startsWith(github.ref_name, 'suite/')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -143,8 +91,8 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
   score:
-    needs: [cheap, measure, numbers, suite]
-    if: always()
+    needs: suite
+    if: ${{ always() && startsWith(github.ref_name, 'suite/') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

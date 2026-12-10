@@ -149,18 +149,18 @@ def score(**extra):
 
 def test_decide():
     assert loop.decide(score(), PENDING) == "keep"
-    assert loop.decide(score(keep=False), PENDING) == "drop"
+    assert loop.decide(score(keep=False), PENDING) == "reject"
     assert loop.decide(score(complete=False), PENDING) == "broken"
     assert loop.decide(score(sha="other"), PENDING) == "broken"
     assert loop.decide(score(id="other"), PENDING) == "broken"
     assert loop.decide(None, PENDING) == "broken"
-    assert loop.decide(score(keep="yes"), PENDING) == "drop"
+    assert loop.decide(score(keep="yes"), PENDING) == "reject"
 
 
 def test_a_keep_counts_and_resets_the_rejects():
     state, goal = loop.fresh_state(), goals()["goals"][0]
-    loop.record(state, goal, PENDING, "drop", "no")
-    loop.record(state, goal, PENDING, "keep", "yes")
+    loop.record(state, goal, dict(PENDING), "reject", "no")
+    loop.record(state, goal, dict(PENDING), "keep", "yes")
     f = state["files"][PENDING["file"]]
     assert (state["tries"], state["kept"], state["rejects_in_a_row"], f["added"]) == (2, 1, 0, 3)
 
@@ -170,14 +170,14 @@ def test_five_rejects_move_on_to_the_next_file():
     first = loop.next_target(g, state)[1]["path"]
     assert first == "Wuber/Drive/Places.lua"
     for _ in range(5):
-        loop.record(state, g["goals"][0], PENDING, "drop", "no")
+        loop.record(state, g["goals"][0], dict(PENDING), "reject", "no")
     assert loop.next_target(g, state)[1]["path"] == "Wuber/Theme/Tokens.lua"
 
 
 def test_three_keeps_finish_a_file():
     state, goal = loop.fresh_state(), goals()["goals"][0]
     for _ in range(3):
-        loop.record(state, goal, PENDING, "keep", "yes")
+        loop.record(state, goal, dict(PENDING), "keep", "yes")
     assert state["files"][PENDING["file"]]["done"]
 
 
@@ -206,7 +206,7 @@ def test_goal_order_is_fixed_and_a_waiting_goal_stops_the_loop():
 
 def test_scoreboard():
     state, goal = loop.fresh_state(), goals()["goals"][0]
-    loop.record(state, goal, PENDING, "keep", "driver | better",
+    loop.record(state, goal, dict(PENDING), "keep", "driver | better",
                 {"driver_own": {"untouched": 100, "variant": 90}})
     md, js = loop.scoreboard(state)
     assert "1 tries, 1 kept." in md and "100, 90" in md and "driver / better" in md

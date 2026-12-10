@@ -126,6 +126,7 @@ def test_a_skipped_variant_is_logged_and_the_loop_goes_on(tmp_path, monkeypatch)
     (tmp_path / "a.lua").write_text("local a")
     monkeypatch.setattr(d, "git", lambda *a, **k: "main")
     monkeypatch.setattr(d, "wait_for_quiet", lambda: None)
+    monkeypatch.setattr(d, "ensure_base", lambda *a: ("key", {}))
     assert d.one_try() == "skip"
     assert any("skipped the variant" in m for m in logs)
     assert d.load_state()["pending"] is None and d.load_state()["tries"] == 0
@@ -156,7 +157,7 @@ def test_the_prompt_holds_a_file_of_the_source_copy(tmp_path):
 
 
 @pytest.mark.parametrize("rel", [
-    "F:\\jobs\\secrets\\key.txt", "F:/wuber-private/b.lua", "/etc/passwd", "\\\\server\\share\\x",
+    "F" ":\\x\\secrets\\key.txt", "F" ":/wuber-private/b.lua", "/etc/passwd", "\\\\server\\share\\x",
     "../secrets/key.txt", "..\\wuber-private\\b.lua", "../outside.txt", "Wuber/../../outside.txt",
     "secrets/key.txt", "Secrets/key.txt", "wuber-private/b.lua", "C:key.txt",
 ])

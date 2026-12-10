@@ -3,9 +3,12 @@
   python -m scorer.ci trees                      build work/base and work/variant from the pinned checkout in wuber/
   python -m scorer.ci cheap                      rules, parse, check.lua, the file's own tests
   python -m scorer.ci measure base|variant       two measurements and one 30-minute run
-  python -m scorer.ci numbers                    do the numbers win? sets run_suite
+  python -m scorer.ci numbers                    do the numbers beat variant/base.json (the cached measurement)?
   python -m scorer.ci suite GROUP GROUPS         the whole suite's parts for one runner, both trees
   python -m scorer.ci score                      out/score.json
+
+The branch says what a run does: base/<name> measures the untouched tree; variant/<id> checks and measures one
+change; suite/<id> runs the whole suite for a change whose numbers won.
 """
 import json
 import os
@@ -57,7 +60,8 @@ def trees():
         winner = os.path.join("winners", rel)
         if os.path.exists(winner):
             shutil.copyfile(winner, os.path.join(tree, rel))
-    shutil.copyfile(os.path.join("variant", rel), os.path.join("work", "variant", rel))
+    if os.path.exists(os.path.join("variant", rel)):  # a base/ run has no change
+        shutil.copyfile(os.path.join("variant", rel), os.path.join("work", "variant", rel))
 
 
 def run(cmd, tree, timeout_s=900, extra=None):
@@ -123,9 +127,8 @@ def judge(goal, base, variant):
 
 def numbers():
     goal, _, _ = goal_and_meta()
-    got = judge(goal, load_json(os.path.join(OUT, "measure-base.json")), load_json(os.path.join(OUT, "measure-variant.json")))
+    got = judge(goal, load_json("variant/base.json"), load_json(os.path.join(OUT, "measure-variant.json")))
     save("numbers.json", got)
-    output("run_suite", "true" if got["keep"] else "false")
 
 
 def part_result(tree, k, total):
@@ -205,7 +208,12 @@ def suite(group, groups):
     save("suite-%d.json" % group, {"group": group, "groups": groups, "parts": results})
 
 
-def final_score(meta, cheap_r, numbers_r, suite_rs, sha):
+def base_score(meta, base_r, sha):
+    return {"id": meta["id"], "file": meta["file"], "sha": sha, "keep": False, "complete": base_r is not None,
+            "stage": "base", "why": "", "scores": {}, "base": base_r}
+
+
+def final_score(meta, cheap_r, numbers_r, suite_rs, sha, phase="suite"):
     """The one answer the driver reads. complete False means "no verdict", never "rejected"."""
     score = {"id": meta["id"], "file": meta["file"], "sha": sha, "keep": False, "complete": False,
              "stage": "cheap", "why": "", "scores": {}}
@@ -222,6 +230,9 @@ def final_score(meta, cheap_r, numbers_r, suite_rs, sha):
     score["scores"] = numbers_r["scores"]
     if not numbers_r["keep"]:
         score.update(complete=True, why=numbers_r["why"])
+        return score
+    if phase == "variant":  # the gate is passed; the driver decides whether this one gets the suite
+        score.update(complete=True, improved=True, why=numbers_r["why"])
         return score
     score["stage"] = "suite"
     parts, groups = {}, 0
@@ -248,7 +259,14 @@ def score():
 
     names = os.listdir(OUT) if os.path.isdir(OUT) else []
     suites = [maybe(n) for n in names if n.startswith("suite-") and n.endswith(".json")]
-    save("score.json", final_score(meta, maybe("cheap.json"), maybe("numbers.json"), suites, os.environ.get("GITHUB_SHA", "")))
+    sha = os.environ.get("GITHUB_SHA", "")
+    phase = os.environ.get("GITHUB_REF_NAME", "").split("/")[0]
+    if phase == "base":
+        return save("score.json", base_score(meta, maybe("measure-base.json"), sha))
+    cheap_r, numbers_r = maybe("cheap.json"), maybe("numbers.json")
+    if phase == "suite":  # cheap and numbers passed in the variant/ run; the driver committed the numbers
+        cheap_r, numbers_r = {"ok": True, "why": ""}, load_json("variant/numbers.json")
+    save("score.json", final_score(meta, cheap_r, numbers_r, suites, sha, phase))
 
 
 def output(key, value):
