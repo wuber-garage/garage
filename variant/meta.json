@@ -1,0 +1,7 @@
+{
+ "id": "20261210-033630-17",
+ "goal": "memory",
+ "file": "Wuber/UI/Driver/Rows.lua",
+ "idea": "Hoist `layRow`'s inner helper closures (`textW`, `flow`, `put`) and replace its per-call chip placement tables and `\"TOP\" .. side` concatenations with a bounded reusable scratch table.",
+ "added_so_far": 0
+}
