@@ -1,0 +1,7 @@
+{
+ "id": "20261210-051035-38",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Drive/Core.lua",
+ "idea": "Cache a known ritual spell result in DR.Ritual() after login (invalidated on login, SPELLS_CHANGED, and input/API changes) and only call C_Spell.GetSpellName when needed, saving repeated C_Spell.GetSp",
+ "added_so_far": 0
+}
