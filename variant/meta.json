@@ -1,0 +1,7 @@
+{
+ "id": "20261210-165416-s4",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Draw.lua",
+ "idea": "stack of 20261210-044444-33 + 20261210-051043-45 + 20261210-065723-69: Cache status colors/anchors in `drawStatus`, queue card/divider layout and visibility in `layCards`/`hideCards`, and hoist `v.scr",
+ "added_so_far": 0
+}
