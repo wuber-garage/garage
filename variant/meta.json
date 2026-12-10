@@ -1,0 +1,7 @@
+{
+ "id": "20261210-183348-115",
+ "goal": "desync",
+ "file": "Wuber/Drive/Queue.lua",
+ "idea": "Prevent paid_lost after a driver /reload or logout following the land step by clearing c.walked in applyPaid before firing DRIVE_PAID when a rider pays, so a landed rider recreated from the group rost",
+ "added_so_far": 0
+}
