@@ -1,0 +1,7 @@
+{
+ "id": "20261210-114954-81",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Draw.lua",
+ "idea": "Cache control visibility and button/clock states on `v` in `drawControls` so unchanged refreshes skip redundant `setShown`, `SetLabel`, `SetActive`, `SetStyle`, `SetTextColor`, `SetAlpha`, `SetText`, ",
+ "added_so_far": 0
+}
