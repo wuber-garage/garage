@@ -1858,6 +1858,29 @@
     }
    },
    "when": "2026-12-10 11:55 UTC"
+  },
+  {
+   "id": "20261210-051145-42",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Theme/Forms.lua",
+   "idea": "In `collectRows`, avoid `GetObjectType` calls on textures and plain frames by checking `type(r.GetText) == \"function\"` first, skip `GetChildren`/`IsShown` in `reach` at max depth 5, and reuse already-",
+   "result": "reject",
+   "why": "suite part 23: 188 passed, 1 failed; untouched 189 passed, 0 failed",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 537505.8
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 346446.0
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 12:16 UTC"
   }
  ],
  "goal": "calls-and-messages",
