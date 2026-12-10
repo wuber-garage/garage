@@ -1,5 +1,5 @@
 {
- "tries": 12,
+ "tries": 18,
  "kept": 0,
  "history": [
   {
@@ -2896,6 +2896,84 @@
     }
    },
    "when": "2026-12-10 18:26 UTC"
+  },
+  {
+   "id": "20261210-182831-113",
+   "goal": "desync",
+   "file": "Wuber/Net/Base.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-10 18:28 UTC"
+  },
+  {
+   "id": "20261210-183049-112",
+   "goal": "desync",
+   "file": "Wuber/Net/Requests.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-10 18:30 UTC"
+  },
+  {
+   "id": "20261210-183057-114",
+   "goal": "desync",
+   "file": "Wuber/Drive/Core.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-10 18:30 UTC"
+  },
+  {
+   "id": "20261210-183340-111",
+   "goal": "desync",
+   "file": "Wuber/Net/Rides.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-10 18:33 UTC"
+  },
+  {
+   "id": "20261210-183212-116",
+   "goal": "desync",
+   "file": "Wuber/Drive/Team.lua",
+   "idea": "Prevent paid_lost after a solo driver /reload or logout by checking live group members and their proximity on login and restoring or promoting in-group riders to arrived (or joined) via DR.Apply(\"ST\",",
+   "result": "reject",
+   "why": "bad sessions 37 -> 37 (63.8 -> 63.8 per 1,000): not 20% fewer",
+   "scores": {
+    "bad_per_1000": {
+     "untouched": 63.8,
+     "variant": 63.8
+    },
+    "bad_sessions": {
+     "untouched": 37,
+     "variant": 37
+    }
+   },
+   "when": "2026-12-10 19:18 UTC"
+  },
+  {
+   "id": "20261210-183348-115",
+   "goal": "desync",
+   "file": "Wuber/Drive/Queue.lua",
+   "idea": "Prevent paid_lost after a driver /reload or logout following the land step by clearing c.walked in applyPaid before firing DRIVE_PAID when a rider pays, so a landed rider recreated from the group rost",
+   "result": "reject",
+   "why": "bad sessions 37 -> 37 (63.8 -> 63.8 per 1,000): not 20% fewer",
+   "scores": {
+    "bad_per_1000": {
+     "untouched": 63.8,
+     "variant": 63.8
+    },
+    "bad_sessions": {
+     "untouched": 37,
+     "variant": 37
+    }
+   },
+   "when": "2026-12-10 19:18 UTC"
   }
  ],
  "goal": "desync",

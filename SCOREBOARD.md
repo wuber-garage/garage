@@ -1,9 +1,15 @@
 # Scoreboard
 
-Goal desync: 12 tries, 0 kept. Goal memory before it: 13 tries, 0 kept. Goal calls-and-messages before it: 77 tries, 2 kept.
+Goal desync: 18 tries, 0 kept. Goal memory before it: 13 tries, 0 kept. Goal calls-and-messages before it: 77 tries, 2 kept.
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-10 19:18 UTC | desync | Wuber/Drive/Queue.lua | rejected | bad_per_1000 63.8, 63.8; bad_sessions 37, 37 | Prevent paid_lost after a driver /reload or logout following the land step by clearing c.walked in applyPaid before firing DRIVE_PAID when a rider pays, so a la | bad sessions 37 -> 37 (63.8 -> 63.8 per 1,000): not 20% fewer |
+| 2026-12-10 19:18 UTC | desync | Wuber/Drive/Team.lua | rejected | bad_per_1000 63.8, 63.8; bad_sessions 37, 37 | Prevent paid_lost after a solo driver /reload or logout by checking live group members and their proximity on login and restoring or promoting in-group riders t | bad sessions 37 -> 37 (63.8 -> 63.8 per 1,000): not 20% fewer |
+| 2026-12-10 18:33 UTC | desync | Wuber/Net/Rides.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-10 18:30 UTC | desync | Wuber/Drive/Core.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-10 18:30 UTC | desync | Wuber/Net/Requests.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-10 18:28 UTC | desync | Wuber/Net/Base.lua | rejected |  | none | none: the helper found nothing to change |
 | 2026-12-10 18:26 UTC | calls-and-messages | Wuber/UI/Driver/Rows.lua | rejected | calls_driver 570572.5, 478296.4; calls_rider 346446.0, 301347.4; msg_bytes 309.6, 309.6 | repair of 20261210-044701-36: Also include Pioneer status, source label, font size, and text-measurement state in the D.PaintRow paint cache so unchanged repain | suite part 21: what players see differs |
 | 2026-12-10 18:06 UTC | calls-and-messages | Wuber/UI/Driver/Rows.lua | promising | calls_driver 570572.5, 478296.4; calls_rider 346446.0, 301347.4; msg_bytes 309.6, 309.6 | repair of 20261210-044701-36: Also include Pioneer status, source label, font size, and text-measurement state in the D.PaintRow paint cache so unchanged repain | calls_driver 570572.5 -> 478296.4 a minute; calls_rider 346446 -> 301347.4 a minute |
 | 2026-12-10 17:56 UTC | calls-and-messages | Wuber/UI/Driver/Rows.lua | rejected | calls_driver 570572.5, 472236.5; calls_rider 346446.0, 298150.8; msg_bytes 309.6, 309.6 | Cache each row's last painted inputs and layout widths in D.PaintRow so unchanged repaints (and right-hand timer ticks that keep the same width) skip redundant  | suite part 21: what players see differs |
