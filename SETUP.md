@@ -19,6 +19,7 @@ only standard runners, which are free.
 Open a terminal once and type `gh auth refresh -s workflow` (it lets the PC upload the test recipes).
 The GitHub account the PC is signed in with must be an owner of the organisation.
 Then double-click `init.cmd`. It creates the public repository `garage` in your organisation.
+If it says "not now", Wuber's own tests are running: try again a little later.
 
 ## 4. Run the separation test
 
