@@ -1,0 +1,7 @@
+{
+ "id": "20261210-040825-24",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Rows.lua",
+ "idea": "Skip redundant ClearAllPoints and SetPoint calls in layRow when a row child's anchor point and offsets have not changed.",
+ "added_so_far": 0
+}
