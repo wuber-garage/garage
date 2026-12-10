@@ -1,5 +1,5 @@
 {
- "tries": 40,
+ "tries": 48,
  "kept": 0,
  "history": [
   {
@@ -1429,6 +1429,151 @@
     }
    },
    "when": "2026-12-10 06:54 UTC"
+  },
+  {
+   "id": "20261210-065654-67",
+   "goal": "calls-and-messages",
+   "file": "Wuber/FX/Effects.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-10 06:56 UTC"
+  },
+  {
+   "id": "20261210-065656-64",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Core/Places.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-10 06:56 UTC"
+  },
+  {
+   "id": "20261210-065731-68",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Toasts.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-10 06:57 UTC"
+  },
+  {
+   "id": "20261210-065723-69",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Draw.lua",
+   "idea": "Cache the status key, word color, and wispBox pioneer shift on `v.status` in `drawStatus` so unchanged refreshes skip redundant `SetVertexColor`, `SetShown`, `ClearAllPoints`, `SetPoint`, and `SetText",
+   "result": "reject",
+   "why": "no session's calls lower by 3% and message bytes not lower by 5% (driver 570572.5 -> 570106, rider 346446 -> 346446)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 570106.0
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 346446.0
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 07:04 UTC"
+  },
+  {
+   "id": "20261210-065740-62",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Drive/Core.lua",
+   "idea": "Avoid unnecessary `C_Spell.GetSpellName` calls in `DR.Ritual()` when the custom or default ritual name is already known, and skip `issecretvalue` in `knownSpell()` when `C_Spell.GetSpellInfo` already ",
+   "result": "reject",
+   "why": "no session's calls lower by 3% and message bytes not lower by 5% (driver 570572.5 -> 569273.2, rider 346446 -> 345806.7)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 569273.2
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 345806.7
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 07:04 UTC"
+  },
+  {
+   "id": "20261210-065817-65",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Map/Map.lua",
+   "idea": "Reuse the canvas, map ID, stitched state, and shown check already read in `Tick` and `UpdateHover` by passing them to `Layout`, `UpdateHover`, and `M.PlaceUnderCursor`, avoiding repeated `MapShown`, `",
+   "result": "reject",
+   "why": "no session's calls lower by 3% and message bytes not lower by 5% (driver 570572.5 -> 568172.1, rider 346446 -> 344046)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 568172.1
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 344046.0
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 07:04 UTC"
+  },
+  {
+   "id": "20261210-065908-63",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Minimap.lua",
+   "idea": "Use WoW's multi-return geometry getters `GetRect()` in `boxOf` and `GetSize()` in `dodgeAngle` (with fallbacks to `GetLeft`/`GetRight`/`GetBottom`/`GetTop` and `GetWidth`/`GetHeight`) to replace four-",
+   "result": "reject",
+   "why": "no session's calls lower by 3% and message bytes not lower by 5% (driver 570572.5 -> 567638.6, rider 346446 -> 343996.4)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 567638.6
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 343996.4
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 07:04 UTC"
+  },
+  {
+   "id": "20261210-070030-66",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Theme/Forms.lua",
+   "idea": "Defer `T.Scroll:Snap()` (and its `collectRows` tree walk and `Resnap` work) while the scroll frame is hidden, flushing when it becomes visible or when its rows/stops/scroll position are queried.",
+   "result": "reject",
+   "why": "calls_driver rose from 570572.5 to 570665.8",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 570665.8
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 346446.0
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 07:04 UTC"
   }
  ],
  "goal": "calls-and-messages",
