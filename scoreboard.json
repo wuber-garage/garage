@@ -3142,6 +3142,29 @@
     }
    },
    "when": "2026-12-10 22:14 UTC"
+  },
+  {
+   "id": "20261210-162543-s4",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Draw.lua",
+   "idea": "stack of 20261210-114954-81 + 20261210-121959-93 + 20261210-062859-57: Cache unchanged widget states in `slotWords`/`drawSlot`, `drawControls`, and `D.PaintOpenHeader`/`drawOpenHeader` so repeated con",
+   "result": "reject",
+   "why": "suite part 1: what players see differs",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 548874.1
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 343134.5
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 22:57 UTC"
   }
  ],
  "goal": "desync",
