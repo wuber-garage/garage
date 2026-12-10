@@ -1,0 +1,213 @@
+--- a/Wuber/UI/Driver/Draw.lua
++++ b/Wuber/UI/Driver/Draw.lua
+@@ -241,11 +241,11 @@
+ end
+ 
+ -- the slot's own words show only while no big button is docked over it
+-local function slotWords(v, docked)
+-	local slot = v.slot
+-	setShown(slot.title, not docked)
+-	setShown(slot.sub, not docked)
+-	setShown(slot.bar, not docked)
++local function slotWords(v, docked, barOff)
++	local slot, show = v.slot, not docked
++	local showBar = show and not barOff
++	if slot._wordsShown ~= show then slot._wordsShown = show; setShown(slot.title, show); setShown(slot.sub, show) end
++	if slot._barShown ~= showBar then slot._barShown = showBar; setShown(slot.bar, showBar) end
+ end
+ D.SlotWords = slotWords
+ 
+@@ -253,32 +253,36 @@
+ 	local plan = dr("Plan")
+ 	plan = type(plan) == "table" and plan or {}
+ 	local slot, hero = v.slot, v.hero
+-	slot.title:SetText(S(plan.title) or (IsOpen() and W.L["Open · waiting for riders"] or W.L["Closed"]))
++	local title = S(plan.title) or (IsOpen() and W.L["Open · waiting for riders"] or W.L["Closed"])
++	local titleChanged = slot._title ~= title
++	if titleChanged then slot._title = title; slot.title:SetText(title) end
+ 	local T = W.Theme
+ 	if T and T.SIZE and T.SetFont then
+ 		local sizeName = (plan.titleSize and T.SIZE[plan.titleSize]) and plan.titleSize or "display"
+-		local px = T.SIZE[sizeName]
+-		if slot.title.wuberBase ~= px then
+-			pcall(T.SetFont, slot.title, sizeName, "bold")
+-		end
+-		if T.Fit then pcall(T.Fit, slot.title) end
+-	end
+-	slot.sub:SetText(S(plan.here) or S(plan.sub) or "") -- (the slot is in the Drive tab)
++		local fontChanged = slot.title.wuberBase ~= T.SIZE[sizeName]
++		if fontChanged then pcall(T.SetFont, slot.title, sizeName, "bold") end
++		if (titleChanged or fontChanged) and T.Fit then pcall(T.Fit, slot.title) end
++	end
++	local sub = S(plan.here) or S(plan.sub) or "" -- (the slot is in the Drive tab)
++	if slot._sub ~= sub then slot._sub = sub; slot.sub:SetText(sub) end
+ 	local pc = S(plan.color) or "off"
+-	local colour = ({ go = "gold", wait = "amber", alert = "red", off = "off", idle = "off" })[pc] or "accent"
+-	slot.barFill:SetColor(colour)
+-	local look = HERO[pc] or HERO.off
+-	-- the colours keep alpha 1; how strong each is, is the region's alpha
+-	hero.glow:SetColor(look[1])
+-	hero.glow:SetAlpha(look[2])
+-	hero.rim:SetColor(look[3])
+-	hero.rim:SetAlpha(look[4])
+-	hero.fill:Paint(look[5])
++	local colour = (pc == "go" and "gold") or (pc == "wait" and "amber") or (pc == "alert" and "red") or ((pc == "off" or pc == "idle") and "off") or "accent"
++	if slot._colour ~= colour then slot._colour = colour; slot.barFill:SetColor(colour) end
++	local look, fx = HERO[pc] or HERO.off, T and T.FxLevel and T.FxLevel() or nil
++	if hero._look ~= look or hero._fx ~= fx then
++		hero._look, hero._fx = look, fx
++		-- the colours keep alpha 1; how strong each is, is the region's alpha
++		hero.glow:SetColor(look[1])
++		hero.glow:SetAlpha(look[2])
++		hero.rim:SetColor(look[3])
++		hero.rim:SetAlpha(look[4])
++		hero.fill:Paint(look[5])
++	end
+ 	local B = DR.Button
+-	slotWords(v, type(B) == "table" and call(B.Docked) == true and DR.button ~= nil and DR.button:IsShown())
+-	if colour == "off" then setShown(slot.bar, false) end -- S3: no line while idle or closed
++	slotWords(v, type(B) == "table" and call(B.Docked) == true and DR.button ~= nil and DR.button:IsShown(), colour == "off") -- S3: no line while idle or closed
+ 	-- Skip in the card's top band (not secure: it may come and go in a fight)
+-	setShown(v.skip, adv() and type(dr("SkipTarget")) == "table")
++	local showSkip = adv() and type(dr("SkipTarget")) == "table"
++	if v._skipShown ~= showSkip then v._skipShown = showSkip; setShown(v.skip, showSkip) end
+ 	-- a new click is due: one sweep of light
+ 	local due = plan.type ~= nil
+ 	if due and not hero.wasDue and hero:IsVisible() then sweep(hero) end
+@@ -287,17 +291,21 @@
+ 
+ local function drawControls(v)
+ 	local open, paused = IsOpen(), IsPaused()
+-	local helper = D.Role() == "helper"
++	local role = D.Role()
++	local helper = role == "helper"
+ 	local raid = RaidMode()
+-	setShown(v.open, not helper)
+-	setShown(v.clock, not helper and not raid)
+-	setShown(v.pause, not helper)
+-	setShown(v.advert, not helper and not raid)
+-	setShown(v.pick, not helper and raid)
+ 	-- the Sell / Raid header: for the character that runs the service
+-	local runs = D.Role() == "driver" and (type(DR.SetMode) == "function" or raid)
+-	local bar = runs and (adv() or raid or inRaid())
+-	setShown(v.modeBar, bar)
++	local runs = role == "driver" and (type(DR.SetMode) == "function" or raid)
++	local bar = (runs and (adv() or raid or inRaid())) == true
++	if v._ctrlHelper ~= helper or v._ctrlRaid ~= raid or v._ctrlBar ~= bar then
++		v._ctrlHelper, v._ctrlRaid, v._ctrlBar = helper, raid, bar
++		setShown(v.open, not helper)
++		setShown(v.clock, not helper and not raid)
++		setShown(v.pause, not helper)
++		setShown(v.advert, not helper and not raid)
++		setShown(v.pick, not helper and raid)
++		setShown(v.modeBar, bar)
++	end
+ 	if bar and v.modeBar.value ~= (raid and "raid" or "sell") then v.modeBar:SetValue(raid and "raid" or "sell") end
+ 	-- (design 2, P2) the switch is in the header zone, left of the window's buttons (D.PlaceModeBar, looked at on
+ 	-- every draw: the fold button comes and goes): it takes 2 more than the buttons do. Only when its words do not
+@@ -327,35 +335,40 @@
+ 		v.scroll:SetPoint("BOTTOMRIGHT", v, "BOTTOMRIGHT", 0, 0)
+ 	end
+ 	if helper then return end
+-	if raid then
+-		v.open:SetActive(true)
+-		v.open:SetLabel(open and W.L["Close"] or W.L["Start"])
++	local openActive = raid or open or not (dr("IsCaptain") ~= false and dr("CrewStops") == true)
++	if v._ctrlOpenRaid ~= raid or v._ctrlOpen ~= open or v._ctrlOpenActive ~= openActive then
++		v._ctrlOpenRaid, v._ctrlOpen, v._ctrlOpenActive = raid, open, openActive
++		v.open:SetLabel(open and W.L["Close"] or (raid and W.L["Start"] or W.LC("button", "Open")))
++		-- (2.4.8) closed and the crew not in the group: Open shows disabled (its tip and a click say why)
++		v.open:SetActive(openActive)
+ 		v.open:SetStyle(open and "dark" or "primary")
+ 		if open then v.open.label:SetTextColor(T.RGB("white")) end
++	end
++	if v._ctrlPauseOpen ~= open or v._ctrlPausePaused ~= paused then
++		v._ctrlPauseOpen, v._ctrlPausePaused = open, paused
+ 		v.pause:SetLabel(paused and W.L["Resume"] or W.L["Pause"])
+ 		v.pause:SetStyle(paused and "violet" or "dark")
+ 		v.pause:SetActive(open)
+-		v.pause:SetAlpha(open and 1 or 0.5) -- (round 13, I24) dimmed while stopped
+-		local n = #List("Summoners")
+-		v.pick:SetLabel(W.L["Warlocks"]) -- (round 13, I17: whole in its pill; the chips below list them)
+-		v.pick:SetStyle(n > 0 and "dark" or "violet")
++		v.pause:SetAlpha(open and 1 or 0.5) -- (round 13, I24) dimmed while stopped / closed
++	end
++	if raid then
++		local hasSummoners = #List("Summoners") > 0
++		if v._ctrlPickHas ~= hasSummoners then
++			v._ctrlPickHas = hasSummoners
++			v.pick:SetLabel(W.L["Warlocks"]) -- (round 13, I17: whole in its pill; the chips below list them)
++			v.pick:SetStyle(hasSummoners and "dark" or "violet")
++		end
+ 		return
+ 	end
+ 	local shiftMins = D.ShiftMinutes()
+-	v.clock.label:SetText(shiftMins == 0 and "--" or W.Lf("%dm", shiftMins))
+-	v.clock.fill:SetColor(shiftMins > 0 and "accent" or "white", shiftMins > 0 and 0.35 or 0.12)
+-	v.open:SetLabel(open and W.L["Close"] or W.LC("button", "Open"))
+-	-- (2.4.8) closed and the crew not in the group: Open shows disabled (its tip and a click say why)
+-	v.open:SetActive(open or not (dr("IsCaptain") ~= false and dr("CrewStops") == true))
+-	v.open:SetStyle(open and "dark" or "primary")
+-	if open then v.open.label:SetTextColor(T.RGB("white")) end
+-	v.pause:SetLabel(paused and W.L["Resume"] or W.L["Pause"])
+-	v.pause:SetStyle(paused and "violet" or "dark")
+-	v.pause:SetActive(open)
++	if v._ctrlShiftMins ~= shiftMins then
++		v._ctrlShiftMins = shiftMins
++		v.clock.label:SetText(shiftMins == 0 and "--" or W.Lf("%dm", shiftMins))
++		v.clock.fill:SetColor(shiftMins > 0 and "accent" or "white", shiftMins > 0 and 0.35 or 0.12)
++	end
+ 	D.PaintAdvert(v, open)
+ 	-- (round 13, I24) closed: Pause and Advertise do nothing, so they look dimmed (alpha only)
+-	v.pause:SetAlpha(open and 1 or 0.5)
+-	v.advert:SetAlpha(open and 1 or 0.5)
++	if v._ctrlAdvertOpen ~= open then v._ctrlAdvertOpen = open; v.advert:SetAlpha(open and 1 or 0.5) end
+ end
+ 
+ -- (round 9) the first whisper word riders can use ("summon" when none is set)
+@@ -1665,10 +1678,21 @@
+ 	if not card then return false, 0 end
+ 	local spec = D.OpenHeaderState()
+ 	if not spec then
++		card._ohKey = nil
+ 		card:Hide()
+ 		return false, 0
+ 	end
+ 	local w = width or SLOT_W
++	local isSmall, poppins, minSz = small and true or false, T and T.poppins ~= false, T and T.SIZE and T.SIZE.caption
++	local inv, fnd = spec.invite == true, spec.find == true
++	if card._ohKey and card._ohW == w and card._ohSmall == isSmall
++		and card._ohKind == spec.kind and card._ohTitle == spec.title and card._ohSub == spec.sub
++		and card._ohInvite == inv and card._ohFind == fnd
++		and card._ohColour == spec.colour and card._ohBorder == spec.border
++		and card._ohPoppins == poppins and card._ohMin == minSz then
++		setShown(card, true)
++		return true, card._ohH
++	end
+ 	card:SetWidth(w)
+ 	if card.border and card.border.SetColor then card.border:SetColor(spec.border) end
+ 	local oneLine = spec.kind ~= "open"
+@@ -1730,6 +1754,9 @@
+ 	hy = hy + padY
+ 	card:SetHeight(hy)
+ 	setShown(card, true)
++	card._ohKey, card._ohW, card._ohSmall, card._ohKind = true, w, isSmall, spec.kind
++	card._ohTitle, card._ohSub, card._ohInvite, card._ohFind = spec.title, spec.sub, inv, fnd
++	card._ohColour, card._ohBorder, card._ohPoppins, card._ohMin, card._ohH = spec.colour, spec.border, poppins, minSz, hy
+ 	return true, hy
+ end
+ 
+@@ -1738,8 +1765,11 @@
+ 	if not card then return y end
+ 	local shown, h = D.PaintOpenHeader(card, SLOT_W)
+ 	if not shown then return y end
+-	card:ClearAllPoints()
+-	card:SetPoint("TOPLEFT", v.scroll.content, "TOPLEFT", PAD, -y)
++	if card._ohY ~= y then
++		card._ohY = y
++		card:ClearAllPoints()
++		card:SetPoint("TOPLEFT", v.scroll.content, "TOPLEFT", PAD, -y)
++	end
+ 	return y + h + (h <= 22 and 4 or 8)
+ end
+ 

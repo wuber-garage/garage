@@ -1,0 +1,165 @@
+--- a/Wuber/Theme/Tokens.lua
++++ b/Wuber/Theme/Tokens.lua
+@@ -442,21 +442,25 @@
+ -- the width a label has: its anchors' (two or more points), else the width it was given (2.6.0: no per-label spare; a
+ -- word the game draws wider than measured is fixed by the game's own answer, realFit below)
+ local function roomOf(fs)
+-	local n = tonumber(Try(fs, "GetNumPoints")) or 0
+-	if n >= 2 then
+-		local hasL, hasR = false, false
+-		for i = 1, n do
+-			local p = Try(fs, "GetPoint", i)
+-			if type(p) == "string" then
+-				if p:find("LEFT", 1, true) then hasL = true end
+-				if p:find("RIGHT", 1, true) then hasR = true end
++	local hasLR = fs.wuberPtL ~= nil and (fs.wuberPtL and fs.wuberPtR)
++	if fs.wuberPtL == nil then
++		local n = tonumber(Try(fs, "GetNumPoints")) or 0
++		if n >= 2 then
++			local hasL, hasR = false, false
++			for i = 1, n do
++				local p = Try(fs, "GetPoint", i)
++				if type(p) == "string" then
++					if p:find("LEFT", 1, true) then hasL = true end
++					if p:find("RIGHT", 1, true) then hasR = true end
++				end
+ 			end
+-		end
+-		if hasL and hasR then
+-			-- laid out (both edges known): the room between them
+-			local l, r = tonumber(Try(fs, "GetLeft")), tonumber(Try(fs, "GetRight"))
+-			if l and r and r > l then return r - l end
+-		end
++			hasLR = hasL and hasR
++		end
++	end
++	if hasLR then
++		-- laid out (both edges known): the room between them
++		local l, r = tonumber(Try(fs, "GetLeft")), tonumber(Try(fs, "GetRight"))
++		if l and r and r > l then return r - l end
+ 	end
+ 	local r = fs.wuberRoom
+ 	if r and r > 0 then return r end
+@@ -602,6 +606,8 @@
+ end
+ -- the room around the words: from the label's own left and right points on the frame (a site may move them), else box.pad
+ function Box.pad(fs, box)
++	local ver = fs.wuberPtVer
++	if ver ~= nil and (ver == 0 or box.padVer == ver) then return box.pad end
+ 	local l, r
+ 	for i = 1, tonumber(Try(fs, "GetNumPoints")) or 0 do
+ 		local p, rel, _, x = Try(fs, "GetPoint", i)
+@@ -611,6 +617,7 @@
+ 		end
+ 	end
+ 	if l and r then box.pad = math.max(0, l - r) end
++	if ver ~= nil then box.padVer = ver end
+ 	return box.pad
+ end
+ -- steps 2 and 3: the box takes the width its words need (min..max), then the lines and, if tall, the height
+@@ -712,6 +719,7 @@
+ 	box.minH = box.minH or tonumber((Try(frame, "GetHeight"))) or 0
+ 	box.max = tonumber(opts.max)
+ 	box.pad = tonumber(opts.pad) or box.pad or box.minH
++	box.padVer = nil
+ 	box.lines = tonumber(opts.lines) or box.lines or 1
+ 	box.tall = opts.tall and true or nil
+ 	box.onGrow = opts.onGrow
+@@ -889,7 +897,7 @@
+ 	end
+ 	local text = fs.wuberText or ""
+ 	local base, weight = fs.wuberBase, fs.wuberWeight
+-	local room = roomOf(fs)
++	local room = text ~= "" and roomOf(fs) or nil
+ 	local px, wrap = base, false
+ 	-- (2.4 fix round 3, stage A) a label allowed more lines (T.Lines, or SetMaxLines of 2 or more) wraps first,
+ 	-- at full size; it shrinks only when its lines still do not hold the text, and then only as far as they do
+@@ -998,6 +1006,22 @@
+ 			self.wuberRoom = tonumber(w)
+ 			T.Fit(self)
+ 		end
++	end
++	local setPoint, clearPts, setAllPts, clearPt = fs.SetPoint, fs.ClearAllPoints, fs.SetAllPoints, fs.ClearPoint
++	if type(setPoint) == "function" and type(clearPts) == "function" then
++		fs.wuberPtL, fs.wuberPtR, fs.wuberPtVer = false, false, 0
++		fs.SetPoint = function(self, point, ...)
++			local r = setPoint(self, point, ...)
++			if self.wuberPtL ~= nil and type(point) == "string" then
++				self.wuberPtL = self.wuberPtL or point:find("LEFT", 1, true) ~= nil
++				self.wuberPtR = self.wuberPtR or point:find("RIGHT", 1, true) ~= nil
++			end
++			self.wuberPtVer = self.wuberPtVer + 1
++			return r
++		end
++		fs.ClearAllPoints = function(self, ...) self.wuberPtL, self.wuberPtR, self.wuberPtVer = false, false, self.wuberPtVer + 1; return clearPts(self, ...) end
++		if type(setAllPts) == "function" then fs.SetAllPoints = function(self, ...) self.wuberPtL, self.wuberPtR, self.wuberPtVer = true, true, self.wuberPtVer + 1; return setAllPts(self, ...) end end
++		if type(clearPt) == "function" then fs.ClearPoint = function(self, ...) self.wuberPtL, self.wuberPtR, self.wuberPtVer = nil, nil, self.wuberPtVer + 1; return clearPt(self, ...) end end
+ 	end
+ 	return fs
+ end
+@@ -1114,15 +1138,20 @@
+ Slice.__index = Slice
+ function Slice:SetColor(c, alpha)
+ 	local r, g, b, a = T.RGB(c, alpha)
++	self.colour, self.alpha = c, alpha
++	if self._r == r and self._g == g and self._b == b and self._a == a then return end
++	self._r, self._g, self._b, self._a = r, g, b, a
+ 	for _, t in pairs(self.parts) do t:SetVertexColor(r, g, b, a) end
+-	self.colour, self.alpha = c, alpha
+ end
+ function Slice:SetShown(shown)
+-	for _, t in pairs(self.parts) do
+-		if shown then t:Show() else t:Hide() end
+-	end
++	local on = shown and true or false
++	if self._shown == on then return end
++	self._shown = on
++	for _, t in pairs(self.parts) do if on then t:Show() else t:Hide() end end
+ end
+ function Slice:SetAlpha(a)
++	if a ~= nil and self._alpha == a then return end
++	self._alpha = a
+ 	for _, t in pairs(self.parts) do t:SetAlpha(a) end
+ end
+ 
+@@ -1204,21 +1233,27 @@
+ Pill3.__index = Pill3
+ local function pillShow(self)
+ 	local on = not self.hidden
+-	for _, t in ipairs(self.parts) do
+-		if on and self.capsule then t:Show() else t:Hide() end
++	local cap = on and self.capsule and true or false
++	if self._capShown ~= cap then
++		self._capShown = cap
++		for _, t in ipairs(self.parts) do if cap then t:Show() else t:Hide() end end
+ 	end
+ 	if self.rect then self.rect:SetShown(on and not self.capsule) end
+ end
+ function Pill3:SetColor(c, alpha)
+ 	local r, g, b, a = T.RGB(c, alpha)
++	self.colour, self.alpha = c, alpha
++	if self._r == r and self._g == g and self._b == b and self._a == a then
++		if self.rect then self.rect.colour, self.rect.alpha = c, alpha end
++		return
++	end
++	self._r, self._g, self._b, self._a = r, g, b, a
+ 	for _, t in ipairs(self.parts) do t:SetVertexColor(r, g, b, a) end
+ 	if self.rect then self.rect:SetColor(c, alpha) end
+-	self.colour, self.alpha = c, alpha
+ end
+ function Pill3:SetHeight(h)
+ 	h = tonumber(h) or 0
+-	self.parts[1]:SetWidth(h / 2)
+-	self.parts[3]:SetWidth(h / 2)
++	if self._h ~= h then self._h = h; self.parts[1]:SetWidth(h / 2); self.parts[3]:SetWidth(h / 2) end
+ 	local capsule = h <= T.CORNER.round
+ 	if not capsule and not self.rect then
+ 		self.rect = T.NineSlice(self.frame, "rounded", T.CORNER.radius, 0.25, self.layer, self.sub)
+@@ -1230,6 +1265,7 @@
+ 	end
+ end
+ function Pill3:SetShown(shown)
++	if self.hidden == (not shown) then return end
+ 	self.hidden = not shown
+ 	pillShow(self)
+ end

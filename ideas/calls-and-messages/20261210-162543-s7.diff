@@ -1,0 +1,99 @@
+--- a/Wuber/UI/Minimap.lua
++++ b/Wuber/UI/Minimap.lua
+@@ -29,8 +29,18 @@
+ 
+ local function boxOf(f, ue)
+ 	if not (type(f) == "table" and type(f.IsVisible) == "function" and f:IsVisible()) then return nil end
+-	local l, r, bt, tp, e = N(f:GetLeft()), N(f:GetRight()), N(f:GetBottom()), N(f:GetTop()), N(f:GetEffectiveScale())
+-	if not (l and r and bt and tp and e and ue > 0) then return nil end
++	local l, r, bt, tp
++	if type(f.GetRect) == "function" then
++		local w, h
++		l, bt, w, h = f:GetRect()
++		l, bt, w, h = N(l), N(bt), N(w), N(h)
++		if l and bt and w and h then r, tp = l + w, bt + h end
++	else
++		l, r, bt, tp = N(f:GetLeft()), N(f:GetRight()), N(f:GetBottom()), N(f:GetTop())
++	end
++	if not (l and r and bt and tp and ue > 0) then return nil end
++	local e = N(f:GetEffectiveScale())
++	if not e then return nil end
+ 	local k = e / ue
+ 	return { l * k, r * k, bt * k, tp * k }
+ end
+@@ -43,7 +53,13 @@
+ 	if type(InCombatLockdown) == "function" and call(InCombatLockdown) == true then return baseDeg end
+ 	if type(UIParent) ~= "table" then return baseDeg end
+ 	local ue = N(UIParent:GetEffectiveScale())
+-	local sw, sh = N(UIParent:GetWidth()), N(UIParent:GetHeight())
++	local sw, sh
++	if type(UIParent.GetSize) == "function" then
++		sw, sh = UIParent:GetSize()
++		sw, sh = N(sw), N(sh)
++	else
++		sw, sh = N(UIParent:GetWidth()), N(UIParent:GetHeight())
++	end
+ 	local me = N(Minimap:GetEffectiveScale())
+ 	local mx, my = Minimap:GetCenter()
+ 	mx, my = N(mx), N(my)
+@@ -55,8 +71,13 @@
+ 	end
+ 	if #avoid == 0 then return baseDeg end
+ 	local k = me / ue
+-	local bw = (N(b:GetWidth()) or 32) * k
+-	local bh = (N(b:GetHeight()) or 32) * k
++	local bw, bh
++	if type(b.GetSize) == "function" then
++		bw, bh = b:GetSize()
++		bw, bh = (N(bw) or 32) * k, (N(bh) or 32) * k
++	else
++		bw, bh = (N(b:GetWidth()) or 32) * k, (N(b:GetHeight()) or 32) * k
++	end
+ 	local cx0, cy0 = mx * k, my * k
+ 	local rk = r * k
+ 	local function clearAt(deg, checkScreen)
+@@ -88,6 +109,7 @@
+ 	if type(b.GetParent) == "function" and b:GetParent() ~= Minimap then return end
+ 	if not b.dragging and type(InCombatLockdown) == "function" and call(InCombatLockdown) == true then return end
+ 	local baseDeg = N(W.db and W.db.minimapAngle) or 215
++	b.wuberBaseDeg = baseDeg
+ 	local r = ((N(Minimap:GetWidth()) or 140) / 2) + 10
+ 	local deg = b.dragging and baseDeg or dodgeAngle(b, baseDeg, r)
+ 	-- (placed again on every big-button place, see hookDriveButton) the same spot and still on the minimap: nothing to move
+@@ -107,7 +129,7 @@
+ local function hookDriveButton()
+ 	local DR = W.Drive
+ 	local B = type(DR) == "table" and DR.Button
+-	if type(B) ~= "table" or B.wuberMinimapHook then return end
++	if type(B) ~= "table" or B.wuberMinimapHook then return false end
+ 	local before = B.onPlace
+ 	B.onPlace = function(...)
+ 		if type(before) == "function" then pcall(before, ...) end
+@@ -115,6 +137,7 @@
+ 		if b and not b.dragging then W.Safe("minimap", placeMinimap, b) end
+ 	end
+ 	B.wuberMinimapHook = true
++	return true
+ end
+ 
+ -- Whether this character may pause the crew (not a helper: review #17)
+@@ -343,8 +366,9 @@
+ local function refreshMinimap()
+ 	local b = ui.minimap
+ 	if not b then return end
+-	hookDriveButton()
+-	if not b.dragging then schedulePlace() end
++	local hooked = hookDriveButton()
++	local baseDeg = N(W.db and W.db.minimapAngle) or 215
++	if not b.dragging and (hooked or b.wuberBaseDeg ~= baseDeg) then schedulePlace() end
+ 	local open, matchCount = false, 0
+ 	local driving = isDriving()
+ 	local uKey
+@@ -393,6 +417,7 @@
+ W.Listen("DRIVE", schedulePlace)
+ W.Listen("FOLD", schedulePlace)
+ W.Listen("DRIVERS", UI.RefreshMinimap)
++W.Listen("SETTINGS", schedulePlace)
+ W.Listen("SETTINGS", UI.RefreshMinimap)
+ W.On("PLAYER_REGEN_ENABLED", schedulePlace)
+ 

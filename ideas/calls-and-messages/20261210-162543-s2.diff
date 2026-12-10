@@ -1,0 +1,145 @@
+--- a/Wuber/UI/Window.lua
++++ b/Wuber/UI/Window.lua
+@@ -260,6 +260,7 @@
+ function UI.HeadLayout()
+ 	local top = ui.top
+ 	if not top then return end
++	ui.headKey = nil
+ 	local x = -HEAD.edge
+ 	for i = 1, 3 do
+ 		local b = headButtons()[i]
+@@ -277,18 +278,31 @@
+ -- game's own dialogs that lie over Wuber.
+ -- the round "back" chevrons of the pushed pages (UI.HeadPush's frames): Button children flagged wuberBackArrow (T.RoundButton with the "back" glyph), looked
+ -- for down to four levels (each page makes its own; none has a name to look up)
+-local function backButtons(list)
+-	local function walk(f, depth)
+-		if type(f) ~= "table" or type(f.GetChildren) ~= "function" then return end
+-		for _, c in ipairs({ f:GetChildren() }) do
+-			if type(c) == "table" and rawget(c, "wuberBackArrow") and type(c.SetFrameStrata) == "function" then
+-				list[#list + 1] = c
+-			elseif depth < 4 then
+-				walk(c, depth + 1)
++local BACK_CACHE_MAX = 64 -- cap on pushed pages cached in backCache
++local backCache, backCacheN = {}, 0
++local function walkBack(f, depth, out)
++	if type(f) ~= "table" or type(f.GetChildren) ~= "function" then return end
++	for _, c in ipairs({ f:GetChildren() }) do
++		if type(c) == "table" and rawget(c, "wuberBackArrow") and type(c.SetFrameStrata) == "function" then
++			out[#out + 1] = c
++		elseif depth < 4 then
++			walkBack(c, depth + 1, out)
++		end
++	end
++end
++local function backButtons(list, visibleOnly)
++	for i = 1, #pushed do
++		local p = pushed[i]
++		if not visibleOnly or p:IsVisible() then
++			local found = backCache[p]
++			if not found then
++				found = {}
++				walkBack(p, 1, found)
++				if #found > 0 and backCacheN < BACK_CACHE_MAX then backCache[p], backCacheN = found, backCacheN + 1 end
+ 			end
+-		end
+-	end
+-	for i = 1, #pushed do walk(pushed[i], 1) end
++			for j = 1, #found do list[#list + 1] = found[j] end
++		end
++	end
+ 	return list
+ end
+ 
+@@ -364,13 +378,14 @@
+ 	if side == "right" then headRight[frame] = true end
+ 	for i = 1, #headControls do if headControls[i] == frame then return end end
+ 	headControls[#headControls + 1] = frame
++	ui.headKey = nil
+ end
+ function UI.HeadHit()
+ 	local top, win = ui.top, ui.win
+ 	if not (top and win and top.SetHitRectInsets) then return 0 end
+ 	local list = {}
+ 	for i = 1, #headControls do list[#list + 1] = headControls[i] end
+-	backButtons(list)
++	backButtons(list, true)
+ 	local wl, wt, wr, wb = N(win:GetLeft()), N(win:GetTop()), N(win:GetRight()), N(win:GetBottom())
+ 	local inset, rinset = 0, 0
+ 	for _, c in ipairs(list) do
+@@ -403,7 +418,10 @@
+ -- it is visible (Settings and Help count by themselves: ui.settingsOpen). No argument: looks again (a pushed
+ -- page came or went) and says whether any is up.
+ function UI.HeadPush(frame)
+-	if type(frame) == "table" and type(frame.IsVisible) == "function" then pushed[#pushed + 1] = frame end
++	if type(frame) == "table" and type(frame.IsVisible) == "function" then
++		pushed[#pushed + 1] = frame
++		if backCache[frame] then backCache[frame], backCacheN = nil, backCacheN - 1 end
++	end
+ 	local any = ui.settingsOpen == true
+ 	if not any then
+ 		for i = 1, #pushed do
+@@ -417,6 +435,22 @@
+ 		UI.HeadLayout()
+ 	end
+ 	return any
++end
++
++local function syncHead()
++	local any = ui.settingsOpen == true
++	local key = any and 1 or 0
++	for i = 1, #pushed do
++		local v = pushed[i]:IsVisible()
++		if v then any = true end
++		key = key * 2 + (v and 1 or 0)
++	end
++	for i = 1, #headControls do key = key * 2 + (headControls[i]:IsVisible() and 1 or 0) end
++	local g = ui.gear
++	if ui.headKey ~= key or (g and g:IsShown() == any) or (ui.animUntil and ui.lastRefresh <= ui.animUntil) then
++		ui.headKey = key
++		W.Safe("head", UI.HeadPush)
++	end
+ end
+ 
+ -- (design 2, C) the chosen tab has a violet glyph and a violet word, the others are grey; no pill. Only colours
+@@ -635,6 +669,7 @@
+ 		end
+ 	end
+ 	ui.tab = name
++	ui.headKey = nil
+ 	if old ~= name then A.StopPage() end -- a page still on its way is put in its place first
+ 	syncBar()
+ 	for _, tab in ipairs(ui.tabs) do
+@@ -693,6 +728,7 @@
+ 		return
+ 	end
+ 	ui.screen = name
++	ui.headKey = nil
+ 	hideOverlays()
+ 	syncBar(instant)
+ 	if old then
+@@ -984,6 +1020,7 @@
+ 		pcall(syncTabs)
+ 		pcall(paintTabs) -- the lit tab at open, whatever changed while shut
+ 		ui.dirty = true
++		ui.headKey = nil
+ 		UI.FlashMinimap(false)
+ 		-- the Fold: this page's width at once (no tween while the window zooms in)
+ 		if UI.Fold then W.Safe("fold", UI.Fold.Apply, true) end
+@@ -1058,7 +1095,7 @@
+ 	raise()
+ 	W.Safe("status bar", UI.UpdateStatusBar)
+ 	W.Safe("close", UI.SyncClose)
+-	W.Safe("head", UI.HeadPush)
++	syncHead()
+ 	local want = wantedScreen()
+ 
+ 	if want ~= ui.screen then goTo(want) end
+@@ -1298,6 +1335,7 @@
+ 	unfolded = unfolded and true or false
+ 	if ui.foldWas == unfolded then return end
+ 	ui.foldWas = unfolded
++	ui.headKey = nil
+ 	A.StopPage()
+ end)
+ W.Listen("NETWORK", function() UI.Refresh() end)

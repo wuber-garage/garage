@@ -2439,6 +2439,164 @@
     }
    },
    "when": "2026-12-10 16:18 UTC"
+  },
+  {
+   "id": "20261210-044701-36-r1",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Rows.lua",
+   "idea": "repair of 20261210-044701-36: Include Pioneer badge look, font size/measurement state, locale, palette, and flat-row state in D.PaintRow's paint cache key so unchanged repaints still skip widget sette",
+   "result": "reject",
+   "why": "rules: 49 added lines, at most 40 a try",
+   "scores": {},
+   "when": "2026-12-10 16:25 UTC"
+  },
+  {
+   "id": "20261210-162543-s6",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Core/Runtime.lua",
+   "idea": "stack of 20261210-123730-96 + 20261210-124556-98 + 20261210-122835-94: Cache W.InCombat() and W.InGroup() across dispatches after login, enable the per-dispatch scratch cache during W.Safe(), and coal",
+   "result": "reject",
+   "why": "rules: 67 added lines on this file over the run, at most 60",
+   "scores": {},
+   "when": "2026-12-10 16:25 UTC"
+  },
+  {
+   "id": "20261210-073349-72-r1",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Rows.lua",
+   "idea": "repair of 20261210-073349-72: Add a 20% + 4px slack to pickWhat's T.TextWidth pre-check so forms close to r.what's width are verified with SetText/IsTruncated/T.TextWidth(fs) instead of being skipped ",
+   "result": "promising",
+   "why": "calls_driver 570572.5 -> 532572.4 a minute; calls_rider 346446 -> 326039.2 a minute",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 532572.4
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 326039.2
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 16:30 UTC"
+  },
+  {
+   "id": "20261210-162543-s2",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Window.lua",
+   "idea": "stack of 20261210-055523-47 + 20261210-040816-23 + 20261210-044515-35: Skip redundant `UI.HeadPush()`/`UI.HeadHit()` calls during `UI.RefreshNow()` when header visibility and layout are unchanged, and",
+   "result": "reject",
+   "why": "no session's calls lower by 3% and message bytes not lower by 5% (driver 570572.5 -> 561781.9, rider 346446 -> 339089.4)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 561781.9
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 339089.4
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 16:30 UTC"
+  },
+  {
+   "id": "20261210-162543-s3",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Theme/Tokens.lua",
+   "idea": "stack of 20261210-073341-70 + 20261210-115035-82: Skip redundant `SetVertexColor`, `SetAlpha`, `Show`/`Hide`, and `SetWidth` calls in `Slice` and `Pill3` when state is unchanged, and track anchor poin",
+   "result": "reject",
+   "why": "driver memory held at the end (KB) rose from 73352 to 74835; rider memory held at the end (KB) rose from 84479 to 86239",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 550473.6
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 339447.9
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 16:30 UTC"
+  },
+  {
+   "id": "20261210-162543-s4",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Draw.lua",
+   "idea": "stack of 20261210-114954-81 + 20261210-121959-93 + 20261210-062859-57: Cache unchanged widget states in `slotWords`/`drawSlot`, `drawControls`, and `D.PaintOpenHeader`/`drawOpenHeader` so repeated con",
+   "result": "promising",
+   "why": "calls_driver 570572.5 -> 548874.1 a minute",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 548874.1
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 343134.5
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 16:30 UTC"
+  },
+  {
+   "id": "20261210-162543-s5",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Rows.lua",
+   "idea": "stack of 20261210-055709-48 + 20261210-040825-24 + 20261210-063052-60: Pass known row/widget widths, text width, and chip visibility flags through row layout, skip unchanged ClearAllPoints/SetPoint ca",
+   "result": "promising",
+   "why": "calls_driver 570572.5 -> 546994.8 a minute; calls_rider 346446 -> 334024.2 a minute",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 546994.8
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 334024.2
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 16:30 UTC"
+  },
+  {
+   "id": "20261210-162543-s7",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Minimap.lua",
+   "idea": "stack of 20261210-041017-27 + 20261210-065908-63: Skip redundant `schedulePlace` calls during `refreshMinimap` when neither the drive-button hook nor `W.db.minimapAngle` changed, and use multi-return ",
+   "result": "reject",
+   "why": "no session's calls lower by 3% and message bytes not lower by 5% (driver 570572.5 -> 563798.9, rider 346446 -> 339166.5)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 563798.9
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 339166.5
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-10 16:30 UTC"
   }
  ],
  "goal": "desync",
