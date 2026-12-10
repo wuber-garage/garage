@@ -1,9 +1,10 @@
 # Scoreboard
 
-Goal desync: 12 tries, 0 kept. Goal memory before it: 13 tries, 0 kept. Goal calls-and-messages before it: 77 tries, 1 kept.
+Goal desync: 12 tries, 0 kept. Goal memory before it: 13 tries, 0 kept. Goal calls-and-messages before it: 77 tries, 2 kept.
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-10 17:32 UTC | calls-and-messages | Wuber/Theme/Tokens.lua | kept | calls_driver 570572.5, 528797.9; calls_rider 346446.0, 324489.4; msg_bytes 309.6, 309.6 | repair of 20261210-055548-46: Step directly to the next distinct snapped scale size in `T.Fit` and `realFit` and avoid redundant `IsTruncated` checks across `re | calls_driver 570572.5 -> 528797.9 a minute; calls_rider 346446 -> 324489.4 a minute |
 | 2026-12-10 17:06 UTC | calls-and-messages | Wuber/Drive/Core.lua | rejected | calls_driver 570572.5, 568840.1; calls_rider 346446.0, 345593.6; msg_bytes 309.6, 309.6 | stack of 20261210-051035-38 + 20261210-065740-62: Skip `issecretvalue` in `knownSpell()` when `C_Spell.GetSpellInfo` returns non-nil, only call `C_Spell.GetSpel | no session's calls lower by 3% and message bytes not lower by 5% (driver 570572.5 -> 568840.1, rider 346446 -> 345593.6) |
 | 2026-12-10 17:06 UTC | calls-and-messages | Wuber/FX/Effects.lua | rejected | calls_driver 570572.5, 565656.8; calls_rider 346446.0, 346446.0; msg_bytes 309.6, 309.6 | stack of 20261210-044445-31 + 20261210-051034-43 + 20261210-062851-55: Track shown state on the shared driver frame and crown sprites, cache crown glow alpha an | no session's calls lower by 3% and message bytes not lower by 5% (driver 570572.5 -> 565656.8, rider 346446 -> 346446) |
 | 2026-12-10 17:06 UTC | calls-and-messages | Wuber/UI/Driver/Draw.lua | rejected | calls_driver 570572.5, 564587.5; calls_rider 346446.0, 346446.0; msg_bytes 309.6, 309.6 | stack of 20261210-044444-33 + 20261210-051043-45 + 20261210-065723-69: Cache status colors/anchors in `drawStatus`, queue card/divider layout and visibility in  | no session's calls lower by 3% and message bytes not lower by 5% (driver 570572.5 -> 564587.5, rider 346446 -> 346446) |
