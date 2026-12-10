@@ -1,0 +1,234 @@
+--- a/Wuber/UI/Map/Map.lua
++++ b/Wuber/UI/Map/Map.lua
+@@ -110,8 +110,8 @@
+ 
+ -- puts every pin where it belongs on the canvas; only does work when the canvas changed size
+ -- or zoom (or when forced)
+-local function Layout(force)
+-	local child = Canvas()
++local function Layout(force, child)
++	child = child or Canvas()
+ 	if not child or used == 0 then return end
+ 	local w, h, s = CanvasMetrics(child)
+ 	if not w then return end
+@@ -222,11 +222,17 @@
+ -- The known place under the cursor on the world map (W.PLACES entry), or nil. A place counts
+ -- within ~26 pixels of its spot; on a city's own map, anywhere. wide = true (a click) also
+ -- takes the nearest place on the zone under the cursor, then the zone's main place.
+-function M.PlaceUnderCursor(wide)
+-	if not MapShown() then return nil end
+-	local child, shown = Canvas(), ShownMapID()
+-	if not (child and shown) then return nil end
+-	local stitched = Stitched()
++function M.PlaceUnderCursor(wide, child, shown, stitched)
++	if not child then
++		if not MapShown() then return nil end
++		child, shown = Canvas(), ShownMapID()
++		if not (child and shown) then return nil end
++		stitched = Stitched()
++	else
++		shown = shown or ShownMapID()
++		if not shown then return nil end
++		if stitched == nil then stitched = Stitched() end
++	end
+ 	local cx, cy, u, v = CursorOnCanvas(child, shown, stitched)
+ 	if not cx then return nil end
+ 	local w, h, s = CanvasMetrics(child)
+@@ -394,6 +400,7 @@
+ 	text:SetTextColor(TEXT[1], TEXT[2], TEXT[3], 1)
+ 	tag.text = text
+ 	tag:Hide()
++	tag.shown = false
+ 	hover.tag = tag
+ 	return tag
+ end
+@@ -438,6 +445,7 @@
+ 		end)
+ 	end)
+ 	b:Hide()
++	b.shown = false
+ 	hover.button = b
+ 	return b
+ end
+@@ -503,24 +511,29 @@
+ 	if not wf then return false end
+ 	local oks, shown = call(wf, "IsShown")
+ 	if not (oks and W.Plain(shown) == true) then return false end
+-	local _, wl = call(wf, "GetLeft")
+-	local _, wr = call(wf, "GetRight")
+-	local _, wb = call(wf, "GetBottom")
+-	local _, wt = call(wf, "GetTop")
+-	local _, sr = call(sc, "GetRight")
+-	local _, sb = call(sc, "GetBottom")
+-	local _, bw = call(b, "GetWidth")
+-	local _, bh = call(b, "GetHeight")
+-	local _, wes = call(wf, "GetEffectiveScale")
+-	local _, ses = call(sc, "GetEffectiveScale")
+-	wl, wr, wb, wt, sr, sb, bw, bh = W.Num(wl), W.Num(wr), W.Num(wb), W.Num(wt), W.Num(sr), W.Num(sb), W.Num(bw), W.Num(bh)
+-	wes, ses = W.Num(wes) or 1, W.Num(ses) or 1
+-	if not (wl and wr and wb and wt and sr and sb and bw and bh) then return false end
++	local wr = W.Num(select(2, call(wf, "GetRight")))
++	if not wr then return false end
++	local sr = W.Num(select(2, call(sc, "GetRight")))
++	if not sr then return false end
++	local bw = b.w or W.Num(select(2, call(b, "GetWidth")))
++	if not bw then return false end
++	local wes = W.Num(select(2, call(wf, "GetEffectiveScale"))) or 1
++	local ses = W.Num(select(2, call(sc, "GetEffectiveScale"))) or 1
+ 	-- each frame reports its edges in its own scale: compare in screen units
+-	wl, wr, wb, wt = wl * wes, wr * wes, wb * wes, wt * wes
+-	local pr, pb = sr * ses - 12 * ses, sb * ses + 12 * ses
+-	local pl, pt = pr - bw * ses, pb + bh * ses
+-	return wl < pr and wr > pl and wb < pt and wt > pb
++	local pr = sr * ses - 12 * ses
++	if not (wr * wes > pr - bw * ses) then return false end
++	local wb = W.Num(select(2, call(wf, "GetBottom")))
++	if not wb then return false end
++	local sb = W.Num(select(2, call(sc, "GetBottom")))
++	if not sb then return false end
++	local bh = b.h or W.Num(select(2, call(b, "GetHeight")))
++	if not bh then return false end
++	local pb = sb * ses + 12 * ses
++	if not (wb * wes < pb + bh * ses) then return false end
++	local wt = W.Num(select(2, call(wf, "GetTop")))
++	if not (wt and wt * wes > pb) then return false end
++	local wl = W.Num(select(2, call(wf, "GetLeft")))
++	return wl ~= nil and wl * wes < pr
+ end
+ 
+ local function PlaceOnlyPill()
+@@ -552,7 +565,9 @@
+ 	TagFont(text, "sub")
+ 	text:SetPoint("CENTER", b, "CENTER", 0, 0)
+ 	text:SetText(W.L["Wuber only"])
+-	b:SetWidth(TextWidth(text, W.L["Wuber only"]) + 28)
++	local w = TextWidth(text, W.L["Wuber only"]) + 28
++	b:SetWidth(w)
++	b.w, b.h = w, 26
+ 	b.text = text
+ 	local function onOnly()
+ 		W.Safe("wuber only", function()
+@@ -604,7 +619,7 @@
+ 	PaintOnlyPill(b, W.db and W.db.mapOnly and true or false)
+ 	PlaceOnlyPill()
+ 	b:Show()
+-	if hover.button and hover.button:IsShown() then PlaceCornerButton(hover.button) end
++	if hover.button and hover.button.shown then PlaceCornerButton(hover.button) end
+ end
+ 
+ function M.Veil()
+@@ -615,22 +630,28 @@
+ 	return onlyPill
+ end
+ 
++local function SetVisible(f, show)
++	if not f or f.shown == show then return end
++	if show then f:Show() else f:Hide() end
++	f.shown = show
++end
++
+ local function HideHover()
+-	if hover.tag then hover.tag:Hide() end
+-	if hover.button then hover.button:Hide() end
++	SetVisible(hover.tag, false)
++	SetVisible(hover.button, false)
+ 	hover.place, hover.at = nil, nil
+ end
+ 
+ -- 10 Hz while the map shows: the tag by the cursor and the corner button
+-local function UpdateHover()
+-	local child = Canvas()
++local function UpdateHover(child, shown, stitched)
++	child = child or Canvas()
+ 	if not (child and MapShown() and PinsOn()) then HideHover() return end
+-	local place = M.PlaceUnderCursor(false)
+-	local now = W.Now()
++	local place = M.PlaceUnderCursor(false, child, shown, stitched)
+ 	local b = CornerButton()
+ 	if place then
+-		hover.place, hover.at = place, now
+-		local shown, stitched = ShownMapID(), Stitched()
++		hover.place, hover.at = place, W.Now()
++		shown = shown or ShownMapID()
++		if stitched == nil then stitched = Stitched() end
+ 		local cx, cy = CursorOnCanvas(child, shown, stitched)
+ 		local w, h, s = CanvasMetrics(child)
+ 		local tag = HoverTag(child)
+@@ -647,17 +668,27 @@
+ 				tag.level = level
+ 				tag:SetFrameLevel(math.min(9990, level))
+ 			end
+-			tag:Show()
++			SetVisible(tag, true)
+ 		else
+-			tag:Hide()
+-		end
+-	elseif hover.tag then
+-		hover.tag:Hide()
++			SetVisible(tag, false)
++		end
++	else
++		SetVisible(hover.tag, false)
+ 	end
+ 	if not b then return end
+-	local okm, overButton = call(b, "IsMouseOver")
+-	overButton = okm and W.Plain(overButton) == true and b:IsShown()
+-	local keep = hover.place and (place or overButton or (hover.at and now - hover.at <= GRACE))
++	local keep = false
++	if hover.place then
++		if place then
++			keep = true
++		else
++			local overButton = false
++			if b.shown then
++				local okm, over = call(b, "IsMouseOver")
++				overButton = okm and W.Plain(over) == true
++			end
++			keep = overButton or (hover.at and W.Now() - hover.at <= GRACE)
++		end
++	end
+ 	if keep then
+ 		local p = place or hover.place
+ 		if b.place ~= p then
+@@ -672,10 +703,10 @@
+ 			b:SetFrameLevel(math.min(9990, level + 600))
+ 		end
+ 		PlaceCornerButton(b)
+-		b:Show()
++		SetVisible(b, true)
+ 	else
+ 		hover.place = nil
+-		b:Hide()
++		SetVisible(b, false)
+ 		b.place = nil
+ 	end
+ end
+@@ -790,7 +821,7 @@
+ 	end
+ 	for i = n + 1, used do Release(pins[i]) end
+ 	used = n
+-	Layout(true)
++	Layout(true, child)
+ end
+ 
+ ---------------------------------------------------------------------------
+@@ -803,15 +834,16 @@
+ 	self.wait = 0
+ 	W.Safe("map tick", function()
+ 		local id, st = ShownMapID(), Stitched()
++		local child = Canvas()
+ 		if id ~= lastMap or st ~= lastStitched then
+ 			M.Refresh()
+ 		else
+-			Layout(false)
++			Layout(false, child)
+ 			UpdateRoute()
+ 		end
+-		UpdateHover()
++		UpdateHover(child, id, st)
+ 		PlaceOnlyPill()
+-		if hover.button and hover.button:IsShown() then PlaceCornerButton(hover.button) end
++		if hover.button and hover.button.shown then PlaceCornerButton(hover.button) end
+ 	end)
+ end
+ 
