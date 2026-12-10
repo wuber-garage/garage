@@ -1,5 +1,5 @@
 {
- "tries": 1,
+ "tries": 5,
  "kept": 0,
  "history": [
   {
@@ -20,6 +20,82 @@
     }
    },
    "when": "2026-12-10 02:36 UTC"
+  },
+  {
+   "id": "20261210-023825-2",
+   "goal": "memory",
+   "file": "Wuber/Drive/Places.lua",
+   "idea": "Reuse a single bounded `PUB_WORDS` table and populate it during the first `norm:gmatch(\"%S+\")` pass in `DR.PublicWant`, eliminating a per-chat-line `words` table allocation and a duplicate `gmatch` cl",
+   "result": "reject",
+   "why": "no score lower by 1% and 200 KB a minute",
+   "scores": {
+    "driver_own": {
+     "untouched": 25403,
+     "variant": 25377
+    },
+    "rider_own": {
+     "untouched": 16070,
+     "variant": 16044
+    }
+   },
+   "when": "2026-12-10 02:47 UTC"
+  },
+  {
+   "id": "20261210-023903-3",
+   "goal": "memory",
+   "file": "Wuber/Drive/Places.lua",
+   "idea": "Reuse a single bounded `MINE_KW` table in `DR.PublicWant` and avoid fallback `{}` tables when `DR.opts()` or `o.keywords` is absent, eliminating 1\u20133 table allocations on every public chat line.",
+   "result": "reject",
+   "why": "no score lower by 1% and 200 KB a minute",
+   "scores": {
+    "driver_own": {
+     "untouched": 25403,
+     "variant": 25363
+    },
+    "rider_own": {
+     "untouched": 16070,
+     "variant": 16030
+    }
+   },
+   "when": "2026-12-10 02:47 UTC"
+  },
+  {
+   "id": "20261210-024022-4",
+   "goal": "memory",
+   "file": "Wuber/Drive/Places.lua",
+   "idea": "Cache `DR.DestNames()` by `(dest, destWords)` with a 64-entry cap, eliminating 2 tables, 1 closure, and ~10\u201315 `bare()`/`DR.Norm()` string allocations on every `DR.Mentions`, `DR.PublicWant` (with mat",
+   "result": "promising",
+   "why": "driver_own 25403 -> 24915 KB a minute; rider_own 16070 -> 15787 KB a minute",
+   "scores": {
+    "driver_own": {
+     "untouched": 25403,
+     "variant": 24915
+    },
+    "rider_own": {
+     "untouched": 16070,
+     "variant": 15787
+    }
+   },
+   "when": "2026-12-10 02:47 UTC"
+  },
+  {
+   "id": "20261210-024050-5",
+   "goal": "memory",
+   "file": "Wuber/Drive/Places.lua",
+   "idea": "Stop `DR.MultiStation` and `DR.StationList` from allocating a temporary `openStations()` table on every call by counting or collecting directly from `DR.Stations()`.",
+   "result": "reject",
+   "why": "no score lower by 1% and 200 KB a minute",
+   "scores": {
+    "driver_own": {
+     "untouched": 25403,
+     "variant": 25292
+    },
+    "rider_own": {
+     "untouched": 16070,
+     "variant": 15984
+    }
+   },
+   "when": "2026-12-10 02:47 UTC"
   }
  ]
 }
