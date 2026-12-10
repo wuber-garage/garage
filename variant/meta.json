@@ -1,0 +1,7 @@
+{
+ "id": "20261210-062851-55",
+ "goal": "calls-and-messages",
+ "file": "Wuber/FX/Effects.lua",
+ "idea": "Track whether the private shared driver frame is currently shown so `driverOn()` skips redundant `driver:Show()` and `driver:Hide()` calls on every `OnUpdate` tick and registration change.",
+ "added_so_far": 0
+}
