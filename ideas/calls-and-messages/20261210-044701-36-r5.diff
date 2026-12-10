@@ -1,0 +1,124 @@
+--- a/Wuber/UI/Driver/Rows.lua
++++ b/Wuber/UI/Driver/Rows.lua
+@@ -479,7 +479,7 @@
+ function D.FlatRow(r, flat)
+ 	flat = flat ~= false
+ 	if (r.flat == true) == flat then return end
+-	r.flat = flat or nil
++	r.flat, r.wuberPaint = flat or nil, nil
+ 	r.bg:SetColor(flat and "hover" or (r.wuberOver and "hover" or "card"))
+ 	r.bg:SetShown(not flat or r.wuberOver == true)
+ end
+@@ -521,6 +521,7 @@
+ 	-- (#260) the 7% spare is for the width each word gets, not for the choice of line: that choice is made on the font table's own
+ 	-- widths, as before #260, so a narrow row does not tip into a third chip line only because of the spare
+ 	local rwRaw = RowsTextW(r.right)
++	r.laidW, r.laidRw, r.laidRwRaw = wdt, rw, rwRaw
+ 	local gapRaw = rwRaw > 0 and rwRaw + 10 or 0
+ 	-- (the same measure as fits() below, T.TextWidth: with a narrower one the words were judged to fit beside the
+ 	-- button, then failed the stricter check and stepped down to a shorter form)
+@@ -626,7 +627,7 @@
+ 		r.pass:SetWidth(passW)
+ 	end
+ end
+-D.LayRow = layRow
++D.LayRow = function(r) r.wuberPaint = nil; return layRow(r) end
+ 
+ -- (look 2.6) "owes 50s" (D.Describe's right-hand words for a rider who landed and has not paid) as a small tag with a
+ -- low gold fill and gold words, at the state words' size, made on first use: only on a row in the console's queue
+@@ -696,7 +697,7 @@
+ 	r.again:SetChip(W.Lf("%s ride with you", W.UI.Ordinal(nth)), "muted")
+ 	r.again:Show()
+ end
+-D.PaintAgain = paintAgain
++D.PaintAgain = function(r, c) r.wuberPaint = nil; return paintAgain(r, c) end
+ 
+ -- the passphrase on the second line (made on first use: idle rows keep their 2.2 widgets)
+ local function paintPass(r, words)
+@@ -801,7 +802,7 @@
+ end
+ 
+ function D.PaintRaidRow(r, row, t)
+-	r.c, r.raidRow = row, true
++	r.c, r.raidRow, r.wuberPaint = row, true, nil
+ 	paintOwes(r, nil)
+ 	paintAgain(r, nil)
+ 	paintGetApp(r, nil)
+@@ -937,25 +938,58 @@
+ 	local what, right, rc = D.Describe(c, t)
+ 	local colour = D.STATE[c.state] or "white"
+ 	if S(c.helperOf) then colour = "off" end
++	local owes = r.flat and c.state == "arrived" and rc == "gold" and S(right) ~= nil and right ~= "" -- (look 2.6) the tag
++	local owesText, shownRight = owes and right or nil, owes and "" or (right or "")
++	local station = S(c.station) and #D.Stations() >= 2 and S(c.station) or nil
++	local isAdv, pass, pioneer, src = adv(), D.Passphrase(c), T.PioneerLook(S(c.name)), SOURCE_TEXT[c.source or ""]
++	local ag = isAdv and D.RideCount(c.name) or 0
++	local ga = isAdv and dr("GetAppState", c, true) or nil
++	if ga ~= "ok" and ga ~= "queued" then ga = nil end
++	local p = r.wuberPaint
++	if p and r:IsShown() then
++		local wdt, hNow = N(r:GetWidth()) or 300, N(r:GetHeight()) or ROW_H
++		if math.abs(p.wdt - wdt) < 0.5 and math.abs(p.hNow - hNow) < 0.5 and p.what == what and p.rc == rc
++			and p.colour == colour and p.state == c.state and p.rawName == c.name and p.source == c.source
++			and p.src == src and p.pioneer == pioneer and p.owes == owesText and p.station == station
++			and p.ag == ag and p.ga == ga and p.pass == pass and p.poppins == T.poppins and p.px == r.name.wuberPx
++			and p.tw == T.TextWidth and p.fw == T.FitWidth and p.mt == T.MeasureText
++			and (c.state ~= "lead" or (p.msg == c.msg and p.askedFor == c.askedFor and p.helperOf == c.helperOf
++				and p.busy == c.busy and p.wantsPrice == c.wantsPrice)) and p.whatW == T.TextWidth(r.what)
++			and p.cut == (type(r.what.IsTruncated) == "function" and select(2, pcall(r.what.IsTruncated, r.what)) == true) then
++			if p.right == shownRight then
++				if D.PaintMarks then D.PaintMarks(r, c) end
++				rowArcane(r, c)
++				return
++			elseif not owes then
++				r.right:SetWidth(math.max(68, wdt * 0.5))
++				r.right:SetText(shownRight)
++				local rwRaw = RowsTextW(r.right)
++				if rwRaw == p.rwRaw then
++					r.right:SetWidth(math.max(1, p.rw))
++					p.right = shownRight
++					if D.PaintMarks then D.PaintMarks(r, c) end
++					rowArcane(r, c)
++					return
++				end
++			end
++		end
++	end
+ 	local name = short(c.name)
+ 	r.name:SetText(name)
+ 	r.name:SetTextColor(T.RGB(colour == "off" and "muted" or "white"))
+-	local src = SOURCE_TEXT[c.source or ""]
+ 	local forms = c.state == "lead" and leadForms(c, what, src) or SUMMON.forms[what] or { what } -- (2.4) the summon's forms
+ 	r.what:SetText(" · " .. forms[1])
+ 	roomRight(r)
+-	local owes = r.flat and c.state == "arrived" and rc == "gold" and S(right) ~= nil and right ~= "" -- (look 2.6) the tag
+-	paintOwes(r, owes and right or nil)
+-	if owes then right = "" end -- the Options button keeps the right end
+-	r.right:SetText(right or "")
++	paintOwes(r, owesText)
++	r.right:SetText(shownRight)
+ 	r.right:SetTextColor(T.RGB(rc == "white" and "muted" or (rc or "muted")))
+ 	paintDisc(r, name, (c.state == "joined") and "accent" or colour)
+ 	paintPioneer(r, c.name)
+ 	setShown(r.app, c.source == "wuber")
+-	paintStation(r, S(c.station) and #D.Stations() >= 2 and S(c.station) or nil)
++	paintStation(r, station)
+ 	paintAgain(r, c)
+ 	paintGetApp(r, c)
+-	paintPass(r, D.Passphrase(c))
++	paintPass(r, pass)
+ 	if D.PaintMarks then D.PaintMarks(r, c) end -- round 9: note and gift marks
+ 	layRow(r)
+ 	for i = 2, #forms do
+@@ -965,6 +999,11 @@
+ 	-- (text fit group 6) the shortest form still does not fit beside the Options button (its width follows its word): lay the row
+ 	-- out again for that form, which sends the button to the row's second line when the words need the room (layRow)
+ 	if not fits(r.what) then layRow(r) end
++	p = p or {}
++	p.wdt, p.hNow, p.rw, p.rwRaw, p.what, p.right, p.rc, p.colour = r.laidW, r.laidH, r.laidRw, r.laidRwRaw, what, shownRight, rc, colour
++	p.state, p.rawName, p.source, p.src, p.pioneer, p.owes, p.station, p.ag, p.ga, p.pass, p.poppins = c.state, c.name, c.source, src, pioneer, owesText, station, ag, ga, pass, T.poppins
++	p.px, p.tw, p.fw, p.mt, p.whatW, p.cut = r.name.wuberPx, T.TextWidth, T.FitWidth, T.MeasureText, T.TextWidth(r.what), type(r.what.IsTruncated) == "function" and select(2, pcall(r.what.IsTruncated, r.what)) == true
++	p.msg, p.askedFor, p.helperOf, p.busy, p.wantsPrice, r.wuberPaint = c.msg, c.askedFor, c.helperOf, c.busy, c.wantsPrice, p
+ 	rowArcane(r, c)
+ 	r:Show()
+ end
