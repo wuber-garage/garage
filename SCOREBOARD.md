@@ -1,9 +1,11 @@
 # Scoreboard
 
-Goal desync: 10 tries, 0 kept. Goal memory before it: 13 tries, 0 kept. Goal calls-and-messages before it: 77 tries, 1 kept.
+Goal desync: 12 tries, 0 kept. Goal memory before it: 13 tries, 0 kept. Goal calls-and-messages before it: 77 tries, 1 kept.
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-10 15:56 UTC | desync | Wuber/Drive/Queue.lua | rejected |  | Prevent paid_lost after a driver /reload or logout following the summon or land step by recording summoned rider keys (and their locked fare/Wuber ride fields)  | check.lua failed: FAIL Drive/Queue.lua:0 2030 lines (a module's cap is 2000) test files: 1 H.* assignment(s) at file load (L6) lab: 46 files scanned check: 162  |
+| 2026-12-10 15:56 UTC | desync | Wuber/Drive/Team.lua | rejected | bad_per_1000 63.8, 63.8; bad_sessions 37, 37 | Prevent paid_lost after a driver /reload or logout by recreating a missing in-group customer at the arrived state via DR.Apply("ST", ...) inside DR.Do("PAID", . | bad sessions 37 -> 37 (63.8 -> 63.8 per 1,000): not 20% fewer |
 | 2026-12-10 15:11 UTC | desync | Wuber/Net/Rides.lua | rejected |  | none | none: the helper found nothing to change |
 | 2026-12-10 15:10 UTC | desync | Wuber/Drive/Core.lua | rejected |  | none | none: the helper found nothing to change |
 | 2026-12-10 15:08 UTC | desync | Wuber/Net/Requests.lua | rejected |  | none | none: the helper found nothing to change |

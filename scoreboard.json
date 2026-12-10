@@ -1,5 +1,5 @@
 {
- "tries": 10,
+ "tries": 12,
  "kept": 0,
  "history": [
   {
@@ -2216,6 +2216,35 @@
    "why": "none: the helper found nothing to change",
    "scores": {},
    "when": "2026-12-10 15:11 UTC"
+  },
+  {
+   "id": "20261210-150911-110",
+   "goal": "desync",
+   "file": "Wuber/Drive/Team.lua",
+   "idea": "Prevent paid_lost after a driver /reload or logout by recreating a missing in-group customer at the arrived state via DR.Apply(\"ST\", ...) inside DR.Do(\"PAID\", ...) before applying the payment.",
+   "result": "reject",
+   "why": "bad sessions 37 -> 37 (63.8 -> 63.8 per 1,000): not 20% fewer",
+   "scores": {
+    "bad_per_1000": {
+     "untouched": 63.8,
+     "variant": 63.8
+    },
+    "bad_sessions": {
+     "untouched": 37,
+     "variant": 37
+    }
+   },
+   "when": "2026-12-10 15:56 UTC"
+  },
+  {
+   "id": "20261210-151205-109",
+   "goal": "desync",
+   "file": "Wuber/Drive/Queue.lua",
+   "idea": "Prevent paid_lost after a driver /reload or logout following the summon or land step by recording summoned rider keys (and their locked fare/Wuber ride fields) on CAST/arrived in DR.char() (cleared on",
+   "result": "reject",
+   "why": "check.lua failed: FAIL Drive/Queue.lua:0 2030 lines (a module's cap is 2000)\ntest files: 1 H.* assignment(s) at file load (L6)\nlab: 46 files scanned\ncheck: 162 files, 162 modules, 1 failures, 9 warnings (--warn lists them)",
+   "scores": {},
+   "when": "2026-12-10 15:56 UTC"
   }
  ],
  "goal": "desync",
