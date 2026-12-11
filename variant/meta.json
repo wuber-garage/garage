@@ -1,0 +1,7 @@
+{
+ "id": "20261210-073349-72-r3",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Rows.lua",
+ "idea": "repair of 20261210-073349-72: Set forms[1] on r.what before layRow (skipping SetText when r.what.wuberText already matches), return r.what's laid-out width and measured width from layRow, and reuse th",
+ "added_so_far": 0
+}
