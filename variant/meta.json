@@ -1,0 +1,8 @@
+{
+ "id": "20261210-055709-48-vcfd4318-1",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Rows.lua",
+ "idea": "Pass already-known row/widget widths, text width, and chip visibility flags through roomRight, layRow, flow, and fits to eliminate redundant GetWidth, IsShown, and IsTruncated calls during row paintin",
+ "added_so_far": 0,
+ "retest": true
+}
