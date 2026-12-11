@@ -1,0 +1,8 @@
+{
+ "id": "20261210-073341-70-v46a23e0-1",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Theme/Tokens.lua",
+ "idea": "Skip redundant `SetVertexColor`, `SetAlpha`, `Show`/`Hide`, and `SetWidth` game calls in `Slice` and `Pill3` when the resolved color, alpha, visibility, or height is unchanged.",
+ "added_so_far": 0,
+ "retest": true
+}
