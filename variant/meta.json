@@ -1,0 +1,7 @@
+{
+ "id": "20261211-115630-18",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Driver/Build.lua",
+ "idea": "Shorten the driver console's business section heading from \"Your business\" (2 words) to \"Business\" (1 word).",
+ "added_so_far": 0
+}
