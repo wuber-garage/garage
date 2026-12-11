@@ -1,0 +1,11 @@
+--- a/Wuber/UI/Driver/Rows.lua
++++ b/Wuber/UI/Driver/Rows.lua
+@@ -782,7 +782,7 @@
+ 		return
+ 	end
+ 	local nth = before + 1
+-	r.again:SetChip(W.Lf("%s ride with you", W.UI.Ordinal(nth)), "muted")
++	r.again:SetChip(W.Lf("%s ride", W.UI.Ordinal(nth)), "muted")
+ 	r.again:Show()
+ end
+ D.PaintAgain = paintAgain

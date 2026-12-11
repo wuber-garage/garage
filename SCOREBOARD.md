@@ -4,6 +4,7 @@ Goal ui-simple: 8 tries, 0 kept. Goal memory before it: 13 tries, 1 kept. Goal c
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-11 12:56 UTC | ui-simple | Wuber/UI/Driver/Rows.lua | rejected | layout_problems 0, 0; screens_over_budget 142, 140; words_total 27821, 27499 | Shorten the returning-rider chip in `paintAgain` from "%s ride with you" (4 words) to "%s ride" (2 words). | suite part 9: 197 passed, 1 failed; untouched 198 passed, 0 failed |
 | 2026-12-11 12:32 UTC | ui-simple | Wuber/UI/Driver/Earnings.lua | promising | layout_problems 0, 0; screens_over_budget 142, 140; words_total 27821, 27716 | Remove the redundant "tap a square" hint in the heatmap header (already shown under the grid as "Tap a square for its numbers." and in the card's tooltip): 3 wo | words 27821 -> 27716 (-105 on 35 screens); over budget 142 -> 140 |
 | 2026-12-11 12:32 UTC | ui-simple | Wuber/UI/Driver/Build.lua | promising | layout_problems 0, 0; screens_over_budget 142, 141; words_total 27821, 27809 | Shorten the driver console's business section heading from "Your business" (2 words) to "Business" (1 word). | words 27821 -> 27809 (-12 on 12 screens); over budget 142 -> 141 |
 | 2026-12-11 12:32 UTC | ui-simple | Wuber/UI/Driver/Rows.lua | promising | layout_problems 0, 0; screens_over_budget 142, 140; words_total 27821, 27499 | Shorten the returning-rider chip in `paintAgain` from "%s ride with you" (4 words) to "%s ride" (2 words). | words 27821 -> 27499 (-322 on 85 screens); over budget 142 -> 140 |
