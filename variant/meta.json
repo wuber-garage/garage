@@ -1,0 +1,7 @@
+{
+ "id": "20261211-135436-38",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Rider/Confirm.lua",
+ "idea": "Drop the repeated destination name from the driver sub-line on Confirm since the headline above it already says \"Summon to <place>\" (e.g. \"Undercity \u00b7 Crew ready \u00b7 Open\", 4 words -> \"Crew ready \u00b7 Open",
+ "added_so_far": 0
+}
