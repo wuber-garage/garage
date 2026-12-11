@@ -1,0 +1,8 @@
+{
+ "id": "20261210-063037-58-v46a23e0-1",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Theme/Tokens.lua",
+ "idea": "Skip redundant `SetText`, `SetWidth`, and `SetWordWrap` game calls (and the redundant `T.Fit` calls they trigger) in `T.Text`'s font-string wrappers when the value has not changed.",
+ "added_so_far": 0,
+ "retest": true
+}
