@@ -1,0 +1,7 @@
+{
+ "id": "20261210-162543-s4-r2",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Draw.lua",
+ "idea": "repair of 20261210-162543-s4: Fix three regressions in the cached UI drawing (always restore `v.advert` alpha after `D.PaintAdvert`, and only cache `T.Fit` results in `drawSlot` and `PaintOpenHeader` ",
+ "added_so_far": 0
+}
