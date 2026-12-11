@@ -1,0 +1,7 @@
+{
+ "id": "20261211-213249-78",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Driver/Build.lua",
+ "idea": "Shorten the Warlock welcome screen's first bullet point from \"You set your own price (50s or more)\" (8 words) to \"Set your price (50s+)\" (4 words).",
+ "added_so_far": 0
+}
