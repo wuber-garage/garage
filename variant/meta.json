@@ -1,0 +1,7 @@
+{
+ "id": "20261211-135445-34",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Driver/Earnings.lua",
+ "idea": "Remove the \"Hollow: riders asked while closed.\" legend from the bottom of the heatmap card since the card's existing tooltip already explains outlined squares (5 words before, 0 after).",
+ "added_so_far": 0
+}
