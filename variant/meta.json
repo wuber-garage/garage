@@ -1,0 +1,7 @@
+{
+ "id": "20261211-213234-79",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Settings/Rows.lua",
+ "idea": "Shorten the public-visibility caption under the \"Note for riders\" field (`LISTWORDS.noteSeen`) from \"Every Wuber user on your realm and faction sees this while you are open.\" (14 words) to \"Shown to y",
+ "added_so_far": 0
+}
