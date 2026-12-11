@@ -1,5 +1,5 @@
 {
- "tries": 56,
+ "tries": 64,
  "kept": 0,
  "history": [
   {
@@ -4968,6 +4968,112 @@
     }
    },
    "when": "2026-12-11 21:30 UTC"
+  },
+  {
+   "id": "20261211-213208-75",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Rider/WorldMap.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-11 21:32 UTC"
+  },
+  {
+   "id": "20261211-213227-76",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Rider/ListBar.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-11 21:32 UTC"
+  },
+  {
+   "id": "20261211-213239-74",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Rider/Confirm.lua",
+   "idea": "Shorten the heading of the \"About this driver\" card on the Confirm screen from \"About this driver\" (3 words) to \"About\" (1 word), keeping \"About this driver\" in its tooltip.",
+   "result": "reject",
+   "why": "rules: a new player text that replaces none: 'About'",
+   "scores": {},
+   "when": "2026-12-11 21:32 UTC"
+  },
+  {
+   "id": "20261211-213252-77",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Rows.lua",
+   "idea": "Shorten the chat-rider app-invite pill label in `paintGetApp` from `\"Invite to Wuber\"` (3 words) to `\"Get Wuber\"` (2 words), keeping `\"Invite to Wuber\"` in its tooltip.",
+   "result": "reject",
+   "why": "rules: a new player text that replaces none: 'Get Wuber'",
+   "scores": {},
+   "when": "2026-12-11 21:32 UTC"
+  },
+  {
+   "id": "20261211-213234-79",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Settings/Rows.lua",
+   "idea": "Shorten the public-visibility caption under the \"Note for riders\" field (`LISTWORDS.noteSeen`) from \"Every Wuber user on your realm and faction sees this while you are open.\" (14 words) to \"Shown to y",
+   "result": "reject",
+   "why": "own tests differ: {'passed': 242, 'failed': 1, 'pending': 0, 'skipped': 82}, untouched {'passed': 243, 'failed': 0, 'pending': 0, 'skipped': 82}",
+   "scores": {},
+   "when": "2026-12-11 22:01 UTC"
+  },
+  {
+   "id": "20261211-213249-78",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Build.lua",
+   "idea": "Shorten the Warlock welcome screen's first bullet point from \"You set your own price (50s or more)\" (8 words) to \"Set your price (50s+)\" (4 words).",
+   "result": "reject",
+   "why": "words 27821 -> 27821: not 1 fewer",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 142,
+     "variant": 142
+    },
+    "words_total": {
+     "untouched": 27821,
+     "variant": 27821
+    }
+   },
+   "when": "2026-12-11 22:01 UTC"
+  },
+  {
+   "id": "20261211-213309-80",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Rider/Home.lua",
+   "idea": "Shorten the empty-state and Where-to watch button from \"Tell me when a driver opens\" (6 words) to \"Notify me\" (2 words), and its active state from \"We'll tell you when one's online\" (6 words) to \"We'l",
+   "result": "reject",
+   "why": "own tests differ: {'passed': 208, 'failed': 10, 'pending': 0, 'skipped': 82}, untouched {'passed': 218, 'failed': 0, 'pending': 0, 'skipped': 82}",
+   "scores": {},
+   "when": "2026-12-11 22:01 UTC"
+  },
+  {
+   "id": "20261211-213313-73",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Customers.lua",
+   "idea": "Shorten the cumulative tip summary in the customer facts line on the Note sheet, unfolded Customers side pane, and customer row tooltips from \"%s tipped in all\" (4 words) to \"%s total tips\" (3 words).",
+   "result": "promising",
+   "why": "words 27821 -> 27818 (-3 on 3 screens)",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 142,
+     "variant": 142
+    },
+    "words_total": {
+     "untouched": 27821,
+     "variant": 27818
+    }
+   },
+   "when": "2026-12-11 22:01 UTC"
   }
  ],
  "goal": "ui-simple",

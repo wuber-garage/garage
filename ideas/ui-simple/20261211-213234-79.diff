@@ -1,0 +1,11 @@
+--- a/Wuber/UI/Settings/Rows.lua
++++ b/Wuber/UI/Settings/Rows.lua
+@@ -832,7 +832,7 @@
+ 	noteDesc = W.L["A short line riders read on your row. Empty: none."],
+ 	noteTip = W.L["A short line (32 letters at most) that rides on your regular beacon, so riders read it on your row and on the Confirm card before they ask you. Empty: nothing is added. Letters, digits and simple punctuation only; no links, no gold selling. Changing it sends no extra message: the next regular beacon carries it."],
+ 	notePlaceholder = W.L["No note"],
+-	noteSeen = W.L["Every Wuber user on your realm and faction sees this while you are open."],
++	noteSeen = W.L["Shown to your realm and faction while open."],
+ 	noteFull = W.L["Not sent right now: your beacon is full"],
+ 	noteWhy = {
+ 		word = W.L["it has a word Wuber doesn't allow (gold selling, links)"],
