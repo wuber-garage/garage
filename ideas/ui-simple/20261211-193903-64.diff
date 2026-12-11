@@ -1,0 +1,23 @@
+--- a/Wuber/UI/Rider/ListBar.lua
++++ b/Wuber/UI/Rider/ListBar.lua
+@@ -41,17 +41,17 @@
+ 	sortPrice = W.L["Sort: Price"],
+ 	sortReady = W.L["Sort: Ready now"],
+ 	sortBest = W.L["Sort: Best"],
+-	free = W.L["Free only"],
++	free = W.L["Open"],
+ 	line = W.L["Drivers set their own price and note. Wuber can't check them."],
+ 	recent = W.L["Seen in the last 48 hours:"],
+ 	sortTipTitle = W.L["Sort the list"],
+ 	sortTipBody = W.L["Price: open drivers first, then busy, then paused; the cheapest first within each. Ready now: the same, but among busy drivers the shortest queue comes first."] .. " " .. W.L["Best: drivers who can summon you now come first, then the quickest and cheapest."],
+-	freeTipTitle = W.L["Free only"],
++	freeTipTitle = W.L["Open"],
+ 	freeTipBody = W.L["Show only drivers who are open, with nobody waiting and room in their group. Wuber does not keep this switch for next time."],
+ 	lineTipTitle = W.L["Listings are not checked"],
+ 	lineTipBody = W.L["Each driver sets their own price and note. Wuber shows what they send and cannot check it. You pay in the trade window, after the summon."],
+ 	showTipTitle = W.L["Show every driver"],
+-	showTipBody = W.L["Turn Free only off."],
++	showTipBody = W.L["Turn Open off."],
+ 	recentTipBody = W.L["Places where two or more drivers were seen in the last 48 hours. Tap one to be told when a driver to that place comes online."],
+ } end)
+ Mod.WORDS = WORDS
