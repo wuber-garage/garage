@@ -1,0 +1,7 @@
+{
+ "id": "20261211-135412-35",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Driver/Messages.lua",
+ "idea": "Hide the redundant list sub-line on the \"Blocked\" message row (keeping \"to a blocked player who asks\" in its tooltip and editor header, as \"Thanks for the tip\" and \"Paid too little\" already do), reduc",
+ "added_so_far": 0
+}
