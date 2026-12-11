@@ -1,9 +1,10 @@
 # Scoreboard
 
-Goal desync: 32 tries, 0 kept. Goal memory before it: 13 tries, 1 kept. Goal calls-and-messages before it: 77 tries, 3 kept.
+Goal desync: 32 tries, 0 kept. Goal memory before it: 13 tries, 1 kept. Goal calls-and-messages before it: 77 tries, 4 kept.
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-11 02:38 UTC | calls-and-messages | Wuber/UI/Map/Map.lua | kept | calls_driver 570572.5, 557970.4; calls_rider 346446.0, 333831.7; msg_bytes 309.6, 309.6 | stack of 20261210-040927-29 + 20261210-051033-41 + 20261210-065817-65: Cache the "Wuber only" pill's fixed size and short-circuit `WindowCoversPillHome` edge ch | calls_rider 346446 -> 333831.7 a minute |
 | 2026-12-11 02:21 UTC | desync | Wuber/Net/Rides.lua | rejected |  | none | none: the helper found nothing to change |
 | 2026-12-11 02:20 UTC | desync | Wuber/Drive/Core.lua | rejected |  | none | none: the helper found nothing to change |
 | 2026-12-11 02:19 UTC | desync | Wuber/Drive/Team.lua | rejected |  | none | none: the helper found nothing to change |
