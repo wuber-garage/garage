@@ -1,0 +1,7 @@
+{
+ "id": "20261211-184128-55",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Settings/Rows.lua",
+ "idea": "Shorten the sub-line under the \"Invite public chat riders\" toggle from \"Public chat channels you read, not whispers.\" (7 words) to \"Not whispers.\" (2 words), leaving the channel details in its tooltip",
+ "added_so_far": 0
+}
