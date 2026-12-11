@@ -1,0 +1,7 @@
+{
+ "id": "20261211-173134-43",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Settings/Rows.lua",
+ "idea": "Shorten the quiet note under the auto-invite switch (`NOTES.inviteNote`) from 26 words to 13 words while keeping all three safeguards (unclear whispers, other places waiting in the list, and never inv",
+ "added_so_far": 0
+}
