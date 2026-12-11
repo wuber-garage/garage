@@ -1,0 +1,11 @@
+--- a/Wuber/UI/Rider/Home.lua
++++ b/Wuber/UI/Rider/Home.lua
+@@ -1221,7 +1221,7 @@
+ 		setShown(s.back, showBack)
+ 		s.hintOn = (not hasOM) and ui.openMapHintOn == true and not (W.db and W.db.openMapHint) -- (design 2) the last row of the list: UI.LayoutCards shows it
+ 		local f = ui.filter
+-		s.header:SetText(f and f.place and W.Lf("Drivers to %s", W.PlaceLabel(f.place)) or (f and W.L["Matching drivers"] or W.L["Drivers online"]))
++		s.header:SetText(f and f.place and W.Lf("Drivers to %s", W.PlaceLabel(f.place)) or (f and W.L["Matching drivers"] or W.L["Drivers"]))
+ 		local open = 0
+ 		for _, d in ipairs(list) do
+ 			if d.state == "open" then open = open + 1 end

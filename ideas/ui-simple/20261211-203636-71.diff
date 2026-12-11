@@ -1,0 +1,11 @@
+--- a/Wuber/UI/Driver/Messages.lua
++++ b/Wuber/UI/Driver/Messages.lua
+@@ -55,7 +55,7 @@
+ 	-- round 9 (Y1): only when you pick "Get Wuber" for a rider without the app (Drive.Book): the row's pill
+ 	getapp = { W.L["Get Wuber"], W.L["on your next big-button click after you tap Invite to Wuber on their row"] },
+ 	-- 2.4 (the decisions round): sent only by itself, with its switch on (Drive.AutoLines)
+-	next = { W.L["You're next"], W.L["to the first rider waiting in your line"] },
++	next = { W.L["You're next"], W.L["to the first rider waiting in your line"], list = "" },
+ } end)
+ local MSG_ORDER = { "greet", "price", "offer", "next", "pay", "thanks", "tip", "short", "busy", "refuse", "oops", "advert", "where", "getapp", "callsum", "raidsum", "raidclick" }
+ 

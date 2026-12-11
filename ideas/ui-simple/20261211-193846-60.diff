@@ -1,0 +1,15 @@
+--- a/Wuber/UI/WhatsNew.lua
++++ b/Wuber/UI/WhatsNew.lua
+@@ -74,9 +74,9 @@
+ }
+ notes["2.5.1"] = {
+ 	title = W.L["What's new in Wuber 2.5"],
+-	W.L["Drivers: while a clicker relogs, Wuber says whom you are waiting for, and driving goes on by itself once they are back online."],
+-	W.L["Drivers: you can close the Wuber window while you host. The big button stays on screen."],
+-	W.L["For power users, off by default: in Advanced mode, Settings, Driving has \"Keep driving with clickers offline\"."],
++	W.L["Drivers: while a clicker relogs, Wuber names them and resumes once they return."],
++	W.L["You can close Wuber while hosting; the big button stays on screen."],
++	W.L["Advanced mode: Settings, Driving has \"Keep driving with clickers offline\" (off by default)."],
+ }
+ notes["2.5.2"] = {
+ 	title = W.L["What's new in Wuber 2.5"],

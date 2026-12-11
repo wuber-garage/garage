@@ -1,0 +1,11 @@
+--- a/Wuber/UI/Driver/Messages.lua
++++ b/Wuber/UI/Driver/Messages.lua
+@@ -42,7 +42,7 @@
+ 	thanks = { W.L["Thanks"], W.L["when they have paid"] },
+ 	tip = { W.L["Thanks for the tip"], W.L["when they pay more than your price"], list = "" },
+ 	short = { W.L["Paid too little"], W.L["when the trade is short"], list = "" },
+-	busy = { W.L["Already in a group"], W.L["when they can't be invited"] },
++	busy = { W.L["Already in a group"], W.L["when they can't be invited"], list = "" },
+ 	refuse = { W.L["Blocked"], W.L["to a blocked player who asks"] },
+ 	-- 2.4: the big button's oops step (Drive.Careful's DR.Oops)
+ 	oops = { W.L["Oops, wrong invite"], W.L["when you undo a wrong invite"] },

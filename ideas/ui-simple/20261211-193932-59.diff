@@ -1,0 +1,11 @@
+--- a/Wuber/UI/Driver/Messages.lua
++++ b/Wuber/UI/Driver/Messages.lua
+@@ -349,7 +349,7 @@
+ 	s.rows = {}
+ 	s.intro = para(c, "caption", "muted", INNER - 8, 2)
+ 	s.intro:SetPoint("TOPLEFT", c, "TOPLEFT", PAD + 4, -4)
+-	s.intro:SetText(W.L["Your whispers. Tap one to change it."])
++	s.intro:SetText(W.L["Tap to edit."])
+ 	local y = 32
+ 	for i, kind in ipairs(MSG_ORDER) do
+ 		local m = MESSAGES[kind]

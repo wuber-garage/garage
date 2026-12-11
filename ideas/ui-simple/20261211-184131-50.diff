@@ -1,0 +1,11 @@
+--- a/Wuber/UI/Rider/Confirm.lua
++++ b/Wuber/UI/Rider/Confirm.lua
+@@ -1146,7 +1146,7 @@
+ 		end
+ 	end
+ 	local team = N(d.team) or 0
+-	lines[#lines + 1] = team >= 3 and W.L["Their crew clicks the portal"] or W.L["Bring friends to click the portal"]
++	lines[#lines + 1] = team >= 3 and W.L["Crew clicks portal"] or W.L["Bring friends to click"]
+ 	return lines
+ end
+ Mod.aboutLines = aboutLines

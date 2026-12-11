@@ -1,0 +1,11 @@
+--- a/Wuber/UI/Rider/Confirm.lua
++++ b/Wuber/UI/Rider/Confirm.lua
+@@ -786,7 +786,7 @@
+ 		local due = N(d.price) or 0
+ 		if useRc then due = math.max(0, due - cover) end
+ 		local payText = adv and W.Lf("Trade %s after you arrive", money(d.price))
+-			or W.Lf("Pay %s by trade when you land. Nothing up front.", money(d.price))
++			or W.Lf("Pay %s by trade when you land", money(d.price))
+ 		if useRc then
+ 			if due > 0 then
+ 				payText = W.Lf("Raincheck covers %s · trade %s after", money(math.min(cover, N(d.price) or 0)), money(due))

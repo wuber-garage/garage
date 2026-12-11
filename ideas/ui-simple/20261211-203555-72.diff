@@ -1,0 +1,13 @@
+--- a/Wuber/UI/WhatsNew.lua
++++ b/Wuber/UI/WhatsNew.lua
+@@ -80,8 +80,8 @@
+ }
+ notes["2.5.2"] = {
+ 	title = W.L["What's new in Wuber 2.5"],
+-	W.L["Clickers in a crew: Earnings now shows your own share of this shift, also with Advanced mode off."],
+-	W.L["Public chat: \"wtb tp\" now counts as a summon request, and \"wts tp\" as a summon seller."],
++	W.L["Crew clickers: Earnings shows your shift share, even without Advanced mode."],
++	W.L["Public chat: \"wtb tp\" matches summon requests; \"wts tp\" matches sellers."],
+ }
+ notes["2.5.3"] = {
+ 	title = W.L["What's new in Wuber 2.5"],

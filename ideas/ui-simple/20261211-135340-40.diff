@@ -1,0 +1,20 @@
+--- a/Wuber/UI/Rider/ListBar.lua
++++ b/Wuber/UI/Rider/ListBar.lua
+@@ -299,7 +299,7 @@
+ 	sb.heading:SetPoint("TOPLEFT", sb, "TOPLEFT", 12, -6)
+ 	sb.heading:SetWidth(INNER - 24)
+ 	T.FitOrWrap(sb.heading)
+-	sb.heading:SetText(W.L["Seen earlier today"])
++	sb.heading:SetText(W.L["Seen today"])
+ 	sb.rows = {}
+ 	for i = 1, 3 do
+ 		local row = CreateFrame("Frame", nil, sb)
+@@ -369,7 +369,7 @@
+ 		return 0
+ 	end
+ 	local call = KitMod.call
+-	sb.heading:SetText(W.L["Seen earlier today"])
++	sb.heading:SetText(W.L["Seen today"])
+ 	local y = 6 + math.max(T.DrawnSize("caption"), math.ceil(N(sb.heading:GetStringHeight()) or 12)) + 2
+ 	local watchAgainWord = W.L["Watch again"]
+ 	for i = 1, #sb.rows do

@@ -1,0 +1,11 @@
+--- a/Wuber/UI/Driver/Earnings.lua
++++ b/Wuber/UI/Driver/Earnings.lua
+@@ -1314,7 +1314,7 @@
+ 	local e = cell and hm.grid and hm.grid[cell.wday] and hm.grid[cell.wday][cell.hour]
+ 	local text, bits
+ 	if not cell then
+-		text = hm.grid and W.L["Tap a square for its numbers."] or ""
++		text = ""
+ 	else
+ 		local when = HM_DAYS[cell.wday] .. " " .. ("%02d:00"):format(cell.hour)
+ 		if not e or (e.open <= 0 and e.rides <= 0 and e.asks <= 0) then

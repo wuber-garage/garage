@@ -1,0 +1,11 @@
+--- a/Wuber/UI/Driver/Build.lua
++++ b/Wuber/UI/Driver/Build.lua
+@@ -910,7 +910,7 @@
+ 	local g = T.FlatCard(T.RowGroup(c, SLOT_W), nil, FLAT)
+ 	g:SetPoint("TOPLEFT", c, "TOPLEFT", PAD, -40)
+ 	v.business = g
+-	v.businessHead = T.RowHeading(c, W.L["Your business"], g)
++	v.businessHead = T.RowHeading(c, W.L["Business"], g)
+ 	v.links = {}
+ 	for i, l in ipairs(LINKS) do
+ 		local b = g:Row({ title = l[2], icon = l[4], right = "chevron", tip = { body = l[3] },

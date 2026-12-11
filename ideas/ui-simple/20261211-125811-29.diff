@@ -1,0 +1,11 @@
+--- a/Wuber/UI/Driver/Rows.lua
++++ b/Wuber/UI/Driver/Rows.lua
+@@ -96,7 +96,7 @@
+ 	elseif s == "joined" then
+ 		local what, right, colour = summonSays(c, t)
+ 		if what then return what, right, colour end
+-		return (N(c.tries) or 0) > 0 and W.L["summon again"] or W.L["ready to summon"], "", "white"
++		return (N(c.tries) or 0) > 0 and W.L["summon again"] or W.L["ready"], "", "white"
+ 	elseif s == "summoning" then
+ 		local who = c.caster == W.myKey and W.L["you"] or (S(dr("WhoIs", c.caster)) or "?")
+ 		return W.Lf("summoning (%s)", who), "", "glow"

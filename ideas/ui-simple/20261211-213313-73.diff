@@ -1,0 +1,11 @@
+--- a/Wuber/UI/Driver/Customers.lua
++++ b/Wuber/UI/Driver/Customers.lua
+@@ -92,7 +92,7 @@
+ 			parts[#parts + 1] = W.L["no tip"]
+ 		end
+ 	end
+-	if total and total > 0 and (total ~= lastTip or (N(f.rides) or 0) > 1) then parts[#parts + 1] = W.Lf("%s tipped in all", W.Money(total)) end
++	if total and total > 0 and (total ~= lastTip or (N(f.rides) or 0) > 1) then parts[#parts + 1] = W.Lf("%s total tips", W.Money(total)) end
+ 	return table.concat(parts, " · ")
+ end
+ D.CustomerFacts = factsText

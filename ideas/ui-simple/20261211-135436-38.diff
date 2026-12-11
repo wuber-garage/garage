@@ -1,0 +1,11 @@
+--- a/Wuber/UI/Rider/Confirm.lua
++++ b/Wuber/UI/Rider/Confirm.lua
+@@ -626,7 +626,7 @@
+ 		local who = d.summoner and W.Format(W.LC("driver name", "%s summons"), d.summoner) or (d.creator and W.L["Founder"] or nil)
+ 		-- (FEAT-01 b) an open driver with nobody waiting who sends their average: "· usually about 45 sec" at the end
+ 		local usual = usualSummon(d)
+-		card.driver:SetText(W.PlaceLabel(d.dest) .. (crew and (" · " .. crew) or "") .. " · " .. state .. (who and (" · " .. who) or "") .. (usual and (" · " .. W.Lf("usually %s", usual)) or ""))
++		card.driver:SetText((crew and (crew .. " · ") or "") .. state .. (who and (" · " .. who) or "") .. (usual and (" · " .. W.Lf("usually %s", usual)) or ""))
+ 		card.heart.key, card.heart.name = d.key, d.name
+ 		card.heart:SetFav(isFav(d.key))
+ 		-- (2.3.2, I29) a returning rider: "10th ride with Mia" in the driver card, folded too (none

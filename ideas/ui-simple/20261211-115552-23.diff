@@ -1,0 +1,11 @@
+--- a/Wuber/UI/Driver/Messages.lua
++++ b/Wuber/UI/Driver/Messages.lua
+@@ -264,7 +264,7 @@
+ 	y = y + 36
+ 	e.prevHead = T.Text(bd, "caption", "glow", "LEFT", "bold")
+ 	e.prevHead:SetPoint("TOPLEFT", bd, "TOPLEFT", pad + 4, -y)
+-	e.prevHead:SetText(W.L["As the rider reads it"])
++	e.prevHead:SetText(W.L["Preview"])
+ 	y = y + 18
+ 	e.bubble = T.Card(bd, iw, 70, { colour = { 0.53, 0.25, 0.85, 0.32 }, radius = 16, shadow = false }) -- its alpha from the start
+ 	e.bubble:SetPoint("TOPLEFT", bd, "TOPLEFT", pad, -y)
