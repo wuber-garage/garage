@@ -15,7 +15,7 @@
  	end
  	fd:SetColour(fd.colour)
  	if type(T.OnTheme) == "function" then
-@@ -560,6 +560,7 @@
+@@ -567,6 +567,7 @@
  		source = snapOn and function() return s.offset, s.max end or nil })
  	s.edgeFade = fd -- (a snap list: the fade is also on s.clip, the frame that clips)
  	local rows, stops, maxStop, spare, fullSeen
@@ -23,7 +23,7 @@
  	local function fullH() return tonumber(Try(s, "GetHeight")) or 0 end
  	-- the clip's bottom edge: spare px above the view's own bottom (0: the whole view)
  	local function setSpare(n)
-@@ -570,12 +571,15 @@
+@@ -577,12 +578,15 @@
  		clip:SetPoint("TOPLEFT", s, "TOPLEFT", 0, 0)
  		clip:SetPoint("BOTTOMRIGHT", s, "BOTTOMRIGHT", 0, n)
  	end
@@ -44,7 +44,7 @@
  	end
  	-- the stops: where the page may rest (the top of a row; 0 for the first), and the last one worth reaching (from there the
  	-- last row is whole)
-@@ -609,34 +613,42 @@
+@@ -616,34 +620,42 @@
  		end
  		return h
  	end
@@ -97,7 +97,7 @@
  			self.max = math.max(0, (tonumber(Try(c, "GetHeight")) or 0) - view)
  			if self.target > self.max then self:ScrollTo(self.max, true) end
  			pcall(fd.Update, fd)
-@@ -657,18 +669,16 @@
+@@ -664,18 +676,16 @@
  		return out
  	end
  	function s.Snap(self)
@@ -120,7 +120,7 @@
  		self.max = math.max(0, h - view)
  		if self.target > self.max then self:ScrollTo(self.max, true) end
  		pcall(fd.Update, fd)
-@@ -1580,23 +1590,48 @@
+@@ -1587,23 +1597,48 @@
  	end
  	f.label = T.Text(f, opts.size or "sub", litText(fill0, opts.text or "white"), "LEFT", opts.weight or "medium")
  	f.label:SetPoint("LEFT", f, "LEFT", lead, 0)

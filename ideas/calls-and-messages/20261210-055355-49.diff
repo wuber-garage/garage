@@ -1,12 +1,11 @@
 --- a/Wuber/Core/Runtime.lua
 +++ b/Wuber/Core/Runtime.lua
-@@ -386,8 +386,21 @@
+@@ -415,10 +415,23 @@
  -- Combat and groups
  ---------------------------------------------------------------------------
  
 +local inCombat, inCombatFn
  function W.InCombat()
--	return type(InCombatLockdown) == "function" and W.Plain(InCombatLockdown()) == true
 +	local fn = InCombatLockdown
 +	if type(fn) ~= "function" then
 +		inCombat, inCombatFn = nil, nil
@@ -15,15 +14,19 @@
 +	if W.loggedIn and inCombat ~= nil and fn == inCombatFn then
 +		return inCombat
 +	end
+ 	if cacheDepth > 0 and inCombatCache ~= nil then return inCombatCache end
+-	local v = type(InCombatLockdown) == "function" and W.Plain(InCombatLockdown()) == true
+-	if cacheDepth > 0 then inCombatCache = v end
 +	local v = W.Plain(fn()) == true
 +	if W.loggedIn then
 +		inCombat, inCombatFn = v, fn
++	elseif cacheDepth > 0 then
++		inCombatCache = v
 +	end
-+	return v
+ 	return v
  end
  
- function W.InGroup()
-@@ -404,7 +417,11 @@
+@@ -439,7 +452,11 @@
  	end
  	afterCombat[#afterCombat + 1] = fn
  end
@@ -35,7 +38,7 @@
  	local list = afterCombat
  	afterCombat = {}
  	for i = 1, #list do W.Safe("after combat", list[i]) end
-@@ -656,10 +673,12 @@
+@@ -695,10 +712,12 @@
  
  -- The player's name can be unknown at login: asked again once the world is loaded.
  W.On("PLAYER_ENTERING_WORLD", function()

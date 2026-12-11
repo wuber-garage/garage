@@ -1,6 +1,6 @@
 --- a/Wuber/UI/Driver/Rows.lua
 +++ b/Wuber/UI/Driver/Rows.lua
-@@ -647,9 +647,11 @@
+@@ -736,9 +736,11 @@
  -- the station chip (2+ stations only)
  local function paintStation(r, place)
  	if place then
@@ -15,7 +15,7 @@
  		r.station:Hide()
  	end
  end
-@@ -677,24 +679,16 @@
+@@ -766,24 +768,16 @@
  
  -- the "3rd ride with you" chip (none for a first ride, or a raid row); a lead's row says "2 rides with you"
  local function paintAgain(r, c)
@@ -47,7 +47,7 @@
  end
  D.PaintAgain = paintAgain
  
-@@ -740,20 +734,20 @@
+@@ -887,20 +881,20 @@
  
  local function paintGetApp(r, c)
  	if not adv() then
@@ -72,7 +72,7 @@
  		local colour = queued and "accent" or "glow"
  		b.fill:SetShown(not queued)
  		b.solid:SetShown(queued)
-@@ -766,18 +760,34 @@
+@@ -913,18 +907,34 @@
  		b:SetWidth(math.floor(width + 27))
  		T.RefreshTip(b)
  	end
@@ -112,7 +112,7 @@
  end
  
  -- the Pioneer badge on the initial's top-left (made only for a listed rider)
-@@ -808,15 +818,15 @@
+@@ -955,15 +965,15 @@
  	if D.RowArcane then D.RowArcane(r, nil) end -- (arcane fx) a raid row has no summoning circle
  	local what, right, rc = D.DescribeRaid(row, t)
  	local name = short(row.name)
@@ -131,8 +131,8 @@
 +	if r._appShown ~= false then r._appShown = false; r.app:Hide() end
  	paintStation(r, nil)
  	paintPass(r, nil)
- 	if D.PaintMarks then D.PaintMarks(r, nil) end -- round 9 (UI.Driver.Customers)
-@@ -938,8 +948,8 @@
+ 	paintReply(r, nil)
+@@ -1089,8 +1099,8 @@
  	local colour = D.STATE[c.state] or "white"
  	if S(c.helperOf) then colour = "off" end
  	local name = short(c.name)
@@ -140,10 +140,10 @@
 -	r.name:SetTextColor(T.RGB(colour == "off" and "muted" or "white"))
 +	if r._nameTxt ~= name then r._nameTxt = name; r.name:SetText(name) end
 +	setTextColor(r.name, colour == "off" and "muted" or "white")
- 	local src = SOURCE_TEXT[c.source or ""]
+ 	local via = c.state == "lead" and S(c.heardVia) or nil
+ 	local src = via and W.Lf("heard by %s", short(S(dr("WhoIs", via)) or via)) or SOURCE_TEXT[c.source or ""]
  	local forms = c.state == "lead" and leadForms(c, what, src) or SUMMON.forms[what] or { what } -- (2.4) the summon's forms
- 	r.what:SetText(" · " .. forms[1])
-@@ -948,10 +958,11 @@
+@@ -1100,10 +1110,11 @@
  	paintOwes(r, owes and right or nil)
  	if owes then right = "" end -- the Options button keeps the right end
  	r.right:SetText(right or "")

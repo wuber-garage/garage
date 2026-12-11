@@ -1,6 +1,6 @@
 --- a/Wuber/UI/Driver/Rows.lua
 +++ b/Wuber/UI/Driver/Rows.lua
-@@ -602,12 +602,14 @@
+@@ -691,12 +691,14 @@
  	-- a place by the row's left or right edge, dy from the middle of its base height (a grown row hangs
  	-- its lines from the top, so the first two stay where an ungrown row has them)
  	local function put(region, side, dx, dy)
@@ -20,7 +20,7 @@
  	end
  	put(r.disc, "LEFT", 10, 0)
  	local moreH = low > 0 and OPT_LOW or OPT_H
-@@ -617,8 +619,11 @@
+@@ -706,8 +708,11 @@
  	-- (HUNT-119) with a chip line under, the right text rides the name's line, clear of the pill
  	put(r.right, "RIGHT", -(stacked and 8 or (optW() + 10)), two and 9 or 0)
  	put(r.name, "LEFT", x0, two and 9 or 0)
