@@ -1,0 +1,11 @@
+--- a/Wuber/UI/Rider/WorldMap.lua
++++ b/Wuber/UI/Rider/WorldMap.lua
+@@ -1422,7 +1422,7 @@
+ 	-- other's edges, the words measured as the game draws them; a row too long for the pane (a longer language) goes on to
+ 	-- a second line under the first, both inside the pane's foot
+ 	wm.legend = {}
+-	local crossWord = side() == "H" and W.L["Boat or zeppelin"] or W.L["Boat"]
++	local crossWord = side() == "H" and W.L["Crossing"] or W.L["Boat"]
+ 	-- (design round 4) the two line swatches are the lines as drawn: the same violet, strength and dashes (a flight's
+ 	-- long and faint, a crossing's short and strong)
+ 	wm.swatch = {}
