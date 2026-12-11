@@ -1,0 +1,11 @@
+--- a/Wuber/UI/Driver/Rows.lua
++++ b/Wuber/UI/Driver/Rows.lua
+@@ -86,7 +86,7 @@
+ 	if s == "lead" then
+ 		local age = secs(t - (N(c.at) or t))
+ 		if c.busy then return W.L["already in a group"], age, "muted" end
+-		if c.wantsPrice then return c.priceTold and W.L["asked the price - answered"] or W.L["asks the price"], age, "muted" end
++		if c.wantsPrice then return c.priceTold and W.L["price answered"] or W.L["price?"], age, "muted" end
+ 		local msg = W.Clean(S(c.msg) or "", 40)
+ 		return msg ~= "" and ("\"" .. msg .. "\"") or W.L["asked in chat"], age, "muted"
+ 	elseif s == "queued" then

@@ -1,5 +1,5 @@
 {
- "tries": 48,
+ "tries": 56,
  "kept": 0,
  "history": [
   {
@@ -4826,6 +4826,125 @@
     }
    },
    "when": "2026-12-11 20:34 UTC"
+  },
+  {
+   "id": "20261211-203540-69",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Window.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-11 20:35 UTC"
+  },
+  {
+   "id": "20261211-203554-68",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Rider/Home.lua",
+   "idea": "Shorten the empty-state recruitment sub-line above \"Drive with Wuber\" and \"Tell a Warlock\" from \"Wuber is looking for drivers. Got a Warlock, or a friend with one?\" (13 words) to \"Warlock drivers want",
+   "result": "reject",
+   "why": "this change was tried before",
+   "scores": {},
+   "when": "2026-12-11 20:35 UTC"
+  },
+  {
+   "id": "20261211-203613-70",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Earnings.lua",
+   "idea": "Shorten the 24-hour chart legend from \"Gold an hour, by time of day\" to \"Hourly gold\" (keeping the full phrase in its tooltip), reducing it from 7 words to 2.",
+   "result": "reject",
+   "why": "rules: a new player text that replaces none: 'Hourly gold'",
+   "scores": {},
+   "when": "2026-12-11 20:36 UTC"
+  },
+  {
+   "id": "20261211-203614-67",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Settings/Rows.lua",
+   "idea": "Shorten the \"What riders see about you\" row description (`LISTWORDS.seenText`) from 209 words to 18 words and move the full 209-word disclosure into that row's tooltip (`LISTWORDS.seenTip`).",
+   "result": "reject",
+   "why": "rules: a new player text that replaces none: 'Open: Wuber users on your realm and faction see your name, place, price, status '",
+   "scores": {},
+   "when": "2026-12-11 20:36 UTC"
+  },
+  {
+   "id": "20261211-203555-72",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/WhatsNew.lua",
+   "idea": "Tighten the two release-note lines of `notes[\"2.5.2\"]` so the 2.5.2 What's New card drops from 35 words to 22 words.",
+   "result": "promising",
+   "why": "words 27821 -> 27795 (-26 on 2 screens)",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 142,
+     "variant": 142
+    },
+    "words_total": {
+     "untouched": 27821,
+     "variant": 27795
+    }
+   },
+   "when": "2026-12-11 21:12 UTC"
+  },
+  {
+   "id": "20261211-203605-66",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Build.lua",
+   "idea": "Shorten the first requirement line in the welcome screen's \"What you need\" card from \"A Warlock of level 20+ who knows the summoning spell\" (10 words) to \"Level 20+ Warlock who can summon\" (6 words).",
+   "result": "reject",
+   "why": "words 27821 -> 27821: not 1 fewer",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 142,
+     "variant": 142
+    },
+    "words_total": {
+     "untouched": 27821,
+     "variant": 27821
+    }
+   },
+   "when": "2026-12-11 21:12 UTC"
+  },
+  {
+   "id": "20261211-203618-65",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Rows.lua",
+   "idea": "Shorten the price-inquiry lead status texts in `D.Describe` from `\"asks the price\"` (3 words) to `\"price?\"` (1 word) and from `\"asked the price - answered\"` (5 words) to `\"price answered\"` (2 words).",
+   "result": "reject",
+   "why": "own tests differ: {'passed': 233, 'failed': 1, 'pending': 0, 'skipped': 82}, untouched {'passed': 234, 'failed': 0, 'pending': 0, 'skipped': 82}",
+   "scores": {},
+   "when": "2026-12-11 21:12 UTC"
+  },
+  {
+   "id": "20261211-203636-71",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Messages.lua",
+   "idea": "Hide the redundant list sub-line \"to the first rider waiting in your line\" (8 words -> 0 words) on the \"You're next\" row while keeping it in the row's tooltip and editor header, matching \"Thanks for t",
+   "result": "promising",
+   "why": "words 27821 -> 27765 (-56 on 7 screens); over budget 142 -> 141",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 142,
+     "variant": 141
+    },
+    "words_total": {
+     "untouched": 27821,
+     "variant": 27765
+    }
+   },
+   "when": "2026-12-11 21:12 UTC"
   }
  ],
  "goal": "ui-simple",
