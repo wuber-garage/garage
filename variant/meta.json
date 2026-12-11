@@ -1,0 +1,8 @@
+{
+ "id": "20261210-024022-4-v46a23e0-1",
+ "goal": "memory",
+ "file": "Wuber/Drive/Places.lua",
+ "idea": "Cache `DR.DestNames()` by `(dest, destWords)` with a 64-entry cap, eliminating 2 tables, 1 closure, and ~10\u201315 `bare()`/`DR.Norm()` string allocations on every `DR.Mentions`, `DR.PublicWant` (with mat",
+ "added_so_far": 0,
+ "retest": true
+}
