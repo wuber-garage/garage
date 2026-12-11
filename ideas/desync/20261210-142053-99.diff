@@ -1,6 +1,6 @@
 --- a/Wuber/Net/Rides.lua
 +++ b/Wuber/Net/Rides.lua
-@@ -389,6 +389,17 @@
+@@ -404,6 +404,17 @@
  	return nil
  end
  
@@ -18,7 +18,7 @@
  -- Arrival: at the dest (and paid, or free) -> arrived / done.
  local function arrive(r)
  	if r.voucherTaken and type(W.Raincheck) == "table" and type(W.Raincheck.Used) == "function" then
-@@ -437,7 +448,7 @@
+@@ -452,7 +463,7 @@
  local function heardAccept(addr, key, f)
  	local id = rideId(f[1])
  	if not id then return end
@@ -27,7 +27,7 @@
  	local w = W.ride
  	if not r and w and w.noAddon and w.state == "requesting" and w.driverKey == key then
  		-- our request went by chat only: the driver's ride id is the one to use
-@@ -494,9 +505,15 @@
+@@ -509,9 +520,15 @@
  
  -- S: rideId, stage
  local function heardStage(key, f)
@@ -45,7 +45,7 @@
  	r.stage = stage
  	r.heardAt = now()
  	-- 2.1: whom to pay (the summoner who casts), shown as "Pay Bea"
-@@ -525,9 +542,11 @@
+@@ -540,9 +557,11 @@
  -- every 60 s as a keep-alive: a repeat of the place the ride already has leaves a running countdown alone
  -- (r.heardAt still renews). Fires "RIDE".
  local function heardQueue(key, f)
@@ -59,7 +59,7 @@
  	local place = clamp(position, 1, 40)
  	local same = r.position == place and r.etaAt
  	r.position = place
-@@ -652,7 +671,10 @@
+@@ -669,7 +688,10 @@
  		booking.movedOn[key] = nil
  	end
  	local r = W.ride
@@ -71,7 +71,7 @@
  	local fromDriver = key ~= nil and key == r.driverKey
  	-- already invited (the driver's S "invited" came before the game's box, or a re-invite):
  	-- the driver's own invite still counts; anyone else's only if no inviter is known yet
-@@ -686,7 +708,10 @@
+@@ -710,7 +732,10 @@
  -- The summon is up: from any of the driver's Warlocks.
  W.On("CONFIRM_SUMMON", function()
  	local r = W.ride

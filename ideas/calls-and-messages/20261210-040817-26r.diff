@@ -1,6 +1,6 @@
 --- a/Wuber/Drive/Core.lua
 +++ b/Wuber/Drive/Core.lua
-@@ -447,10 +447,19 @@
+@@ -448,10 +448,19 @@
  	return nil
  end
  
@@ -21,7 +21,7 @@
  end
  
  function DR.IsWarlock() return DR.Class() == "WARLOCK" end
-@@ -1367,6 +1376,7 @@
+@@ -1419,6 +1428,7 @@
  DR.on = false
  
  W.OnLogin(function()
