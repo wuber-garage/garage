@@ -1,0 +1,11 @@
+--- a/Wuber/UI/Settings/Rows.lua
++++ b/Wuber/UI/Settings/Rows.lua
+@@ -1006,7 +1006,7 @@
+ 	dy = section(drive, dy, W.L["Driving: inviting"])
+ 	-- (2.3.2) off by default; turning it on asks first (DR.SetAutoPublic's warning),
+ 	-- so the switch stays off until Yes, and Cancel leaves it off
+-	dy = toggleRow(drive, dy, "drive.autoPublic", W.L["Invite public chat riders"], W.L["Public chat channels you read, not whispers."],
++	dy = toggleRow(drive, dy, "drive.autoPublic", W.L["Invite public chat riders"], W.L["Not whispers."],
+ 		W.L["On: invites riders in the public chat channels you read (see Chat channels) who name your place. Wuber can misread chat, so it asks you once when you switch this on. Off: click a name to invite."],
+ 		function() return dopts().autoPublic == true end,
+ 		function(on, t)

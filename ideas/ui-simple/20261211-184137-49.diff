@@ -1,0 +1,11 @@
+--- a/Wuber/UI/Driver/Customers.lua
++++ b/Wuber/UI/Driver/Customers.lua
+@@ -862,7 +862,7 @@
+ 	local s = Screen(parent, W.L["Customers"])
+ 	st.screens.customers = s
+ 	local c = s.content
+-	s.search = T.Field(c, INNER, 32, { max = 40, placeholder = W.L["Search by name"], onChange = function() s.update() end })
++	s.search = T.Field(c, INNER, 32, { max = 40, placeholder = W.L["Search"], onChange = function() s.update() end })
+ 	s.search:SetPoint("TOPLEFT", c, "TOPLEFT", PAD, -4)
+ 	T.Tip(s.search.edit, W.L["Search"], W.L["Type part of a name."])
+ 	s.empty = para(c, "sub", "muted", INNER - 8)

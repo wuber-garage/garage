@@ -1,0 +1,15 @@
+--- a/Wuber/UI/Rider/ListBar.lua
++++ b/Wuber/UI/Rider/ListBar.lua
+@@ -38,9 +38,9 @@
+ 
+ -- The words (drafts for the maintainer; every one is listed in the pull request).
+ local WORDS = W.LWords(function() return {
+-	sortPrice = W.L["Sort: Price"],
+-	sortReady = W.L["Sort: Ready now"],
+-	sortBest = W.L["Sort: Best"],
++	sortPrice = W.L["Price"],
++	sortReady = W.L["Ready now"],
++	sortBest = W.L["Best"],
+ 	free = W.L["Free only"],
+ 	line = W.L["Drivers set their own price and note. Wuber can't check them."],
+ 	recent = W.L["Seen in the last 48 hours:"],

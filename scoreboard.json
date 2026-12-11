@@ -1,5 +1,5 @@
 {
- "tries": 32,
+ "tries": 40,
  "kept": 0,
  "history": [
   {
@@ -4516,6 +4516,125 @@
     }
    },
    "when": "2026-12-11 18:39 UTC"
+  },
+  {
+   "id": "20261211-184105-53",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Rows.lua",
+   "idea": "Shorten the returning-rider chip in `paintAgain` from `\"%s ride with you\"` (4 words, e.g. \"3rd ride with you\") to `\"%s ride\"` (2 words, e.g. \"3rd ride\").",
+   "result": "reject",
+   "why": "this change was tried before",
+   "scores": {},
+   "when": "2026-12-11 18:41 UTC"
+  },
+  {
+   "id": "20261211-184112-51",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Rider/WorldMap.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-11 18:41 UTC"
+  },
+  {
+   "id": "20261211-184119-52",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Rider/ListBar.lua",
+   "idea": "Drop the \"Sort: \" prefix from the sort chip labels (`WORDS.sortPrice`, `WORDS.sortReady`, `WORDS.sortBest`), shortening \"Sort: Price\" (2 words) to \"Price\" (1 word), \"Sort: Ready now\" (3 words) to \"Rea",
+   "result": "reject",
+   "why": "own tests differ: {'passed': 222, 'failed': 11, 'pending': 0, 'skipped': 82}, untouched {'passed': 233, 'failed': 0, 'pending': 0, 'skipped': 82}",
+   "scores": {},
+   "when": "2026-12-11 19:19 UTC"
+  },
+  {
+   "id": "20261211-184128-55",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Settings/Rows.lua",
+   "idea": "Shorten the sub-line under the \"Invite public chat riders\" toggle from \"Public chat channels you read, not whispers.\" (7 words) to \"Not whispers.\" (2 words), leaving the channel details in its tooltip",
+   "result": "reject",
+   "why": "own tests differ: {'passed': 241, 'failed': 2, 'pending': 0, 'skipped': 82}, untouched {'passed': 243, 'failed': 0, 'pending': 0, 'skipped': 82}",
+   "scores": {},
+   "when": "2026-12-11 19:19 UTC"
+  },
+  {
+   "id": "20261211-184131-50",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Rider/Confirm.lua",
+   "idea": "Shorten the portal-clicking sub-line in the \"About this driver\" card from \"Their crew clicks the portal\" (5 words) / \"Bring friends to click the portal\" (6 words) to \"Crew clicks portal\" (3 words) / \"",
+   "result": "promising",
+   "why": "words 27821 -> 27797 (-24 on 12 screens)",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 142,
+     "variant": 142
+    },
+    "words_total": {
+     "untouched": 27821,
+     "variant": 27797
+    }
+   },
+   "when": "2026-12-11 19:19 UTC"
+  },
+  {
+   "id": "20261211-184136-54",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Build.lua",
+   "idea": "Shorten the Warlock welcome screen subtitle from \"Riders find you on the map and in chat. Wuber invites them, whispers and reads the trade: you press one big button.\" (22 words) to \"Riders find you. W",
+   "result": "reject",
+   "why": "words 27821 -> 27821: not 1 fewer",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 142,
+     "variant": 142
+    },
+    "words_total": {
+     "untouched": 27821,
+     "variant": 27821
+    }
+   },
+   "when": "2026-12-11 19:19 UTC"
+  },
+  {
+   "id": "20261211-184137-49",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Customers.lua",
+   "idea": "Shorten the Customers search box placeholder (its tooltip already says \"Type part of a name.\"): \"Search by name\" -> \"Search\".",
+   "result": "reject",
+   "why": "own tests differ: {'passed': 239, 'failed': 4, 'pending': 0, 'skipped': 82}, untouched {'passed': 243, 'failed': 0, 'pending': 0, 'skipped': 82}",
+   "scores": {},
+   "when": "2026-12-11 19:19 UTC"
+  },
+  {
+   "id": "20261211-184201-56",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Rider/Home.lua",
+   "idea": "Shorten the Home driver-list heading from \"Drivers online\" (2 words) to \"Drivers\" (1 word), removing the repetition with the \"online\" count beside it and the contradiction with \"No drivers online\" bel",
+   "result": "promising",
+   "why": "words 27821 -> 27749 (-72 on 72 screens)",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 142,
+     "variant": 142
+    },
+    "words_total": {
+     "untouched": 27821,
+     "variant": 27749
+    }
+   },
+   "when": "2026-12-11 19:19 UTC"
   }
  ],
  "goal": "ui-simple",
