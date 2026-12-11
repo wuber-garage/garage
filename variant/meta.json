@@ -1,0 +1,8 @@
+{
+ "id": "20261210-023903-3-v46a23e0-1",
+ "goal": "memory",
+ "file": "Wuber/Drive/Places.lua",
+ "idea": "Reuse a single bounded `MINE_KW` table in `DR.PublicWant` and avoid fallback `{}` tables when `DR.opts()` or `o.keywords` is absent, eliminating 1\u20133 table allocations on every public chat line.",
+ "added_so_far": 0,
+ "retest": true
+}
