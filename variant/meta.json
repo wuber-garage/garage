@@ -1,0 +1,8 @@
+{
+ "id": "20261210-044451-37-v46a23e0-1",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Core/Runtime.lua",
+ "idea": "Cache W.InGroup() after login and invalidate on group/world/login events (and accept/leave actions) to avoid repeated IsInGroup and W.Plain calls.",
+ "added_so_far": 0,
+ "retest": true
+}
