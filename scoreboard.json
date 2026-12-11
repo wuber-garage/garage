@@ -3303,6 +3303,29 @@
     }
    },
    "when": "2026-12-11 01:06 UTC"
+  },
+  {
+   "id": "20261210-162543-s5-r2",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Rows.lua",
+   "idea": "repair of 20261210-162543-s5: Preserve the 4th alpha component returned by T.RGB in cached SetTextColor/SetVertexColor calls and re-run r.name:SetText when the name width changes so T.Fit stays exact ",
+   "result": "reject",
+   "why": "suite part 6: what players see differs",
+   "scores": {
+    "calls_driver": {
+     "untouched": 570572.5,
+     "variant": 546995.9
+    },
+    "calls_rider": {
+     "untouched": 346446.0,
+     "variant": 334024.9
+    },
+    "msg_bytes": {
+     "untouched": 309.6,
+     "variant": 309.6
+    }
+   },
+   "when": "2026-12-11 01:24 UTC"
   }
  ],
  "goal": "desync",
