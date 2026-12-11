@@ -1,0 +1,7 @@
+{
+ "id": "20261211-000644-s5",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Map/Map.lua",
+ "idea": "stack of 20261210-040927-29 + 20261210-051033-41 + 20261210-065817-65: Cache the \"Wuber only\" pill's fixed size and short-circuit `WindowCoversPillHome` edge checks, track hover tag and corner button ",
+ "added_so_far": 0
+}
