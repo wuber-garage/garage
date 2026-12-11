@@ -4,6 +4,7 @@ Goal desync: 36 tries, 0 kept. Goal memory before it: 13 tries, 1 kept. Goal cal
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-11 08:37 UTC | calls-and-messages | Wuber/Drive/Core.lua | rejected | calls_driver 657562.7, 630146.1; calls_rider 387243.5, 362826.5; msg_bytes 302.0, 302.0 | Cache the player's class in DR.Class() after login (keyed on UnitClass and W.myKey, and cleared on login) to avoid repeated UnitClass("player") calls. | suite part 12: what players see differs |
 | 2026-12-11 08:22 UTC | calls-and-messages | Wuber/UI/Driver/Rows.lua | promising | calls_driver 657562.7, 637829.9; calls_rider 387243.5, 376781.9; msg_bytes 302.0, 302.0 | repair of 20261210-073349-72: Set r.what to the first form before layRow so T.TextWidth measures the actual text, return whatW and need from layRow to skip redu | calls_driver 657562.7 -> 637829.9 a minute |
 | 2026-12-11 08:11 UTC | calls-and-messages | Wuber/UI/Driver/Rows.lua | rejected | calls_driver 657562.7, 613887.7; calls_rider 387243.5, 356174.7; msg_bytes 302.0, 302.0 | Pre-check candidate status forms against r.what's width with T.TextWidth in pickWhat (and pass the first form's text to layRow) so D.PaintRow and D.PaintRaidRow | suite part 2: what players see differs |
 | 2026-12-11 07:56 UTC | desync | Wuber/Net/Rides.lua | rejected |  | none | none: the helper found nothing to change |

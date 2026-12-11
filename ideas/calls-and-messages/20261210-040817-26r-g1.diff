@@ -1,0 +1,31 @@
+--- a/Wuber/Drive/Core.lua
++++ b/Wuber/Drive/Core.lua
+@@ -447,10 +447,19 @@
+ 	return nil
+ end
+ 
++local classReady, classCache, classFn, classKey = false, nil, nil, nil
++
+ function DR.Class()
+ 	if type(UnitClass) ~= "function" then return nil end
++	if classReady and classCache ~= nil and UnitClass == classFn and W.myKey == classKey then
++		return classCache
++	end
+ 	local ok, _, file = pcall(UnitClass, "player")
+-	return ok and str(file) or nil
++	local res = ok and str(file) or nil
++	if classReady and res ~= nil then
++		classCache, classFn, classKey = res, UnitClass, W.myKey
++	end
++	return res
+ end
+ 
+ function DR.IsWarlock() return DR.Class() == "WARLOCK" end
+@@ -1367,6 +1376,7 @@
+ DR.on = false
+ 
+ W.OnLogin(function()
++	classReady, classCache, classFn, classKey = true, nil, nil, nil
+ 	DR.InitDB()
+ 	rrLock = rrDriving()
+ 	DR.char()
