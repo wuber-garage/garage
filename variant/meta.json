@@ -1,0 +1,7 @@
+{
+ "id": "20261211-012600-s2",
+ "goal": "memory",
+ "file": "Wuber/Drive/Places.lua",
+ "idea": "stack of 20261210-024050-5 + 20261210-023825-2 + 20261210-023903-3: Reuse bounded `PUB_WORDS` and `MINE_KW` tables (avoiding duplicate `gmatch` passes and fallback `{}` tables) in `DR.PublicWant`, and",
+ "added_so_far": 0
+}
