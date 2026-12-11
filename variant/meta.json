@@ -1,0 +1,7 @@
+{
+ "id": "20261211-173212-44",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Rider/Home.lua",
+ "idea": "Shorten the empty-state explanation sub-line from \"Drivers show up here the moment they go online. Fares from %s.\" (12 words) to \"Drivers appear once online. Fares from %s.\" (7 words).",
+ "added_so_far": 0
+}
