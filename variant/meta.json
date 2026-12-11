@@ -1,0 +1,7 @@
+{
+ "id": "20261211-203636-71",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Driver/Messages.lua",
+ "idea": "Hide the redundant list sub-line \"to the first rider waiting in your line\" (8 words -> 0 words) on the \"You're next\" row while keeping it in the row's tooltip and editor header, matching \"Thanks for t",
+ "added_so_far": 0
+}
