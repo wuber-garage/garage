@@ -1,7 +1,7 @@
 --- a/Wuber/Core/Runtime.lua
 +++ b/Wuber/Core/Runtime.lua
-@@ -390,8 +390,25 @@
- 	return type(InCombatLockdown) == "function" and W.Plain(InCombatLockdown()) == true
+@@ -422,12 +422,35 @@
+ 	return v
  end
  
 +local inGroup, inGroupFn
@@ -13,24 +13,37 @@
 +W.On("PLAYER_LOGIN", clearInGroup)
 +
  function W.InGroup()
--	if type(IsInGroup) == "function" then return W.Plain(IsInGroup()) == true end
 +	local fn = type(IsInGroup) == "function" and IsInGroup or nil
 +	if W.loggedIn and inGroup ~= nil and fn and fn == inGroupFn then
 +		return inGroup
 +	end
 +	if fn then
++		if not W.loggedIn and cacheDepth > 0 and inGroupCache ~= nil then return inGroupCache end
 +		local res = W.Plain(fn()) == true
-+		if W.loggedIn then inGroup, inGroupFn = res, fn else inGroup = nil end
++		if W.loggedIn then
++			inGroup, inGroupFn = res, fn
++		else
++			inGroup = nil
++			if cacheDepth > 0 then inGroupCache = res end
++		end
 +		return res
 +	end
 +	inGroup, inGroupFn = nil, nil
- 	return (W.Num(GetNumGroupMembers and GetNumGroupMembers()) or 0) > 0
+ 	if cacheDepth > 0 and inGroupCache ~= nil then return inGroupCache end
+-	local v = type(IsInGroup) == "function" and (W.Plain(IsInGroup()) == true)
+-		or type(IsInGroup) ~= "function" and ((W.Num(GetNumGroupMembers and GetNumGroupMembers()) or 0) > 0)
+-	if cacheDepth > 0 then inGroupCache = v end
+-	return v
++	local res = (W.Num(GetNumGroupMembers and GetNumGroupMembers()) or 0) > 0
++	if cacheDepth > 0 then inGroupCache = res end
++	return res
  end
  
-@@ -473,6 +490,7 @@
- 	guard = g
+ -- Runs fn now, or as soon as combat ends (secure frames can't change during combat).
+@@ -512,6 +535,7 @@
  	local ok, result = pcall(fn, ...)
  	guard = nil
+ 	if cacheDepth > 0 then clearCache() end
 +	if cap == "accept" or cap == "leave" then inGroup = nil end
  	lastTry = { cap = cap, at = W.Now() }
  	if g.blocked then

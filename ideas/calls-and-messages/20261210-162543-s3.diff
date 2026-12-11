@@ -1,6 +1,6 @@
 --- a/Wuber/Theme/Tokens.lua
 +++ b/Wuber/Theme/Tokens.lua
-@@ -442,21 +442,25 @@
+@@ -445,21 +445,25 @@
  -- the width a label has: its anchors' (two or more points), else the width it was given (2.6.0: no per-label spare; a
  -- word the game draws wider than measured is fixed by the game's own answer, realFit below)
  local function roomOf(fs)
@@ -40,7 +40,7 @@
  	end
  	local r = fs.wuberRoom
  	if r and r > 0 then return r end
-@@ -602,6 +606,8 @@
+@@ -605,6 +609,8 @@
  end
  -- the room around the words: from the label's own left and right points on the frame (a site may move them), else box.pad
  function Box.pad(fs, box)
@@ -49,7 +49,7 @@
  	local l, r
  	for i = 1, tonumber(Try(fs, "GetNumPoints")) or 0 do
  		local p, rel, _, x = Try(fs, "GetPoint", i)
-@@ -611,6 +617,7 @@
+@@ -614,6 +620,7 @@
  		end
  	end
  	if l and r then box.pad = math.max(0, l - r) end
@@ -57,7 +57,7 @@
  	return box.pad
  end
  -- steps 2 and 3: the box takes the width its words need (min..max), then the lines and, if tall, the height
-@@ -712,6 +719,7 @@
+@@ -719,6 +726,7 @@
  	box.minH = box.minH or tonumber((Try(frame, "GetHeight"))) or 0
  	box.max = tonumber(opts.max)
  	box.pad = tonumber(opts.pad) or box.pad or box.minH
@@ -65,7 +65,7 @@
  	box.lines = tonumber(opts.lines) or box.lines or 1
  	box.tall = opts.tall and true or nil
  	box.onGrow = opts.onGrow
-@@ -889,7 +897,7 @@
+@@ -912,7 +920,7 @@
  	end
  	local text = fs.wuberText or ""
  	local base, weight = fs.wuberBase, fs.wuberWeight
@@ -74,7 +74,7 @@
  	local px, wrap = base, false
  	-- (2.4 fix round 3, stage A) a label allowed more lines (T.Lines, or SetMaxLines of 2 or more) wraps first,
  	-- at full size; it shrinks only when its lines still do not hold the text, and then only as far as they do
-@@ -998,6 +1006,22 @@
+@@ -1037,6 +1045,22 @@
  			self.wuberRoom = tonumber(w)
  			T.Fit(self)
  		end
@@ -97,7 +97,7 @@
  	end
  	return fs
  end
-@@ -1114,15 +1138,20 @@
+@@ -1153,15 +1177,20 @@
  Slice.__index = Slice
  function Slice:SetColor(c, alpha)
  	local r, g, b, a = T.RGB(c, alpha)
@@ -122,7 +122,7 @@
  	for _, t in pairs(self.parts) do t:SetAlpha(a) end
  end
  
-@@ -1204,21 +1233,27 @@
+@@ -1243,21 +1272,27 @@
  Pill3.__index = Pill3
  local function pillShow(self)
  	local on = not self.hidden
@@ -155,7 +155,7 @@
  	local capsule = h <= T.CORNER.round
  	if not capsule and not self.rect then
  		self.rect = T.NineSlice(self.frame, "rounded", T.CORNER.radius, 0.25, self.layer, self.sub)
-@@ -1230,6 +1265,7 @@
+@@ -1269,6 +1304,7 @@
  	end
  end
  function Pill3:SetShown(shown)

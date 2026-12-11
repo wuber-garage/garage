@@ -1,6 +1,6 @@
 --- a/Wuber/Theme/Tokens.lua
 +++ b/Wuber/Theme/Tokens.lua
-@@ -1114,15 +1114,22 @@
+@@ -1153,15 +1153,22 @@
  Slice.__index = Slice
  function Slice:SetColor(c, alpha)
  	local r, g, b, a = T.RGB(c, alpha)
@@ -25,7 +25,7 @@
  	for _, t in pairs(self.parts) do t:SetAlpha(a) end
  end
  
-@@ -1204,21 +1211,33 @@
+@@ -1243,21 +1250,33 @@
  Pill3.__index = Pill3
  local function pillShow(self)
  	local on = not self.hidden
@@ -64,7 +64,7 @@
  	local capsule = h <= T.CORNER.round
  	if not capsule and not self.rect then
  		self.rect = T.NineSlice(self.frame, "rounded", T.CORNER.radius, 0.25, self.layer, self.sub)
-@@ -1230,7 +1249,9 @@
+@@ -1269,7 +1288,9 @@
  	end
  end
  function Pill3:SetShown(shown)

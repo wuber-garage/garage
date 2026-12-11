@@ -1,6 +1,6 @@
 --- a/Wuber/Theme/Tokens.lua
 +++ b/Wuber/Theme/Tokens.lua
-@@ -360,7 +360,10 @@
+@@ -363,7 +363,10 @@
  	-- remembered for fitting: the size asked for (base) and the size drawn now
  	if type(fs) == "table" then
  		fs.wuberPx, fs.wuberWeight = px, weight or "medium"
@@ -12,7 +12,7 @@
  		T.allText[fs] = true
  	end
  	-- Arial Narrow runs small next to Inter: a touch larger keeps the layout
-@@ -968,34 +971,57 @@
+@@ -1007,34 +1010,57 @@
  	Try(fs, "SetJustifyV", "MIDDLE")
  	Try(fs, "SetWordWrap", false)
  	local setText, setWidth, setWrap, setMax = fs.SetText, fs.SetWidth, fs.SetWordWrap, fs.SetMaxLines
