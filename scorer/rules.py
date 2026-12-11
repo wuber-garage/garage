@@ -137,6 +137,8 @@ def check_rules(old_text, new_text, added_so_far, rules):
     old_t, new_t = _tokens(old_text), _tokens(new_text)
     if old_t == new_t:
         refuse("only comments or spacing changed")
+    if not rules.get("no_new_or_changed_player_text", True):
+        return lines  # (a visible goal) its own rule on texts: scorer/words.py text_rule
     old_keys, old_sent = _player_texts(old_t)
     new_keys, new_sent = _player_texts(new_t)
     fresh = sorted((new_keys - old_keys) | (new_sent - old_sent))

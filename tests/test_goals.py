@@ -71,9 +71,57 @@ def test_goal_2_has_its_own_prompt_page_and_rules():
     assert calls["guards"]["suite"] and calls["guards"]["seen_by_players"]
 
 
-def test_goal_3_is_ready_and_goal_4_waits():
+def test_goal_3_is_ready_goal_4_is_skipped_and_goal_5_is_ready():
     g = real_goals()
-    assert by_id(g, "desync")["state"] == "ready" and by_id(g, "feature")["state"] == "waiting"
+    assert by_id(g, "desync")["state"] == "ready" and by_id(g, "feature")["state"] == "skipped"
+    assert "the maintainer" in by_id(g, "feature")["why"]
+    ui = by_id(g, "ui-simple")
+    assert ui["state"] == "ready" and ui["kind"] == "visible" and ui["scorer"] == "words" and ui["prompt"] == "prompt-ui.md"
+    assert ui["trial"]["move_on_after_rejects_in_a_row"] == 50
+
+
+def test_goal_5_files_are_allowed_files_with_their_own_tests_and_the_gate():
+    ui = by_id(real_goals(), "ui-simple")
+    paths = [f["path"] for f in ui["files"]]
+    assert 6 <= len(paths) <= 12 and len(set(paths)) == len(paths)
+    never = [n for n in ui["never_files"] if n.startswith("Wuber/")]
+    for f in ui["files"]:
+        assert f["own_tests"]["kind"] == "files" and f["own_tests"]["value"]
+        assert f["words_on_tour"] > 0
+        for n in never:
+            assert not (f["path"] == n or (n.endswith("/**") and f["path"].startswith(n[:-2]))), f["path"]
+    assert "buttons/" in ui["gate_tests"]["value"] and "locale/locale_test" in ui["gate_tests"]["value"]
+    assert ui["diff_rules"]["no_new_or_changed_player_text"] is False
+    assert ui["keep_if"]["words_lower_by"] >= 1
+
+
+def test_goal_5_has_its_own_prompt_page():
+    ui = by_id(real_goals(), "ui-simple")
+    with open(os.path.join(HERE, ui["prompt"]), encoding="utf-8") as fh:
+        page = fh.read()
+    for words in ("one", "Never remove a function", "Never change behaviour", "only get shorter", "IDEA: none",
+                  "<<<<<<< OLD", "tooltip", "Lua 5.1"):
+        assert words.lower() in page.lower(), words
+
+
+def test_a_skipped_goal_is_passed_over_like_a_done_one():
+    g = copy.deepcopy(real_goals())
+    for x in g["goals"][1:3]:
+        x["state"] = "done"
+    goal, entry = loop.next_target(g, loop.fresh_state())
+    assert goal["id"] == "ui-simple" and entry["path"] == goal["files"][0]["path"]
+
+
+def test_a_skipped_goal_before_a_waiting_one_still_says_the_waiting_one_needs_building():
+    g = copy.deepcopy(real_goals())
+    by_id(g, "ui-simple")["state"] = "waiting"
+    state = loop.fresh_state()
+    loop.next_target(g, state)
+    state["rejects_in_a_row"] = 50
+    loop.next_target(g, state)  # goal 2 used up: on to goal 3
+    state["rejects_in_a_row"] = 50
+    with pytest.raises(loop.Stop, match=r"goal 3 \(desync\) used up, goal 5 \(ui-simple\) needs building"):
+        loop.next_target(g, state)
 
 
 def desync_waiting():
@@ -138,15 +186,45 @@ def test_a_used_up_goal_before_a_waiting_one_says_it_needs_building():
         loop.next_target(g, state)
 
 
-def test_with_the_real_goals_a_used_up_goal_2_moves_on_to_goal_3():
+def test_with_the_real_goals_a_used_up_goal_2_moves_on_to_goal_3_and_then_past_goal_4_to_goal_5():
     state = loop.fresh_state()
     loop.next_target(real_goals(), state)
     state["rejects_in_a_row"] = 50
     goal, entry = loop.next_target(real_goals(), state)
     assert goal["id"] == "desync" and entry["path"] == goal["files"][0]["path"]
     state["rejects_in_a_row"] = 50
-    with pytest.raises(loop.Stop, match=r"goal 3 \(desync\) used up, goal 4 \(feature\) needs building"):
+    goal, entry = loop.next_target(real_goals(), state)
+    assert goal["id"] == "ui-simple" and entry["path"] == goal["files"][0]["path"]
+    assert "feature" not in state["exhausted"]
+    state["rejects_in_a_row"] = 50
+    with pytest.raises(loop.Stop, match=r"goal 5 \(ui-simple\) used up and no ready goal is left"):
         loop.next_target(real_goals(), state)
+
+
+def test_the_live_state_moves_on_to_goal_5():
+    """The loop's state as it stopped on 11 Dec 2026 (goals 2 and 3 used up): the next try is goal 5's."""
+    state = loop.fresh_state()
+    state["goal"] = "desync"
+    state["exhausted"] = {"calls-and-messages": {"why": "every file"}, "desync": {"why": "every file"}}
+    goal, entry = loop.next_target(real_goals(), state)
+    assert goal["id"] == "ui-simple" and state["goal"] == "ui-simple"
+    assert state["past_goals"]["desync"]["tries"] == 0
+
+
+def test_goal_5_prompt_names_the_screens_and_the_files_texts(tmp_path):
+    src = tmp_path / "src"
+    (src / "Wuber").mkdir(parents=True)
+    (src / "Wuber" / "a.lua").write_text('local t = W.L["Nobody there? Wait a minute."]\n')
+    d, _ = driver(tmp_path)
+    d.cfg["source_tree"] = str(src)
+    base = {"words_total": 100, "screens": 2, "screens_over_budget": 1, "shots": {"a/folded": 80, "b/folded": 20},
+            "budgets": {"a/folded": [70, "Working"], "b/folded": [70, "Working"]},
+            "hot": {"Wuber/a.lua": ["- this file's texts show 5 words over 1 of the tour's 2 screens"]}}
+    prompt, _ = d.make_prompt({"path": "Wuber/a.lua"}, loop.fresh_state(), by_id(real_goals(), "ui-simple"), base)
+    assert "shows fewer words" in prompt and "the words players see" in prompt
+    assert "- 100 words over 2 screens" in prompt and "a/folded 80 of 70" in prompt
+    assert "5 words over 1 of the tour's 2 screens" in prompt
+    assert prompt.index("100 words") < prompt.index("The file as it is now")
 
 
 def test_the_loop_stops_only_when_no_ready_goal_is_left():

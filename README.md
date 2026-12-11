@@ -25,9 +25,15 @@ none except fewer broken rides).
 Goals, in order: memory (done); fewer game calls and messages (used up, `scorer/calls.py` and `scorer/calls.lua`);
 desync: fewer rides that end badly when addon messages are lost, doubled, late or out of order, or a player reloads or
 logs out mid-ride (running, `scorer/desync.py` and `scorer/desync.lua`: whole rides in Wuber's own fake game with a
-seeded fault mix, scored by bad sessions per 1,000); one feature; UI proposals. A goal that uses up its trial (50 rejects
-in a row) is marked used up and the loop moves on to the next ready goal; it stops when none is left. The later goals
-wait for their tools.
+seeded fault mix, scored by bad sessions per 1,000); one feature (skipped: the maintainer builds it in the release run);
+UI proposals (`scorer/words.py` and `scorer/words.lua`: fewer words on every screen of Wuber Lab's photo tour, every
+screen weighing the same, by Wuber's own word rule in `tools/layout-check.lua --words`; the whole layout check in every
+window, size and language, the button and probe gates and the whole suite must stay clean). A goal that uses up its
+trial (50 rejects in a row) is marked used up and the loop moves on to the next ready goal; it stops when none is left.
+
+Goal 5 changes what players see, so its kept changes are PROPOSALS only: each gets a page in `proposals/` (the texts
+before and after on every screen that changed) and a line in [PROPOSALS-UI.md](PROPOSALS-UI.md) for the maintainer's
+batch look. Nothing reaches Wuber without that look.
 
 Setting it up: [SETUP.md](SETUP.md).
 

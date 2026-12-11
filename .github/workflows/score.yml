@@ -1,7 +1,9 @@
 # Tests and scores. The branch says what to do; free standard ubuntu-latest runners only, public repository, no secrets.
 #   base/<name>    one job: measure the untouched tree (the driver caches the result per Wuber commit)
 #   variant/<id>   one job: cheap checks, measure the change, compare with the cached measurement (variant/base.json)
-#   suite/<id>     the whole suite (24 jobs and 1 score job), only for the best change whose numbers won
+#   suite/<id>     the whole suite (24 jobs and 1 score job), only for the best change whose numbers won; for a visible
+#                  goal (goal 5, ui-simple) also the whole layout check in 6 parts, both trees (the layout jobs of any
+#                  other goal say "not needed" and stop after a few seconds)
 name: score
 on:
   push:
@@ -93,8 +95,50 @@ jobs:
           path: out/suite-${{ matrix.group }}.json
           retention-days: 7
           if-no-files-found: warn
+  layout:
+    if: ${{ startsWith(github.ref_name, 'suite/') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [w2662, w1920, w3840, extra, lang-a, lang-b]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - id: kind  # only a visible goal needs the whole layout check
+        run: python3 -c "import json; m = json.load(open('variant/meta.json')); g = next(x for x in json.load(open('goals.json'))['goals'] if x['id'] == m['goal']); print('visible=' + ('true' if g.get('kind') == 'visible' else 'false'))" >> "$GITHUB_OUTPUT"
+      - id: pin
+        if: steps.kind.outputs.visible == 'true'
+        run: python3 -c "import json; print('commit=' + json.load(open('goals.json'))['wuber_commit'])" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        if: steps.kind.outputs.visible == 'true'
+        with:
+          repository: WuberAddon/wuber
+          ref: ${{ steps.pin.outputs.commit }}
+          path: wuber
+          persist-credentials: false
+      - name: Install Lua 5.1 (with retry)
+        if: steps.kind.outputs.visible == 'true'
+        run: |
+          for i in 1 2 3 4 5; do
+            sudo apt-get update && sudo apt-get install -y --no-install-recommends lua5.1 && break
+            echo "install failed, try $i"; sleep $((i * 15))
+          done
+          lua5.1 -v
+      - if: steps.kind.outputs.visible == 'true'
+        run: python3 -m scorer.ci trees
+      - run: python3 -m scorer.ci layout ${{ matrix.part }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: part-layout-${{ matrix.part }}
+          path: out/layout-${{ matrix.part }}.json
+          retention-days: 7
+          if-no-files-found: warn
   score:
-    needs: suite
+    needs: [suite, layout]
     if: ${{ always() && startsWith(github.ref_name, 'suite/') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5

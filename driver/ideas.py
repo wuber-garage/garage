@@ -75,8 +75,13 @@ def kind_of(why, scores):
     if why.startswith("own tests differ") or (why.startswith("suite part ") and "broken:" not in why):
         return "failed_tests"
     if improved(scores):
-        return "failed_guard" if " rose " in why else "under_bar"
+        return "failed_guard" if " rose " in why or any(w in why for w in GUARD_WORDS) else "under_bar"
     return None
+
+
+# (goal 5, ui-simple) rejects of a change with fewer words that broke a guard (scorer/words.py, scorer/ci.py layout)
+GUARD_WORDS = ("new layout problem", "layout check could not run", "the language check fails", "a screen of the tour is gone",
+               "newly over its word budget", "shows more words", "the layout check did not finish")
 
 
 def deferred(kind):

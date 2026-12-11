@@ -5,6 +5,7 @@
   python -m scorer.ci measure base|variant       two measurements and one 30-minute run
   python -m scorer.ci numbers                    do the numbers beat variant/base.json (the cached measurement)?
   python -m scorer.ci suite GROUP GROUPS         the whole suite's parts for one runner, both trees
+  python -m scorer.ci layout PART                (a visible goal's suite stage) one part of the whole layout check, both trees
   python -m scorer.ci score                      out/score.json
 
 The branch says what a run does: base/<name> measures the untouched tree; variant/<id> checks and measures one
@@ -17,7 +18,7 @@ import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
-from . import calls, desync, measure, rules
+from . import calls, desync, measure, rules, words
 
 OUT = "out"
 PARTS_PER_GROUP = 2
@@ -62,6 +63,12 @@ def trees():
             shutil.copyfile(winner, os.path.join(tree, rel))
     if os.path.exists(os.path.join("variant", rel)):  # a base/ run has no change
         shutil.copyfile(os.path.join("variant", rel), os.path.join("work", "variant", rel))
+        goal = goal_and_meta()[0]
+        if uses_words(goal):
+            # a shortened English text is a new key: the nine language files get it untranslated (shown in English
+            # until Wuber's own translation step), as tools/i18n/i18n.lua sync would write it
+            new = words.sync_new_keys(os.path.join("work", "base"), os.path.join("work", "variant"))
+            print("new English keys, added untranslated to the language files: %d" % len(new))
 
 
 def run(cmd, tree, timeout_s=900, extra=None):
@@ -103,6 +110,10 @@ def cheap():
         if meta.get("retest"):  # a kept file moved onto a new release may hold several kept changes
             limits = dict(limits, max_added_lines_net_per_try=limits["max_added_lines_net_per_file_per_run"])
         rules.check_rules(old, new, int(meta.get("added_so_far", 0)), limits)
+        if uses_words(goal):
+            why = words.text_rule(old, new)
+            if why:
+                raise rules.Refused(why)
     except rules.Refused as e:
         return result(False, "rules: %s" % e)
     variant = os.path.join("work", "variant")
@@ -113,8 +124,12 @@ def cheap():
     if code:
         return result(False, "check.lua failed: " + out.strip()[-600:])
     counts, fails = {}, {}
+    files = entry["own_tests"]["value"]
+    gate = (goal.get("gate_tests") or {}).get("value")
+    if gate:  # (a visible goal) the button and probe gates and the language tests, beside the file's own tests
+        files = ",".join(dict.fromkeys(files.split(",") + gate.split(",")))
     for name in ("base", "variant"):
-        code, out = run([measure.LUA, "tests/run.lua", "--files=" + entry["own_tests"]["value"]], os.path.join("work", name), 600)
+        code, out = run([measure.LUA, "tests/run.lua", "--files=" + files], os.path.join("work", name), 1500 if gate else 600)
         counts[name] = rules._counts(out)
         fails[name] = failure_lines(out, 50)
         if name == "base" and (code or not counts[name] or not counts[name]["passed"]):
@@ -136,9 +151,32 @@ def uses_desync(goal):
     return goal.get("scorer") == "desync"
 
 
+def uses_words(goal):
+    """Goal 5 is scored by scorer/words.py (the words on every screen of the Lab's photo tour)."""
+    return goal.get("scorer") == "words"
+
+
+def visible(goal):
+    """A visible goal changes what players see on purpose: its suite stage compares test counts, not the transcript,
+    and runs the whole layout check."""
+    return goal.get("kind") == "visible"
+
+
 def measure_tree(name):
     tree = os.path.join("work", name)
     goal, meta, _ = goal_and_meta()
+    if uses_words(goal):
+        if name == "base":
+            # a base run also says, for every file of the goal, which words it shows (for the coding agent's page)
+            save("measure-base.json", words.measure_tree(tree, [f["path"] for f in goal.get("files", [])]))
+            return
+        # the untouched tree is measured again beside the change (the same runner)
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            here = pool.submit(words.measure_tree, os.path.join("work", "base"))
+            mine = pool.submit(words.measure_tree, tree)
+            save("measure-base-here.json", here.result())
+            save("measure-%s.json" % name, mine.result())
+        return
     if uses_desync(goal):
         if name == "base":
             # a base run also says, for every file of the goal, what it handles and how many bad endings it touches
@@ -185,12 +223,12 @@ def numbers():
     goal, _, _ = goal_and_meta()
     base = load_json("variant/base.json")
     judge_ = judge
-    if uses_calls(goal) or uses_desync(goal):
-        judge_ = desync.judge if uses_desync(goal) else calls.judge
+    if uses_calls(goal) or uses_desync(goal) or uses_words(goal):
+        judge_ = desync.judge if uses_desync(goal) else words.judge if uses_words(goal) else calls.judge
         here = os.path.join(OUT, "measure-base-here.json")
         if os.path.exists(here):
             base = load_json(here)
-        elif uses_desync(goal):
+        elif uses_desync(goal) or uses_words(goal):
             raise SystemExit("no measurement of the untouched tree in this job")
     got = judge_(goal, base, load_json(os.path.join(OUT, "measure-variant.json")))
     save("numbers.json", got)
@@ -277,17 +315,18 @@ def transcript(tree, k, total):
         return None
 
 
-def compare_part(base, variant, base_again=None):
+def compare_part(base, variant, base_again=None, look=True):
     """None when the variant's part equals the untouched part, else why not.
-    base, variant, base_again: (result, transcript bytes). Records that differ between two untouched runs are ignored."""
-    if base[0] is None or base[1] is None:
+    base, variant, base_again: (result, transcript bytes). Records that differ between two untouched runs are ignored.
+    look False (a visible goal): only the test counts are compared, not what players see."""
+    if base[0] is None or (look and base[1] is None):
         return "broken: the untouched part did not finish"
-    if variant[0] is None or variant[1] is None:
+    if variant[0] is None or (look and variant[1] is None):
         return "the part did not finish"
     if variant[0] != base[0]:
         return "%d passed, %d failed; untouched %d passed, %d failed" % (
             variant[0]["passed"], variant[0]["failed"], base[0]["passed"], base[0]["failed"])
-    if variant[1] == base[1]:
+    if not look or variant[1] == base[1]:
         return None
     if base_again is None or base_again[1] is None:
         return "what players see differs"
@@ -302,6 +341,7 @@ def compare_part(base, variant, base_again=None):
 
 
 def suite(group, groups):
+    look = not visible(goal_and_meta()[0])
     total = groups * PARTS_PER_GROUP
     parts = [group + i * groups for i in range(PARTS_PER_GROUP)]
 
@@ -329,10 +369,12 @@ def suite(group, groups):
         one(("variant", k))
         base2, variant2 = read("base", k), read("variant", k)
         if base2[0] is None or variant2[0] is None:
-            return compare_part(base, variant), []
+            return compare_part(base, variant, look=look), []
         real, chance = chance_split(eb1, ev1, errors("base", k), errors("variant", k))
         if real:
-            return compare_part(base2, variant2) or compare_part(base, variant), []
+            return compare_part(base2, variant2, look=look) or compare_part(base, variant, look=look), []
+        if not look:
+            return None, chance
 
         def same(b, v):
             keep = lambda data: [r for r in rules._records(data) if r[0] not in chance]
@@ -345,7 +387,7 @@ def suite(group, groups):
     results, failures, chance = {}, {}, {}
     for k in parts:
         base, variant = read("base", k), read("variant", k)
-        why = compare_part(base, variant)
+        why = compare_part(base, variant, look=look)
         again = None
         if why == "what players see differs":
             one(("base", k))
@@ -369,13 +411,56 @@ def suite(group, groups):
                                    "chance": chance})
 
 
+def _layout_tree(name, part):
+    try:
+        return words.layout_part(os.path.join("work", name), part)
+    except (measure.MeasureError, subprocess.TimeoutExpired, OSError) as e:
+        return {"result": "error", "errors": [str(e)[:300]], "problems": {}, "stale": [], "shots": 0}
+
+
+def layout(part):
+    """A visible goal's suite stage: one part of the whole layout check (words.PARTS) on both trees, side by side.
+    Any other goal: the part is not needed (it says so and runs nothing)."""
+    goal = goal_and_meta()[0]
+    if not visible(goal):
+        return save("layout-%s.json" % part, {"part": part, "skipped": True})
+    if part not in words.PARTS:
+        raise SystemExit("no such layout part: %s" % part)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        b = pool.submit(_layout_tree, "base", part)
+        v = pool.submit(_layout_tree, "variant", part)
+        base, variant = b.result(), v.result()
+    why = words.compare_part(base, variant)
+    save("layout-%s.json" % part, {"part": part, "why": why,
+                                   "shots": {"base": base.get("shots"), "variant": variant.get("shots")},
+                                   "problems": {"base": len(base.get("problems") or {}),
+                                                "variant": len(variant.get("problems") or {})},
+                                   "now_fits": len(variant.get("stale") or [])})
+
+
+def layout_verdict(layouts):
+    """None when every part of the whole layout check came back clean, else (complete, why)."""
+    got = {l["part"]: l for l in layouts or [] if isinstance(l, dict) and l.get("part")}
+    missing = sorted(set(words.PARTS) - set(got))
+    if missing:
+        return False, "the layout check did not finish (missing: %s)" % ", ".join(missing)
+    for part in sorted(got):
+        l = got[part]
+        if l.get("skipped"):
+            return False, "the layout part %s was skipped for a visible goal" % part
+        if l.get("why"):
+            return (not l["why"].startswith("broken:")), "layout %s: %s" % (part, l["why"])
+    return None
+
+
 def base_score(meta, base_r, sha):
     return {"id": meta["id"], "file": meta["file"], "sha": sha, "keep": False, "complete": base_r is not None,
             "stage": "base", "why": "", "scores": {}, "base": base_r}
 
 
-def final_score(meta, cheap_r, numbers_r, suite_rs, sha, phase="suite"):
-    """The one answer the driver reads. complete False means "no verdict", never "rejected"."""
+def final_score(meta, cheap_r, numbers_r, suite_rs, sha, phase="suite", layouts=None, look=True):
+    """The one answer the driver reads. complete False means "no verdict", never "rejected".
+    look False (a visible goal): the suite stage also needs every part of the whole layout check (layouts)."""
     score = {"id": meta["id"], "file": meta["file"], "sha": sha, "keep": False, "complete": False,
              "stage": "cheap", "why": "", "scores": {}}
     if cheap_r is None:
@@ -391,6 +476,8 @@ def final_score(meta, cheap_r, numbers_r, suite_rs, sha, phase="suite"):
         score["why"] = "the measurement gave no result"
         return score
     score["scores"] = numbers_r["scores"]
+    if numbers_r.get("proposal"):
+        score["proposal"] = numbers_r["proposal"]
     if not numbers_r["keep"]:
         score.update(complete=True, why=numbers_r["why"])
         return score
@@ -411,6 +498,9 @@ def final_score(meta, cheap_r, numbers_r, suite_rs, sha, phase="suite"):
             {"test": "(part %s)" % k, "line": bad[k]}]][:12]
     elif bad or not groups or len(parts) != groups * PARTS_PER_GROUP:
         score["why"] = "the suite did not finish (%d parts reported)" % len(parts)
+    elif not look and layout_verdict(layouts):
+        complete, why = layout_verdict(layouts)
+        score.update(complete=complete, why=why)
     else:
         score.update(complete=True, keep=True, stage="done", why=numbers_r["why"])
     return score
@@ -425,6 +515,7 @@ def score():
 
     names = os.listdir(OUT) if os.path.isdir(OUT) else []
     suites = [maybe(n) for n in names if n.startswith("suite-") and n.endswith(".json")]
+    layouts = [maybe(n) for n in names if n.startswith("layout-") and n.endswith(".json")]
     sha = os.environ.get("GITHUB_SHA", "")
     phase = os.environ.get("GITHUB_REF_NAME", "").split("/")[0]
     if phase == "base":
@@ -432,7 +523,12 @@ def score():
     cheap_r, numbers_r = maybe("cheap.json"), maybe("numbers.json")
     if phase == "suite":  # cheap and numbers passed in the variant/ run; the driver committed the numbers
         cheap_r, numbers_r = {"ok": True, "why": ""}, load_json("variant/numbers.json")
-    save("score.json", final_score(meta, cheap_r, numbers_r, suites, sha, phase))
+    look = True
+    if phase == "suite":
+        goals = load_json("goals.json")
+        goal = next((g for g in goals["goals"] if g["id"] == meta["goal"]), {})
+        look = not visible(goal)
+    save("score.json", final_score(meta, cheap_r, numbers_r, suites, sha, phase, layouts, look))
 
 
 def output(key, value):
@@ -454,6 +550,8 @@ if __name__ == "__main__":
         numbers()
     elif what == "suite":
         suite(int(args[0]), int(args[1]))
+    elif what == "layout":
+        layout(args[0])
     elif what == "score":
         score()
     else:

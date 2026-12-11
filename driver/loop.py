@@ -25,7 +25,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-from scorer import calls, desync, rules
+from scorer import calls, desync, rules, words
 from . import agent_errors, answer, ideas, plain, prompting, retest
 
 REPO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -38,6 +38,10 @@ BURST_WAIT_SECONDS = 60
 BURST_RETRIES = 5
 BATCH = 4
 PARALLEL = 1
+WORDS_HEAD = ("Measured in the fake game (the Lab's photo tour: every screen of Wuber, folded and unfolded, with the "
+              "shipped fonts), the words players see:")
+PROPOSALS_FILE = "PROPOSALS-UI.md"
+SKIPPED_STATES = ("done", "skipped")  # goals.json states the loop passes over (skipped: the maintainer's word)
 DESYNC_HEAD = ("Measured in the fake game (whole rides between a rider and a driver window, with lost, doubled, late "
                "and out-of-order addon messages and a /reload or logout mid-ride), the untouched addon:")
 RESULT_WORDS = {"keep": "kept", "reject": "rejected", "drop": "dropped", "broken": "no verdict",
@@ -204,6 +208,76 @@ def exhaust(state, goal, why):
     state.setdefault("log_lines", []).append("goal %s is used up (%s): moving on to the next ready goal" % (goal["id"], why))
 
 
+def check_change(goal, source, new, added_so_far):
+    """The rules on a change (scorer/rules.py), and for a goal scored by words its rule on texts: they may only get
+    shorter or go. -> [added, removed] lines, or rules.Refused."""
+    lines = rules.check_rules(source, new, added_so_far, goal["diff_rules"])
+    if goal.get("scorer") == "words":
+        why = words.text_rule(source, new)
+        if why:
+            e = rules.Refused(why)
+            e.lines = lines
+            raise e
+    return lines
+
+
+PROPOSALS_HEAD = """# UI proposals (goal 5, ui-simple)
+
+Kept changes of the visible goal. Each one is a PROPOSAL: it lowered the words players see on Wuber's screens, the
+whole layout check (every window, size and language) found no new problem, the button and probe gates and the whole
+test suite passed with the same counts. Nothing here reaches Wuber without the maintainer's look: he approves them
+in batches, and an approved one becomes an ordinary pull request (its new English texts then go through Wuber's own
+translation step). Each line links its page: the idea, the numbers, the texts before and after on the screens that
+changed, and the changed file (winners/).
+
+| when (UTC) | id | file | idea | words | page | look |
+|---|---|---|---|---|---|---|
+"""
+
+
+def proposals_head():
+    return PROPOSALS_HEAD
+
+
+def _cell(text):
+    return str(text).replace("|", "/").replace("\n", " ")
+
+
+def add_proposal_line(index, winner, page):
+    s = (winner.get("scores") or {}).get("words_total") or {}
+    nums = "%s -> %s" % (s.get("untouched", "?"), s.get("variant", "?"))
+    row = "| %s | %s | %s | %s | %s | [page](%s) | waiting |\n" % (
+        datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M"), winner["id"], winner["file"],
+        _cell(winner.get("idea", ""))[:160], nums, page)
+    if "| " + winner["id"] + " |" in index:
+        return index
+    return index + ("" if index.endswith("\n") else "\n") + row
+
+
+def proposal_page(winner):
+    lines = ["# Proposal %s" % winner["id"], "",
+             "- file: `%s` (the changed file: [winners/%s](../winners/%s))" % (winner["file"], winner["file"], winner["file"]),
+             "- idea: %s" % winner.get("idea", ""),
+             "- result: %s" % winner.get("why", ""), ""]
+    for k, v in sorted((winner.get("scores") or {}).items()):
+        lines.append("- %s: %s -> %s" % (k, v.get("untouched"), v.get("variant")))
+    lines += ["", "## The screens that changed (the texts that show, 1920x1080 at size 1, before and after)", "",
+              "The fake game draws no pictures; these are the texts the layout check counted on each shot. The Lab's "
+              "photo tour in the game shows the same screens (Wuber Lab: Photo tour).", ""]
+    for shot in winner.get("proposal") or []:
+        b, a = shot.get("words") or ["?", "?"]
+        lines.append("### %s: %s -> %s words" % (shot.get("shot"), b, a))
+        lines.append("")
+        for t in shot.get("before_only") or []:
+            lines.append("- before: %s" % t)
+        for t in shot.get("after_only") or []:
+            lines.append("- after: %s" % t)
+        lines.append("")
+    if winner.get("diff"):
+        lines += ["## The change", "", "```diff", winner["diff"].rstrip("\n"), "```", ""]
+    return "\n".join(lines) + "\n"
+
+
 def goal_name(goal):
     return "goal %s (%s)" % (goal.get("priority", "?"), goal["id"])
 
@@ -214,7 +288,7 @@ def next_target(goals, state):
     the next ready goal is worked on; the loop stops only when no ready goal is left. A goal without it stops the loop."""
     used = None
     for goal in sorted(goals["goals"], key=lambda g: g["priority"]):
-        if goal["state"] == "done":
+        if goal["state"] in SKIPPED_STATES:
             continue
         if goal["id"] in state.get("exhausted", {}):
             used = goal
@@ -538,7 +612,10 @@ class Driver(retest.Retester):
             hot = []
             head = prompting.HOT_HEAD
             spots = base.get("hot", {}).get(rel) if isinstance(base, dict) and isinstance(base.get("hot"), dict) else None
-            if spots and (goal or {}).get("scorer") == "desync":
+            if (goal or {}).get("scorer") == "words" and isinstance(base, dict) and base.get("shots"):
+                head = WORDS_HEAD
+                hot = words.summary_lines(base) + words.hot_lines(spots)
+            elif spots and (goal or {}).get("scorer") == "desync":
                 head = DESYNC_HEAD
                 hot = desync.summary_lines(base) + desync.hot_lines(spots)
             elif spots:
@@ -567,7 +644,7 @@ class Driver(retest.Retester):
             return pending, None
         state["seen"].append(checksum)
         try:
-            added, removed = rules.check_rules(source, new, f["added"], goal["diff_rules"])
+            added, removed = check_change(goal, source, new, f["added"])
         except rules.Refused as e:
             pending["why"] = "rules: %s" % e
             return pending, None
@@ -603,6 +680,8 @@ class Driver(retest.Retester):
 
     def commit_variant(self, pending, text, base):
         """The changed file plus the cached measurement of the untouched one, so the runner measures only the change."""
+        if isinstance(base, dict) and "texts" in base:  # (goal 5) the runner measures the untouched tree again itself
+            base = {k: v for k, v in base.items() if k not in ("texts", "hot")}
         files = {"variant/meta.json": self.meta(pending), "variant/" + pending["file"]: text,
                  "variant/base.json": json.dumps(base, sort_keys=True) + "\n"}
         return self.commit_files(files, "HEAD", "variant %s" % pending["id"])
@@ -699,8 +778,10 @@ class Driver(retest.Retester):
             left -= poll
         return None
 
-    def publish(self, org, state, message, winner=None):
-        """Writes the scoreboard (and a winner) into this folder, commits and pushes main."""
+    def publish(self, org, state, message, winner=None, visible=False):
+        """Writes the scoreboard (and a winner) into this folder, commits and pushes main. A winner of a visible goal is
+        a proposal: it also gets its page (proposals/<id>.md, the texts before and after) and a line in PROPOSALS-UI.md
+        for the maintainer's batch look. Nothing goes to Wuber."""
         md, js = scoreboard(state)
         files = {"SCOREBOARD.md": md, "scoreboard.json": js}
         if winner:
@@ -709,6 +790,8 @@ class Driver(retest.Retester):
             if code:
                 raise Stop("cannot read the winner: %s" % err.strip()[-200:])
             files["winners/" + winner["file"]] = body
+            if visible:
+                files.update(self.proposal_files(winner))
         if not self.scrub(files):
             raise Stop("the scrub check found something in the scoreboard: nothing pushed")
         bank_files = dict(state.get("bank_files") or {})
@@ -731,6 +814,17 @@ class Driver(retest.Retester):
             state["bank_files"] = {}
             self.save_state(state)
         self.write_keepers(org, state, winner)
+
+    def proposal_files(self, winner):
+        """{path: text}: the proposal's page and PROPOSALS-UI.md with its line added."""
+        path = os.path.join(self.repo, PROPOSALS_FILE)
+        try:
+            with open(path, encoding="utf-8") as fh:
+                index = fh.read()
+        except OSError:
+            index = proposals_head()
+        page = "proposals/%s.md" % winner["id"]
+        return {page: proposal_page(winner), PROPOSALS_FILE: add_proposal_line(index, winner, page)}
 
     def write_keepers(self, org, state, winner=None):
         """The keepers folder on this PC (not in the repository): IDEAS.md, the bank sorted by gain, and a README row for
@@ -861,7 +955,8 @@ class Driver(retest.Retester):
             kind = ideas.kind_of(why, scores) if outcome == "reject" else None
             record(state, goal, item, outcome, why, scores, defer=bool(item.get("bank_kind")) or ideas.deferred(kind))
             if outcome == "promising":
-                state["promising"].append(dict(item, scores=scores, why=why))
+                state["promising"].append(dict(item, scores=scores, why=why, **(
+                    {"proposal": score["proposal"]} if (score or {}).get("proposal") else {})))
             else:
                 self.bank_result(state, goal, item, outcome, kind, why, scores, (score or {}).get("failures"))
             self.log("%s %s: %s" % (outcome, item["id"], why))
@@ -892,6 +987,8 @@ class Driver(retest.Retester):
         item = state["pending"]["items"][0]
         if not item.get("suite_sha"):
             numbers = {"keep": True, "why": item["why"], "scores": item["scores"]}
+            if item.get("proposal"):
+                numbers["proposal"] = item["proposal"]
             # on this folder's HEAD, not on the variant commit, so the gate of today judges a change that waited
             files = {"variant/numbers.json": json.dumps(numbers) + "\n", "variant/meta.json": self.meta(item),
                      "variant/" + item["file"]: self.variant_text(item["sha"], item["file"])}
@@ -915,7 +1012,10 @@ class Driver(retest.Retester):
         state["pending"] = None
         self.save_state(state)
         self.log("%s %s: %s" % (outcome, item["id"], why))
-        self.publish(org, state, "%s %s" % (RESULT_WORDS[outcome], item["id"]), item if outcome == "keep" else None)
+        if outcome == "keep" and goal.get("kind") == "visible":
+            item = dict(item, why=why, scores=scores, proposal=(score or {}).get("proposal") or item.get("proposal"))
+        self.publish(org, state, "%s %s" % (RESULT_WORDS[outcome], item["id"]), item if outcome == "keep" else None,
+                     visible=goal.get("kind") == "visible")
         self.check_broken(state)
         return outcome
 
@@ -1128,7 +1228,7 @@ class Driver(retest.Retester):
                 return ended("this change was tried before")
             state["seen"].append(checksum)
         try:
-            added, removed = rules.check_rules(source, new, f["added"], goal["diff_rules"])
+            added, removed = check_change(goal, source, new, f["added"])
         except rules.Refused as e:
             return ended("rules: %s" % e)
         item["added"] = added - removed

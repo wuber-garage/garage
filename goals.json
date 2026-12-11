@@ -844,14 +844,273 @@
     {
       "id": "feature",
       "priority": 4,
-      "state": "waiting",
-      "text": "C: one tightly scoped feature. Which one, and who builds it, is the maintainer's pick (FOR-YOU.md item 3)."
+      "state": "skipped",
+      "text": "C: one tightly scoped feature. Which one, and who builds it, is the maintainer's pick (FOR-YOU.md item 3).",
+      "why": "11 Dec 2026: the maintainer: do next one; 2.6.4 features are built by the release run"
     },
     {
       "id": "ui-simple",
       "priority": 5,
-      "state": "waiting",
-      "text": "B: UI proposals. Simple and short as possible, and every function keeps working. Proposals only: nothing visible reaches Wuber without the maintainer's look."
+      "state": "ready",
+      "text": "B: UI proposals. Simple and short as possible, and every function keeps working. Proposals only: nothing visible reaches Wuber without the maintainer's look.",
+      "kind": "visible",
+      "scorer": "words",
+      "prompt": "prompt-ui.md",
+      "trial": {
+        "tries": 250,
+        "max_kept": 30,
+        "max_running_hours": 240,
+        "max_model_calls": 3000,
+        "per_file": {
+          "max_kept": 4,
+          "move_on_after_rejects_in_a_row": 6
+        },
+        "move_on_after_rejects_in_a_row": 50,
+        "budget_usd_telemetry": 60,
+        "note": "As goals 2 and 3: 50 rejects in a row or any other limit here marks the goal exhausted in the loop's state and the loop moves on to the next ready goal; it stops only when none is left."
+      },
+      "files": [
+        {
+          "path": "Wuber/UI/Driver/Rows.lua",
+          "words_on_tour": 3163,
+          "screens_on_tour": 92,
+          "own_tests": {
+            "kind": "files",
+            "value": "ui/driver/rows_test,ui/settings/rows_test",
+            "note": "15 tests pass on the pinned copy (11 Dec 2026; tools/tests-for.lua)."
+          }
+        },
+        {
+          "path": "Wuber/UI/Driver/Build.lua",
+          "words_on_tour": 2494,
+          "screens_on_tour": 129,
+          "own_tests": {
+            "kind": "files",
+            "value": "ui/driver/build_test,theme/noglow_test",
+            "note": "7 tests pass on the pinned copy (11 Dec 2026; tools/tests-for.lua)."
+          }
+        },
+        {
+          "path": "Wuber/UI/Settings/Rows.lua",
+          "words_on_tour": 2106,
+          "screens_on_tour": 22,
+          "own_tests": {
+            "kind": "files",
+            "value": "ui/settings/rows_test,ui/driver/rows_test,ui/settings/find_test",
+            "note": "24 tests pass on the pinned copy (11 Dec 2026; tools/tests-for.lua)."
+          }
+        },
+        {
+          "path": "Wuber/UI/Rider/Home.lua",
+          "words_on_tour": 1458,
+          "screens_on_tour": 67,
+          "own_tests": {
+            "kind": "files",
+            "value": "theme/noglow_test",
+            "note": "2 tests pass on the pinned copy (11 Dec 2026; tools/tests-for.lua)."
+          }
+        },
+        {
+          "path": "Wuber/UI/Window.lua",
+          "words_on_tour": 1024,
+          "screens_on_tour": 256,
+          "own_tests": {
+            "kind": "files",
+            "value": "ui/window_test",
+            "note": "1 tests pass on the pinned copy (11 Dec 2026; tools/tests-for.lua)."
+          }
+        },
+        {
+          "path": "Wuber/UI/Driver/Earnings.lua",
+          "words_on_tour": 1003,
+          "screens_on_tour": 34,
+          "own_tests": {
+            "kind": "files",
+            "value": "ui/driver/earnings_test",
+            "note": "8 tests pass on the pinned copy (11 Dec 2026; tools/tests-for.lua)."
+          }
+        },
+        {
+          "path": "Wuber/UI/Driver/Messages.lua",
+          "words_on_tour": 761,
+          "screens_on_tour": 14,
+          "own_tests": {
+            "kind": "files",
+            "value": "ui/driver/messages_test",
+            "note": "5 tests pass on the pinned copy (11 Dec 2026; tools/tests-for.lua)."
+          }
+        },
+        {
+          "path": "Wuber/UI/WhatsNew.lua",
+          "words_on_tour": 704,
+          "screens_on_tour": 14,
+          "own_tests": {
+            "kind": "files",
+            "value": "v24/f3_j_whatsnew_test",
+            "note": "12 tests pass on the pinned copy (11 Dec 2026; tools/tests-for.lua)."
+          }
+        },
+        {
+          "path": "Wuber/UI/Driver/Customers.lua",
+          "words_on_tour": 693,
+          "screens_on_tour": 11,
+          "own_tests": {
+            "kind": "files",
+            "value": "ui/driver/customers_test",
+            "note": "27 tests pass on the pinned copy (11 Dec 2026; tools/tests-for.lua)."
+          }
+        },
+        {
+          "path": "Wuber/UI/Rider/Confirm.lua",
+          "words_on_tour": 672,
+          "screens_on_tour": 28,
+          "own_tests": {
+            "kind": "files",
+            "value": "tools/checklist_test,ui/rider/place_page_test",
+            "note": "17 tests pass on the pinned copy (11 Dec 2026; tools/tests-for.lua)."
+          }
+        },
+        {
+          "path": "Wuber/UI/Rider/WorldMap.lua",
+          "words_on_tour": 649,
+          "screens_on_tour": 43,
+          "own_tests": {
+            "kind": "files",
+            "value": "ui/rider/worldmap_test,theme/segmented_test,ui/alpha_test,ui/lists_test",
+            "note": "25 tests pass on the pinned copy (11 Dec 2026; tools/tests-for.lua)."
+          }
+        },
+        {
+          "path": "Wuber/UI/Rider/ListBar.lua",
+          "words_on_tour": 615,
+          "screens_on_tour": 41,
+          "own_tests": {
+            "kind": "files",
+            "value": "driverlist/b_ui_test",
+            "note": "17 tests pass on the pinned copy (11 Dec 2026; tools/tests-for.lua)."
+          }
+        }
+      ],
+      "files_note": "Measured 11 Dec 2026 on the pinned copy: tools/layout-check.lua --quick --words gives 24,945 words over 315 shots (136 over budget, 0 problems; the full run: 3,710 shots, 0 problems, 50 known); scorer/words.lua (one size, 1920x1080 at 1) names each shown text's file: words_on_tour and screens_on_tour per file. The 12 wordiest files with their own tests (tools/tests-for.lua). Left out although wordy: Drive/Button.lua (1,182 words, the secure big button: a never file), UI/Driver/Console.lua (1,045), UI/Rider/Cards.lua (761) and UI/Driver/Screens.lua (734) (tests-for names no own test), Theme/Widgets.lua (452, the shared kit: every screen at once), UI/Settings/Pages.lua (450, 13th). Every file also runs gate_tests in the cheap step.",
+      "never_files": [
+        "tests/**",
+        "tools/**",
+        "lab/**",
+        ".github/**",
+        "Wuber/Wuber.toc",
+        "Wuber/Core/Base.lua",
+        "Wuber/UI/Secure.lua",
+        "Wuber/Drive/Button.lua",
+        "Wuber/Net/**",
+        "Wuber/Drive/Commands.lua",
+        "Wuber/Drive/AutoReply.lua",
+        "Wuber/Drive/Trade.lua",
+        "Wuber/UI/Rider/Pay.lua",
+        "Wuber/Eats/**",
+        "Wuber/UI/Eats/**",
+        "Wuber/UI/Rider/ScrollHop.lua",
+        "Wuber/Drive/ScrollHop.lua",
+        "Wuber/Media/**",
+        "any new file",
+        "any second file in one try",
+        "Wuber/Locales/** (the gate adds a shortened text's new key there as an untranslated line; the model never edits them)",
+        "Wuber/Theme/** (the shared widget kit: every screen at once)",
+        "Wuber/Core/**"
+      ],
+      "isolation": "each file is its own experiment: scratch = pinned copy + the lab's version of that one file; best-so-far is kept per file and starts at the pinned baseline",
+      "scores": {
+        "words_total": {
+          "what": "the words of every shot of the Lab's photo tour added up (tools/layout-check.lua --words: each shot's most words at any size; every screen weighs the same)",
+          "command": "lua5.1 tools/layout-check.lua --quick --words --no-languages --no-daylight --no-routes (scorer/words.py)",
+          "direction": "down",
+          "sampled_today": 24945
+        },
+        "screens_over_budget": {
+          "what": "shots over their kind's word budget (tests/layout/words.lua: Card 12, Action 40, Working 70 folded / 120 unfolded, Reading 150, Float 40)",
+          "direction": "down",
+          "sampled_today": 136
+        },
+        "layout_problems": {
+          "what": "the quick layout check's failing problems (cut, overlap, under, boxes, clipped, outside, spill, offscreen, type, chrome...)",
+          "direction": "never up",
+          "sampled_today": 0
+        }
+      },
+      "counted": "Wuber's own word rule (tests/layout/engine.lua E.countWords): the words of every text that shows (not hidden, not clipped away), split on whitespace; a token with no letter or digit is not a word; colour codes and pictures are not words; the phone's clock is not counted. scorer/words.lua names the file that made each text (the engine's widget tag, with the full path).",
+      "keep_if": {
+        "words_lower_by": 1,
+        "rule": "words_total at least 1 lower; no shot shows more words; no shot of the tour is gone; no shot newly over its budget; no layout problem the untouched tree lacks (quick check); tools/i18n/i18n.lua check --lenient no new failure. Then the suite stage: the whole layout check (3 windows x 3 sizes, Daylight, routes, the nine languages' text fit gate) on both trees, no new problem; the whole suite with the same passed and failed counts per part",
+        "compared_with": "the untouched tree (plus the file's kept proposals from winners/), measured again in the same job"
+      },
+      "gate_tests": {
+        "kind": "files",
+        "value": "buttons/b6_probes_test,buttons/b12_screen_probes_test,buttons/b15_screen_probes_test,buttons/b16_screen_probes_test,buttons/b17_screen_probes_test,buttons/google_b2_probes_test,buttons/google_b4_button_gate_test,buttons/google_b4_driver_probes_test,buttons/google_b4_rest_probes_test,buttons/google_b4_rider_probes_test,buttons/simple_test,probes2/b20_button_probes_test,probes2/b20_probe_gate_test,probes2/b20_settings_probes_test,locale/locale_test,locale/gate_test",
+        "note": "The functions-kept proof run beside each file's own tests in the cheap step, on both trees, counts must match: the button and screen probes (tests/buttons), the b20 button, probe and settings gates (tests/probes2) and the language tests (key parity, the gate). 384 s on this PC for the untouched tree (11 Dec 2026)."
+      },
+      "guards": {
+        "layout_quick": "tools/layout-check.lua --quick: no new problem (keyed by shot, frame and kind; line numbers and the quoted text left out so moved lines and shorter texts keep their key)",
+        "layout_full": {
+          "parts": [
+            "w2662",
+            "w1920",
+            "w3840",
+            "extra",
+            "lang-a",
+            "lang-b"
+          ],
+          "rule": "each part on both trees in the suite stage (score.yml job layout): no problem the untouched tree lacks; a known language problem that now fits is not a problem"
+        },
+        "languages": "a shortened English text is a new key: the gate writes it into the nine language files as an untranslated line (-- L[\"new\"] = \"new\", shown in English until Wuber's own translation step), as tools/i18n/i18n.lua sync does; the suite's lenient key check allows the old key to stay",
+        "functions_kept": "gate_tests in the cheap step; the whole suite (every button, probe and route test) in the suite stage",
+        "suite": {
+          "shards": 48,
+          "rule": "every part's passed and failed counts equal the untouched tree's (by-chance failures re-run as for the other goals)"
+        },
+        "seen_by_players": {
+          "what": "the behaviour transcript",
+          "rule": "NOT compared: the words change on purpose. Proposals only: nothing reaches Wuber without the maintainer's look"
+        }
+      },
+      "diff_rules": {
+        "max_added_lines_net_per_try": 40,
+        "max_added_lines_net_per_file_per_run": 60,
+        "not_comments_or_spacing_only": true,
+        "banned_tokens_in_added_lines": [
+          "_G",
+          "loadstring",
+          "collectgarbage",
+          "gcinfo",
+          "getfenv",
+          "setfenv",
+          "debug",
+          "string.dump",
+          "GetAddOnMemoryUsage",
+          "UpdateAddOnMemoryUsage",
+          "io.",
+          "os.",
+          "WuberLab",
+          "harness",
+          "SendAddonMessage",
+          "SendChatMessage"
+        ],
+        "no_new_or_changed_player_text": false,
+        "no_new_locale_key": false,
+        "code_rules": "CODE-RULES.md lines 18, 38 and 40 are in the helper's page; check.lua enforces line 18 (170 locals, 60 upvalues); the Opus review enforces 38 and 40",
+        "helper_answer": "edit blocks only; each old text must be found exactly once in the target file",
+        "banned_tokens_match": "whole words in added lines only (so pos.x or option.name are not refused by the io. and os. rules)",
+        "player_text": "shorten_or_delete_only (scorer/words.py text_rule): no more new texts than gone ones; together fewer words, and fewer words or characters; no place (%s, %d, {name}), colour code, picture or line break the gone ones lack"
+      },
+      "proposals": {
+        "where": "PROPOSALS-UI.md (one line each, look: waiting) and proposals/<id>.md (idea, numbers, the texts before and after on every screen that changed, the diff); the changed file in winners/ as the other goals",
+        "pictures": "none: the fake game draws no pictures, so a proposal shows the texts each changed screen counted before and after; the maintainer sees the real screens with Wuber Lab's photo tour in the game",
+        "reaches_wuber": "never by the loop: the maintainer approves proposals in batches; an approved one becomes an ordinary pull request, its new English texts then translated by Wuber's own translation step"
+      },
+      "output": "one proposal per kept change (winners/<file>, proposals/<id>.md, a line in PROPOSALS-UI.md); nothing goes to Wuber",
+      "stop": [
+        "50 rejects in a row, 250 tries, 30 kept or every file used up: the goal is exhausted and the loop moves on to the next ready goal",
+        "usage or spend limit reached",
+        "the stop flag appears"
+      ]
     }
   ]
 }
