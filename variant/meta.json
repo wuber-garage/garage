@@ -1,0 +1,8 @@
+{
+ "id": "20261210-055523-47-vcfd4318-1",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Window.lua",
+ "idea": "Skip redundant `UI.HeadPush()` / `UI.HeadHit()` calls during `UI.RefreshNow()` when no pushed page or header control changed visibility and no layout/transition invalidated the header, saving over 14,",
+ "added_so_far": 0,
+ "retest": true
+}
