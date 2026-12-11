@@ -4325,6 +4325,29 @@
    "why": "own tests differ: {'passed': 222, 'failed': 2, 'pending': 0, 'skipped': 82}, untouched {'passed': 224, 'failed': 0, 'pending': 0, 'skipped': 82}",
    "scores": {},
    "when": "2026-12-11 14:30 UTC"
+  },
+  {
+   "id": "20261211-125751-27",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Rider/WorldMap.lua",
+   "idea": "Shorten the Horde map legend label for sea/air crossings from \"Boat or zeppelin\" (3 words) to \"Zeppelin\" (1 word), matching the one-word Alliance label \"Boat\".",
+   "result": "reject",
+   "why": "suite part 8: 195 passed, 1 failed; untouched 196 passed, 0 failed",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 142,
+     "variant": 141
+    },
+    "words_total": {
+     "untouched": 27821,
+     "variant": 27727
+    }
+   },
+   "when": "2026-12-11 17:29 UTC"
   }
  ],
  "goal": "ui-simple",
