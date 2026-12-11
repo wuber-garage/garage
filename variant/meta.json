@@ -1,0 +1,7 @@
+{
+ "id": "20261211-173220-47",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Driver/Messages.lua",
+ "idea": "Hide the redundant list sub-line \"when they can't be invited\" (5 words -> 0 words) on the \"Already in a group\" row while keeping it in its tooltip and editor header, matching \"Thanks for the tip\" and ",
+ "added_so_far": 0
+}
