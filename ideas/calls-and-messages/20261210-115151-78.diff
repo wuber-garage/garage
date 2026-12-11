@@ -1,6 +1,6 @@
 --- a/Wuber/Theme/Forms.lua
 +++ b/Wuber/Theme/Forms.lua
-@@ -560,6 +560,7 @@
+@@ -567,6 +567,7 @@
  		source = snapOn and function() return s.offset, s.max end or nil })
  	s.edgeFade = fd -- (a snap list: the fade is also on s.clip, the frame that clips)
  	local rows, stops, maxStop, spare, fullSeen
@@ -8,7 +8,7 @@
  	local function fullH() return tonumber(Try(s, "GetHeight")) or 0 end
  	-- the clip's bottom edge: spare px above the view's own bottom (0: the whole view)
  	local function setSpare(n)
-@@ -570,12 +571,15 @@
+@@ -577,12 +578,15 @@
  		clip:SetPoint("TOPLEFT", s, "TOPLEFT", 0, 0)
  		clip:SetPoint("BOTTOMRIGHT", s, "BOTTOMRIGHT", 0, n)
  	end
@@ -29,7 +29,7 @@
  	end
  	-- the stops: where the page may rest (the top of a row; 0 for the first), and the last one worth reaching (from there the
  	-- last row is whole)
-@@ -609,34 +613,46 @@
+@@ -616,34 +620,46 @@
  		end
  		return h
  	end
@@ -86,7 +86,7 @@
  			self.max = math.max(0, (tonumber(Try(c, "GetHeight")) or 0) - view)
  			if self.target > self.max then self:ScrollTo(self.max, true) end
  			pcall(fd.Update, fd)
-@@ -657,18 +673,20 @@
+@@ -664,18 +680,20 @@
  		return out
  	end
  	function s.Snap(self)

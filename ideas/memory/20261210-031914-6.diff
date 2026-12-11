@@ -1,6 +1,6 @@
 --- a/Wuber/Theme/Tokens.lua
 +++ b/Wuber/Theme/Tokens.lua
-@@ -573,22 +573,24 @@
+@@ -576,22 +576,24 @@
  	return math.max(box.min, most)
  end
  -- another frame or label of the same parent is placed off this one: growing would push it (a row: the 2.6.0 flow)
