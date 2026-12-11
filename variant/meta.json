@@ -1,0 +1,7 @@
+{
+ "id": "20261210-044701-36-r6",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Rows.lua",
+ "idea": "repair of 20261210-044701-36: Cache each row's last painted inputs and layout widths in D.PaintRow (while validating FitWidth(r.name), stepped-down forms, place labels, locale, theme, flat state, exac",
+ "added_so_far": 0
+}
