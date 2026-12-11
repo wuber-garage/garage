@@ -1,0 +1,168 @@
+--- a/Wuber/UI/Driver/Rows.lua
++++ b/Wuber/UI/Driver/Rows.lua
+@@ -464,8 +464,8 @@
+ end
+ 
+ -- the width a label's words take (Inter's own measure when the addon's fonts are on)
+-local function textW(fs)
+-	local t = fs.wuberText or ""
++local function textW(fs, text)
++	local t = text or fs.wuberText or ""
+ 	if t == "" then return 0 end
+ 	if T.poppins ~= false and fs.wuberPx then return math.ceil(T.MeasureText(t, fs.wuberPx, fs.wuberWeight)) + 1 end
+ 	return math.ceil(T.TextWidth(fs, t)) + 1
+@@ -592,10 +592,10 @@
+ -- second (r.grown; base height = what the list gave the row). Lists place the next row by r:GetHeight().
+ local CHIP_LINE = 22 -- an 18-high chip and 4 clear
+ local RowsTextW = textW
+-local function layRow(r)
++local function layRow(r, whatText)
+ 	-- (#260, #272) the room a row gives its name and its right-hand words: textW (the font table's width) plus 7%, as the game
+ 	-- draws them (Build.lua and Mini.lua use textW as it is, with their own spare)
+-	local function textW(fs) return math.ceil(RowsTextW(fs) * 1.07) end
++	local function textW(fs, t) return math.ceil(RowsTextW(fs, t) * 1.07) end
+ 	local wdt = N(r:GetWidth()) or 300
+ 	-- the height the list gave the row: ours less what we added, unless the list has set it again since
+ 	local hNow = N(r:GetHeight()) or ROW_H
+@@ -614,7 +614,7 @@
+ 	-- button, then failed the stricter check and stepped down to a shorter form)
+ 	local beside = wdt - x0 - (optW() + 12) - gapRaw
+ 	local nameBeside = math.min(RowsTextW(r.name), math.floor(beside * 0.6))
+-	local need = N(T.TextWidth(r.what)) or textW(r.what)
++	local need = N(T.TextWidth(r.what, whatText)) or textW(r.what, whatText)
+ 	local stacked = need > math.max(20, beside - nameBeside) + 1
+ 	local reserve = stacked and 10 or (optW() + 12)
+ 	local room = wdt - x0 - reserve - gap
+@@ -622,7 +622,8 @@
+ 	local nameW = math.max(textW(r.name), math.ceil(N((T.FitWidth(r.name, r.name.wuberText))) or 0))
+ 	local nw = math.min(nameW, math.floor(room * 0.6))
+ 	r.name:SetWidth(math.max(20, nw))
+-	r.what:SetWidth(math.max(20, room - nw))
++	local whatW = math.max(20, room - nw)
++	r.what:SetWidth(whatW)
+ 	-- (look 2.6) the "owes" tag (paintOwes): right after the state words on the name's line when it fits there whole,
+ 	-- clear of the Options button; else first in the chip flow under them. Never cut.
+ 	local owes = r.owes ~= nil and r.owes:IsShown()
+@@ -633,7 +634,8 @@
+ 		local nameBox = math.max(20, nw)
+ 		if not stacked and nameBox + ww + 6 + tw <= room then
+ 			owesIn, owesX = true, x0 + nameBox + ww + 6
+-			r.what:SetWidth(math.max(20, ww))
++			whatW = math.max(20, ww)
++			r.what:SetWidth(whatW)
+ 		end
+ 	end
+ 	local owesFlow = owes and not owesIn and r.owes or false
+@@ -714,6 +716,7 @@
+ 		put(r.pass, "LEFT", passX, -11 - lift - (passLine - 1) * CHIP_LINE)
+ 		r.pass:SetWidth(passW)
+ 	end
++	return whatW
+ end
+ D.LayRow = layRow
+ 
+@@ -936,15 +939,35 @@
+ 	end
+ end
+ 
+--- whether a label's text fits its width (the game's own answer, and the measure)
+-local function fits(fs)
+-	local room = N(fs:GetWidth()) or 0
+-	if room <= 0 then return true end
+-	if type(fs.IsTruncated) == "function" then
+-		local okc, cut = pcall(fs.IsTruncated, fs)
+-		if okc and cut == true then return false end
+-	end
+-	return T.TextWidth(fs) <= room + 1
++-- Pick the first form that fits r.what's current width without setting text or calling IsTruncated
++-- on forms that clearly exceed the width; returns true when the chosen form fits.
++local function pickWhat(r, forms, room)
++	local fs = r.what
++	room = room or N(fs:GetWidth()) or 0
++	if room <= 0 then
++		fs:SetText(" · " .. forms[1])
++		return true
++	end
++	local n, lastText = #forms, nil
++	local slack = room * 1.2 + 8
++	local useMeasure = T.poppins ~= false and fs.wuberPx ~= nil
++	for i = 1, n do
++		local text = " · " .. forms[i]
++		local est = useMeasure and T.MeasureText(text, fs.wuberPx, fs.wuberWeight) or (N(T.TextWidth(fs, text)) or 0)
++		if est <= slack then
++			fs:SetText(text)
++			lastText = text
++			local cut = false
++			if type(fs.IsTruncated) == "function" then
++				local okc, c = pcall(fs.IsTruncated, fs)
++				cut = okc and c == true
++			end
++			if not cut and (N(T.TextWidth(fs)) or 0) <= room + 1 then return true end
++		end
++	end
++	local fallback = " · " .. forms[n]
++	if lastText ~= fallback then fs:SetText(fallback) end
++	return false
+ end
+ 
+ function D.PaintRaidRow(r, row, t)
+@@ -957,7 +980,8 @@
+ 	local name = short(row.name)
+ 	r.name:SetText(name)
+ 	r.name:SetTextColor(T.RGB("white"))
+-	r.what:SetText(" · " .. what)
++	local forms = SUMMON.forms[what]
++	if not forms then r.what:SetText(" · " .. what) end
+ 	roomRight(r)
+ 	r.right:SetText(right or "")
+ 	r.right:SetTextColor(T.RGB("muted"))
+@@ -969,12 +993,12 @@
+ 	paintReply(r, nil)
+ 	paintReplyBtn(r, nil)
+ 	if D.PaintMarks then D.PaintMarks(r, nil) end -- round 9 (UI.Driver.Customers)
+-	layRow(r)
+ 	-- (2.4) the game's word on the summon gives way to a shorter form where the row is too narrow (never cut)
+-	local forms = SUMMON.forms[what]
+-	for i = 2, forms and #forms or 0 do
+-		if fits(r.what) then break end
+-		r.what:SetText(" · " .. forms[i])
++	if forms then
++		local room = layRow(r, " · " .. what)
++		pickWhat(r, forms, room)
++	else
++		layRow(r)
+ 	end
+ 	r:Show()
+ end
+@@ -1093,8 +1117,8 @@
+ 	r.name:SetTextColor(T.RGB(colour == "off" and "muted" or "white"))
+ 	local via = c.state == "lead" and S(c.heardVia) or nil
+ 	local src = via and W.Lf("heard by %s", short(S(dr("WhoIs", via)) or via)) or SOURCE_TEXT[c.source or ""]
+-	local forms = c.state == "lead" and leadForms(c, what, src) or SUMMON.forms[what] or { what } -- (2.4) the summon's forms
+-	r.what:SetText(" · " .. forms[1])
++	local forms = c.state == "lead" and leadForms(c, what, src) or SUMMON.forms[what] -- (2.4) the summon's forms
++	if not forms then r.what:SetText(" · " .. what) end
+ 	roomRight(r)
+ 	local owes = r.flat and c.state == "arrived" and rc == "gold" and S(right) ~= nil and right ~= "" -- (look 2.6) the tag
+ 	paintOwes(r, owes and right or nil)
+@@ -1111,14 +1135,14 @@
+ 	paintReply(r, c)
+ 	paintReplyBtn(r, c)
+ 	if D.PaintMarks then D.PaintMarks(r, c) end -- round 9: note and gift marks
+-	layRow(r)
+-	for i = 2, #forms do
+-		if fits(r.what) then break end
+-		r.what:SetText(" · " .. forms[i])
+-	end
+ 	-- (text fit group 6) the shortest form still does not fit beside the Options button (its width follows its word): lay the row
+ 	-- out again for that form, which sends the button to the row's second line when the words need the room (layRow)
+-	if not fits(r.what) then layRow(r) end
++	if forms then
++		local room = layRow(r, " · " .. forms[1])
++		if not pickWhat(r, forms, room) then layRow(r) end
++	else
++		layRow(r)
++	end
+ 	rowArcane(r, c)
+ 	r:SetAlpha((c.state == "lead" and c.busy) and 0.5 or 1)
+ 	r:Show()
