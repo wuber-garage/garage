@@ -1,0 +1,8 @@
+{
+ "id": "20261210-031954-7-v46a23e0-1",
+ "goal": "memory",
+ "file": "Wuber/Theme/Tokens.lua",
+ "idea": "Avoid temporary string concatenations (`cur .. \" \" .. word`) and redundant `gsub` calls in `measureAt`, `lineCount`, and `wraps` by computing raw unscaled text widths once per word and skipping `gsub`",
+ "added_so_far": 0,
+ "retest": true
+}
