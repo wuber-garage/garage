@@ -1,5 +1,5 @@
 {
- "tries": 16,
+ "tries": 24,
  "kept": 0,
  "history": [
   {
@@ -4193,6 +4193,138 @@
     }
    },
    "when": "2026-12-11 13:52 UTC"
+  },
+  {
+   "id": "20261211-135331-33",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Window.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-11 13:53 UTC"
+  },
+  {
+   "id": "20261211-135351-36",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/WhatsNew.lua",
+   "idea": "Tighten the three release-note lines of `notes[\"2.5.3\"]` so the 2.5.3 What's New card drops from 62 words to 38 words, bringing `whatsnew_list_253/unfolded` under its 150-word budget.",
+   "result": "reject",
+   "why": "rules: a new player text that replaces none: 'Clickers tab: Warlocks press \\\\\"I need clickers\\\\\"; anyone can press \\\\\"I can click'",
+   "scores": {},
+   "when": "2026-12-11 13:53 UTC"
+  },
+  {
+   "id": "20261211-135340-40",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Rider/ListBar.lua",
+   "idea": "Shorten the \"Seen earlier today\" heading in the recent-drivers block (`sb.heading`) from \"Seen earlier today\" (3 words) to \"Seen today\" (2 words).",
+   "result": "promising",
+   "why": "words 27821 -> 27817 (-4 on 4 screens)",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 142,
+     "variant": 142
+    },
+    "words_total": {
+     "untouched": 27821,
+     "variant": 27817
+    }
+   },
+   "when": "2026-12-11 14:30 UTC"
+  },
+  {
+   "id": "20261211-135351-39",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Rider/WorldMap.lua",
+   "idea": "Shorten the Horde map legend label for sea and air crossings from \"Boat or zeppelin\" (3 words) to \"Boat/zeppelin\" (1 word), keeping both crossing types clear in fewer words.",
+   "result": "promising",
+   "why": "words 27821 -> 27727 (-94 on 47 screens); over budget 142 -> 141",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 142,
+     "variant": 141
+    },
+    "words_total": {
+     "untouched": 27821,
+     "variant": 27727
+    }
+   },
+   "when": "2026-12-11 14:30 UTC"
+  },
+  {
+   "id": "20261211-135406-37",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Customers.lua",
+   "idea": "Shorten the note privacy caption on the Note sheet and unfolded Customers side pane (keeping the full wording in the note box's tooltip): \"Only you and your own windows see notes. Never the rider.\" ->",
+   "result": "reject",
+   "why": "own tests differ: {'passed': 241, 'failed': 2, 'pending': 0, 'skipped': 82}, untouched {'passed': 243, 'failed': 0, 'pending': 0, 'skipped': 82}",
+   "scores": {},
+   "when": "2026-12-11 14:30 UTC"
+  },
+  {
+   "id": "20261211-135412-35",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Messages.lua",
+   "idea": "Hide the redundant list sub-line on the \"Blocked\" message row (keeping \"to a blocked player who asks\" in its tooltip and editor header, as \"Thanks for the tip\" and \"Paid too little\" already do), reduc",
+   "result": "promising",
+   "why": "words 27821 -> 27779 (-42 on 7 screens); over budget 142 -> 141",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 142,
+     "variant": 141
+    },
+    "words_total": {
+     "untouched": 27821,
+     "variant": 27779
+    }
+   },
+   "when": "2026-12-11 14:30 UTC"
+  },
+  {
+   "id": "20261211-135436-38",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Rider/Confirm.lua",
+   "idea": "Drop the repeated destination name from the driver sub-line on Confirm since the headline above it already says \"Summon to <place>\" (e.g. \"Undercity \u00b7 Crew ready \u00b7 Open\", 4 words -> \"Crew ready \u00b7 Open",
+   "result": "promising",
+   "why": "words 27821 -> 27800 (-21 on 17 screens)",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 142,
+     "variant": 142
+    },
+    "words_total": {
+     "untouched": 27821,
+     "variant": 27800
+    }
+   },
+   "when": "2026-12-11 14:30 UTC"
+  },
+  {
+   "id": "20261211-135445-34",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Earnings.lua",
+   "idea": "Remove the \"Hollow: riders asked while closed.\" legend from the bottom of the heatmap card since the card's existing tooltip already explains outlined squares (5 words before, 0 after).",
+   "result": "reject",
+   "why": "own tests differ: {'passed': 222, 'failed': 2, 'pending': 0, 'skipped': 82}, untouched {'passed': 224, 'failed': 0, 'pending': 0, 'skipped': 82}",
+   "scores": {},
+   "when": "2026-12-11 14:30 UTC"
   }
  ],
  "goal": "ui-simple",

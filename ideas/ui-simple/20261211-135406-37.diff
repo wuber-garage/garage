@@ -1,0 +1,20 @@
+--- a/Wuber/UI/Driver/Customers.lua
++++ b/Wuber/UI/Driver/Customers.lua
+@@ -537,7 +537,7 @@
+ 	T.Tip(s.field.edit, W.L["Note"], W.L["One note per rider, 200 letters at most (accented letters count double). Only you and your own windows see it; the rider never does."])
+ 	s.privacy = para(b, "caption", "muted", 320)
+ 	s.privacy:SetPoint("TOPLEFT", b, "TOPLEFT", 20, -140)
+-	s.privacy:SetText(W.L["Only you and your own windows see notes. Never the rider."])
++	s.privacy:SetText(W.L["Private: your windows only."])
+ 	-- Save and Gifted share the note box's 320 (round 9 previews: two 156s from both card edges met)
+ 	s.save = T.MainButton(sh.card, W.L["Save"]) -- (Design 2) the one main button's place
+ 	T.Tip(s.save, W.L["Save"], W.L["Keeps the note. To remove one, empty the box and click Save twice. Your own accounts get it too, once each has marked the other on the Crew page."])
+@@ -618,7 +618,7 @@
+ 	-- (round 13, I27) the Note sheet's order: the note, the privacy line, then Save | Gifted
+ 	p.privacy = para(c, "caption", "muted", SIDE_W)
+ 	p.privacy:SetPoint("TOPLEFT", c, "TOPLEFT", PAD, -192)
+-	p.privacy:SetText(W.L["Only you and your own windows see notes. Never the rider."])
++	p.privacy:SetText(W.L["Private: your windows only."])
+ 	p.save = T.Pill(c, W.L["Save"], "dark", 156, 36)
+ 	p.save:SetPoint("TOPLEFT", c, "TOPLEFT", PAD, -230)
+ 	T.Tip(p.save, W.L["Save"], W.L["Keeps the note. To remove one, empty the box and click Save twice. Your own accounts get it too, once each has marked the other on the Crew page."])
