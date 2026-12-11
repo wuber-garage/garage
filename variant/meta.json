@@ -1,0 +1,8 @@
+{
+ "id": "20261211-173214-46-vcfd4318-1",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Driver/Earnings.lua",
+ "idea": "Shorten the heatmap card title from \"Best hours, last 7 days\" / \"Best hours, last %s days\" to \"Best hours (7d)\" / \"Best hours (%sd)\" (5 words before, 3 after).",
+ "added_so_far": 0,
+ "retest": true
+}
