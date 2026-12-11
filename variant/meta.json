@@ -1,0 +1,8 @@
+{
+ "id": "20261210-040919-25r-vcfd4318-1",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Core/Runtime.lua",
+ "idea": "Cache W.UnitName results for player, party1..4, and raid1..40 after login and invalidate on roster/name/world events to avoid repeated UnitName calls.",
+ "added_so_far": 0,
+ "retest": true
+}
