@@ -1,0 +1,7 @@
+{
+ "id": "20261211-125823-26",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Rider/Confirm.lua",
+ "idea": "Shorten the Advanced-mode payment line on the Confirm screen from \"Trade %s after you arrive\" (5 words) to \"Trade %s after\" (3 words), matching the raincheck payment phrasing right below it while keep",
+ "added_so_far": 0
+}
