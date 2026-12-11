@@ -1,0 +1,8 @@
+{
+ "id": "20261210-073409-71-v46a23e0-1",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Window.lua",
+ "idea": "In `UI.HeadHit` and `cutOff`, defer reading `win`'s rect until a control is visible, stop `cutOff`'s parent walk at `ui.win`, and skip `top:GetWidth()` and `UI.HeadRoom` calls when `inset`/`rinset` ar",
+ "added_so_far": 0,
+ "retest": true
+}
