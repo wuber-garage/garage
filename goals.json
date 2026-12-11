@@ -1,7 +1,8 @@
 {
   "version": 1,
   "wuber_repo": "WuberAddon/wuber",
-  "wuber_commit": "723109e91bc65dd2d45eda5eb43c6bc7084565c3",
+  "wuber_commit": "46a23e0a2c17c6bd8c954395671792516e2778f8",
+  "wuber_release": "2.6.3",
   "note": "Goals in their fixed order. Only a goal with state \"ready\" is worked on.",
   "goals": [
     {
