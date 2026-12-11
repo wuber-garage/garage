@@ -1,0 +1,8 @@
+{
+ "id": "20261210-040953-22-v46a23e0-1",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Theme/Tokens.lua",
+ "idea": "Skip redundant SetFont, GetFont, SetSpacing, SetShadowOffset and SetShadowColor calls in T.SetFont when the font string already has those values set.",
+ "added_so_far": 0,
+ "retest": true
+}
