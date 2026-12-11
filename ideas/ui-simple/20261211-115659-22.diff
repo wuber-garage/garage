@@ -1,0 +1,11 @@
+--- a/Wuber/UI/Driver/Earnings.lua
++++ b/Wuber/UI/Driver/Earnings.lua
+@@ -1385,7 +1385,7 @@
+ 	local grid = D.HeatGrid(days, scope)
+ 	hm.grid = grid
+ 	hm.title:SetText(W.Lf("Best hours, last %s days", days))
+-	hm.sub:SetText(W.L["tap a square"])
++	hm.sub:SetText("") hm.sub:Hide()
+ 	local best, bestCell = 0, nil
+ 	if grid then
+ 		for _, row in pairs(grid) do
