@@ -1,9 +1,10 @@
 # Scoreboard
 
-Goal desync: 35 tries, 0 kept. Goal memory before it: 13 tries, 1 kept. Goal calls-and-messages before it: 77 tries, 4 kept.
+Goal desync: 35 tries, 0 kept. Goal memory before it: 13 tries, 1 kept. Goal calls-and-messages before it: 77 tries, 5 kept.
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-11 03:08 UTC | calls-and-messages | Wuber/Theme/Forms.lua | kept | calls_driver 570572.5, 537505.8; calls_rider 346446.0, 346446.0; msg_bytes 309.6, 309.6 | In `collectRows`, avoid `GetObjectType` calls on textures and plain frames by checking `type(r.GetText) == "function"` first, skip `GetChildren`/`IsShown` in `r | calls_driver 570572.5 -> 537505.8 a minute |
 | 2026-12-11 02:50 UTC | desync | Wuber/Net/Rides.lua | rejected |  | none | none: the helper found nothing to change |
 | 2026-12-11 02:49 UTC | desync | Wuber/Drive/Queue.lua | rejected |  | none | none: the helper found nothing to change |
 | 2026-12-11 02:47 UTC | desync | Wuber/Drive/Team.lua | rejected |  | none | none: the helper found nothing to change |
