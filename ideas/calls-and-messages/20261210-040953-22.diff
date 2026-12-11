@@ -1,6 +1,6 @@
 --- a/Wuber/Theme/Tokens.lua
 +++ b/Wuber/Theme/Tokens.lua
-@@ -253,6 +253,7 @@
+@@ -256,6 +256,7 @@
  		if px then
  			local wasFitting = fs.wuberFitting
  			fs.wuberFitting = true
@@ -8,7 +8,7 @@
  			pcall(T.SetFont, fs, px, weight)
  			fs.wuberFitting = wasFitting
  			local ok, text = pcall(fs.GetText, fs)
-@@ -351,37 +352,65 @@
+@@ -354,37 +355,65 @@
  	local okSet, res = pcall(method, eb, "SetFontObject", obj)
  	if not okSet or res == MISSING then return false end
  	eb.wuberOwnFont = obj
@@ -91,7 +91,7 @@
  	end
  end
  
-@@ -390,6 +419,7 @@
+@@ -393,6 +422,7 @@
  function T.WorldText(fs)
  	if type(fs) ~= "table" then return fs end
  	fs.wuberWorld = true

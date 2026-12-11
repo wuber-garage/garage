@@ -1,6 +1,6 @@
 --- a/Wuber/Core/Runtime.lua
 +++ b/Wuber/Core/Runtime.lua
-@@ -243,17 +243,51 @@
+@@ -257,21 +257,57 @@
  	return n:match("^(%S+) ") or n
  end
  
@@ -26,7 +26,6 @@
  -- return; every other unit returns first name and surname separately.
  function W.UnitName(unit)
  	if type(UnitName) ~= "function" or not unit then return nil end
--	local ok, first, surname = pcall(UnitName, unit)
 +	local cacheable, sep = W.loggedIn and CACHEABLE_UNIT[unit], nil
 +	if cacheable then
 +		sep = W.Sep()
@@ -37,22 +36,30 @@
 +		local cached = unitNameCache[unit]
 +		if cached ~= nil then return cached or nil end
 +	end
+ 	local strUnit = cacheDepth > 0 and type(unit) == "string"
+ 	if strUnit and unitCache[unit] ~= nil then return unitCache[unit] or nil end
+-	local ok, first, surname = pcall(UnitName, unit)
 +	local ok, rawFirst, surname = pcall(UnitName, unit)
- 	if not ok then return nil end
--	first, surname = W.Str(first), W.Str(surname)
-+	if rawFirst == nil then
-+		if cacheable and unit ~= "player" then unitNameCache[unit] = false end
-+		return nil
+ 	local res
+ 	if ok then
+-		first, surname = W.Str(first), W.Str(surname)
+-		if first and first ~= UNKNOWNOBJECT and first ~= UNKNOWN and first ~= "Unknown" then
+-			res = surname and (first .. W.Sep() .. surname) or first
++		if rawFirst == nil then
++			if cacheable and unit ~= "player" then unitNameCache[unit] = false end
++		else
++			local first = W.Str(rawFirst)
++			surname = W.Str(surname)
++			if first and first ~= UNKNOWNOBJECT and first ~= UNKNOWN and first ~= "Unknown" then
++				res = surname and (first .. (sep or W.Sep()) .. surname) or first
++				if cacheable then unitNameCache[unit] = res end
++			end
+ 		end
+ 	end
+-	if strUnit and unitCacheN < UNIT_CACHE_MAX then unitCache[unit], unitCacheN = res or false, unitCacheN + 1 end
++	if strUnit and (not cacheable or unitNameCache[unit] == nil) and unitCacheN < UNIT_CACHE_MAX then
++		unitCache[unit], unitCacheN = res or false, unitCacheN + 1
 +	end
-+	local first = W.Str(rawFirst)
-+	surname = W.Str(surname)
- 	if not first then return nil end
- 	if first == UNKNOWNOBJECT or first == UNKNOWN or first == "Unknown" then return nil end
--	if surname then return first .. W.Sep() .. surname end
--	return first
-+	local name = surname and (first .. (sep or W.Sep()) .. surname) or first
-+	if cacheable then unitNameCache[unit] = name end
-+	return name
+ 	return res
  end
  
- function W.Me() return W.myName or W.UnitName("player") or "?" end

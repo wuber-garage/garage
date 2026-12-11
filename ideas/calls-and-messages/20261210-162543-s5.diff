@@ -1,6 +1,6 @@
 --- a/Wuber/UI/Driver/Rows.lua
 +++ b/Wuber/UI/Driver/Rows.lua
-@@ -486,8 +486,8 @@
+@@ -574,8 +574,8 @@
  
  -- room for the right-hand text before it is set, so T.Fit measures it at its base size, not
  -- at the width the last (shorter) text left behind
@@ -11,12 +11,12 @@
  end
  
  -- Lays a row out: the name and what on one line (with the chips under them when shown).
-@@ -504,11 +504,11 @@
+@@ -592,11 +592,11 @@
  -- second (r.grown; base height = what the list gave the row). Lists place the next row by r:GetHeight().
  local CHIP_LINE = 22 -- an 18-high chip and 4 clear
  local RowsTextW = textW
 -local function layRow(r)
-+local function layRow(r, wdt, owesOn, stationOn, againOn, getappOn, passOn)
++local function layRow(r, wdt, owesOn, stationOn, againOn, getappOn, passOn, replyOn, replyBtnOn)
  	-- (#260, #272) the room a row gives its name and its right-hand words: textW (the font table's width) plus 7%, as the game
  	-- draws them (Build.lua and Mini.lua use textW as it is, with their own spare)
  	local function textW(fs) return math.ceil(RowsTextW(fs) * 1.07) end
@@ -25,7 +25,7 @@
  	-- the height the list gave the row: ours less what we added, unless the list has set it again since
  	local hNow = N(r:GetHeight()) or ROW_H
  	local base = (r.laidH and math.abs(hNow - r.laidH) < 0.5) and (hNow - (r.grown or 0)) or hNow
-@@ -526,7 +526,8 @@
+@@ -614,7 +614,8 @@
  	-- button, then failed the stricter check and stepped down to a shorter form)
  	local beside = wdt - x0 - (optW() + 12) - gapRaw
  	local nameBeside = math.min(RowsTextW(r.name), math.floor(beside * 0.6))
@@ -35,8 +35,8 @@
  	local stacked = need > math.max(20, beside - nameBeside) + 1
  	local reserve = stacked and 10 or (optW() + 12)
  	local room = wdt - x0 - reserve - gap
-@@ -534,10 +535,11 @@
- 	local nameW = math.max(textW(r.name), math.ceil(N((T.FitWidth(r.name))) or 0))
+@@ -622,10 +623,11 @@
+ 	local nameW = math.max(textW(r.name), math.ceil(N((T.FitWidth(r.name, r.name.wuberText))) or 0))
  	local nw = math.min(nameW, math.floor(room * 0.6))
  	r.name:SetWidth(math.max(20, nw))
 -	r.what:SetWidth(math.max(20, room - nw))
@@ -49,7 +49,7 @@
  	local owesIn, owesX = false, 0
  	if owes then
  		local tw = N(r.owes:GetWidth()) or 60
-@@ -545,13 +547,16 @@
+@@ -633,14 +635,18 @@
  		local nameBox = math.max(20, nw)
  		if not stacked and nameBox + ww + 6 + tw <= room then
  			owesIn, owesX = true, x0 + nameBox + ww + 6
@@ -60,23 +60,26 @@
  	end
  	local owesFlow = owes and not owesIn and r.owes or false
 -	local invite = r.getapp ~= nil and r.getapp:IsShown()
+-	local replyBtn = r.replyBtn ~= nil and r.replyBtn:IsShown()
 -	local pass = r.pass ~= nil and r.pass:IsShown()
--	local chips = invite or r.again:IsShown() or r.station:IsShown() or pass or owesFlow ~= false
+-	local chips = invite or r.again:IsShown() or r.station:IsShown() or (r.reply ~= nil and r.reply:IsShown()) or replyBtn or pass or owesFlow ~= false
 +	local invite = getappOn == true or (getappOn == nil and r.getapp ~= nil and r.getapp:IsShown())
++	local repOn = replyOn == true or (replyOn == nil and r.reply ~= nil and r.reply:IsShown())
++	local replyBtn = replyBtnOn == true or (replyBtnOn == nil and r.replyBtn ~= nil and r.replyBtn:IsShown())
 +	local pass = passOn == true or (passOn == nil and r.pass ~= nil and r.pass:IsShown())
 +	local stOn = stationOn == true or (stationOn == nil and r.station:IsShown())
 +	local agOn = againOn == true or (againOn == nil and r.again:IsShown())
-+	local chips = invite or agOn or stOn or pass or owesFlow ~= false
++	local chips = invite or agOn or stOn or repOn or replyBtn or pass or owesFlow ~= false
  	-- the chip lines first (their count is the row's height): line 1 is the row's second line
  	local line, x = 1, x0
  	local full = wdt - 8
-@@ -559,13 +564,13 @@
+@@ -648,13 +654,13 @@
  	local places
  	local function flow(limit) -- limit: where the first chip line ends
  		line, x, places = 1, x0, {}
--		for _, chip in ipairs({ owesFlow, r.station, r.again, r.getapp or false }) do
+-		for _, chip in ipairs({ owesFlow, r.reply or false, r.replyBtn or false, r.station, r.again, r.getapp or false }) do
 -			if chip and chip:IsShown() then
-+		for _, chip in ipairs({ owesFlow, stOn and r.station or false, agOn and r.again or false, invite and r.getapp or false }) do
++		for _, chip in ipairs({ owesFlow, repOn and r.reply or false, replyBtn and r.replyBtn or false, stOn and r.station or false, agOn and r.again or false, invite and r.getapp or false }) do
 +			if chip then
  				local cw = N(chip:GetWidth()) or 60
  				if x + cw > limit and (x > x0 or limit < full) then
@@ -87,7 +90,7 @@
  				x = x + cw + 5
  			end
  		end
-@@ -576,7 +581,7 @@
+@@ -665,7 +671,7 @@
  	if not stacked then
  		local under, underH = false, 0
  		for _, pl in ipairs(places) do
@@ -96,7 +99,7 @@
  				under = true
  				underH = math.max(underH, N(pl[1]:GetHeight()) or 20)
  			end
-@@ -602,12 +607,11 @@
+@@ -691,12 +697,11 @@
  	-- a place by the row's left or right edge, dy from the middle of its base height (a grown row hangs
  	-- its lines from the top, so the first two stay where an ungrown row has them)
  	local function put(region, side, dx, dy)
@@ -113,7 +116,7 @@
  	end
  	put(r.disc, "LEFT", 10, 0)
  	local moreH = low > 0 and OPT_LOW or OPT_H
-@@ -617,14 +621,17 @@
+@@ -706,14 +711,17 @@
  	-- (HUNT-119) with a chip line under, the right text rides the name's line, clear of the pill
  	put(r.right, "RIGHT", -(stacked and 8 or (optW() + 10)), two and 9 or 0)
  	put(r.name, "LEFT", x0, two and 9 or 0)
@@ -133,7 +136,7 @@
  end
  D.LayRow = layRow
  
-@@ -634,7 +641,7 @@
+@@ -723,7 +731,7 @@
  local function paintOwes(r, words)
  	if not words then
  		if r.owes then r.owes:Hide() end
@@ -142,7 +145,7 @@
  	end
  	if not r.owes then
  		r.owes = T.Tag(r, words, { fill = "gold", text = "gold", size = "sub", weight = "medium", h = 18, pad = 7 })
-@@ -642,16 +649,20 @@
+@@ -731,16 +739,20 @@
  	end
  	r.owes:SetTag(words)
  	r.owes:Show()
@@ -168,7 +171,7 @@
  end
  
  -- How many rides this rider took with you before (B's DR.RideCount, from the log), cached
-@@ -677,24 +688,17 @@
+@@ -766,24 +778,17 @@
  
  -- the "3rd ride with you" chip (none for a first ride, or a raid row); a lead's row says "2 rides with you"
  local function paintAgain(r, c)
@@ -201,7 +204,7 @@
  end
  D.PaintAgain = paintAgain
  
-@@ -702,13 +706,14 @@
+@@ -791,23 +796,26 @@
  local function paintPass(r, words)
  	if not words then
  		if r.pass then r.pass:Hide() end
@@ -216,8 +219,53 @@
 +	return true
  end
  
+ -- the whisper-back chip on a lead's second line (made on first use)
+ local function paintReply(r, c)
+-	local on = c and dr("ReplyStatus", c) == "sent"
++	local on = (c and dr("ReplyStatus", c) == "sent") == true
+ 	if on then
+ 		if not r.reply then r.reply = T.Chip(r, "", "glow") end
+-		r.reply:SetChip(W.L["whispered"], "glow")
+-	end
+-	if r.reply then r.reply:SetShown(on == true) end
++		local text = W.L["whispered"]
++		if r._replyText ~= text then r._replyText = text; r.reply:SetChip(text, "glow") end
++	end
++	if r.reply and r._replyShown ~= on then r._replyShown = on; r.reply:SetShown(on) end
++	return on
+ end
+ 
+ -- the manual Reply pill on a chat lead's second line (made on first use, plain Button)
+@@ -838,14 +846,14 @@
+ local function paintReplyBtn(r, c)
+ 	local state = c and dr("ManualReplyState", c) or nil
+ 	if state ~= "live" and state ~= "grey" then
+-		if r.replyBtn then r.replyBtn:Hide() end
+-		return
++		if r.replyBtn and r.replyBtn._shown ~= false then r.replyBtn._shown = false; r.replyBtn:Hide() end
++		return false
+ 	end
+ 	if not r.replyBtn then r.replyBtn = replyPill(r) end
+ 	local b, live = r.replyBtn, state == "live"
+ 	local text = W.L["Reply"]
+-	if b.live ~= live or b.label:GetText() ~= text then
+-		b.live = live
++	if b.live ~= live or b._text ~= text then
++		b.live, b._text = live, text
+ 		b.fill:SetShown(live)
+ 		b.muted:SetShown(not live)
+ 		b.label:SetText(text)
+@@ -855,7 +863,8 @@
+ 		b:SetWidth(math.floor(width + 14))
+ 		T.RefreshTip(b)
+ 	end
+-	b:Show()
++	if b._shown ~= true then b._shown = true; b:Show() end
++	return true
+ end
+ 
  -- the "Invite to Wuber" pill on the second line: offered (teal tint) or queued (violet,
-@@ -740,20 +745,20 @@
+@@ -887,20 +896,20 @@
  
  local function paintGetApp(r, c)
  	if not adv() then
@@ -244,7 +292,7 @@
  		local colour = queued and "accent" or "glow"
  		b.fill:SetShown(not queued)
  		b.solid:SetShown(queued)
-@@ -766,18 +771,26 @@
+@@ -913,18 +922,26 @@
  		b:SetWidth(math.floor(width + 27))
  		T.RefreshTip(b)
  	end
@@ -276,7 +324,7 @@
  end
  
  -- the Pioneer badge on the initial's top-left (made only for a listed rider)
-@@ -790,8 +803,8 @@
+@@ -937,8 +954,8 @@
  end
  
  -- whether a label's text fits its width (the game's own answer, and the measure)
@@ -287,7 +335,7 @@
  	if room <= 0 then return true end
  	if type(fs.IsTruncated) == "function" then
  		local okc, cut = pcall(fs.IsTruncated, fs)
-@@ -808,24 +821,27 @@
+@@ -955,26 +972,29 @@
  	if D.RowArcane then D.RowArcane(r, nil) end -- (arcane fx) a raid row has no summoning circle
  	local what, right, rc = D.DescribeRaid(row, t)
  	local name = short(row.name)
@@ -308,9 +356,11 @@
 +	if r._appShown ~= false then r._appShown = false; r.app:Hide() end
  	paintStation(r, nil)
  	paintPass(r, nil)
+ 	paintReply(r, nil)
+ 	paintReplyBtn(r, nil)
  	if D.PaintMarks then D.PaintMarks(r, nil) end -- round 9 (UI.Driver.Customers)
 -	layRow(r)
-+	local whatW, whatNeed = layRow(r, wdt, false, false, false, false, false)
++	local whatW, whatNeed = layRow(r, wdt, false, false, false, false, false, false, false)
  	-- (2.4) the game's word on the summon gives way to a shorter form where the row is too narrow (never cut)
  	local forms = SUMMON.forms[what]
 -	for i = 2, forms and #forms or 0 do
@@ -324,7 +374,7 @@
  	end
  	r:Show()
  end
-@@ -938,33 +954,39 @@
+@@ -1089,36 +1109,42 @@
  	local colour = D.STATE[c.state] or "white"
  	if S(c.helperOf) then colour = "off" end
  	local name = short(c.name)
@@ -332,7 +382,8 @@
 -	r.name:SetTextColor(T.RGB(colour == "off" and "muted" or "white"))
 +	if r._nameTxt ~= name then r._nameTxt = name; r.name:SetText(name) end
 +	setTextColor(r.name, colour == "off" and "muted" or "white")
- 	local src = SOURCE_TEXT[c.source or ""]
+ 	local via = c.state == "lead" and S(c.heardVia) or nil
+ 	local src = via and W.Lf("heard by %s", short(S(dr("WhoIs", via)) or via)) or SOURCE_TEXT[c.source or ""]
  	local forms = c.state == "lead" and leadForms(c, what, src) or SUMMON.forms[what] or { what } -- (2.4) the summon's forms
  	r.what:SetText(" · " .. forms[1])
 -	roomRight(r)
@@ -352,18 +403,22 @@
 -	paintAgain(r, c)
 -	paintGetApp(r, c)
 -	paintPass(r, D.Passphrase(c))
+-	paintReply(r, c)
+-	paintReplyBtn(r, c)
 +	local appOn = c.source == "wuber"
 +	if r._appShown ~= appOn then r._appShown = appOn; setShown(r.app, appOn) end
 +	local stationOn = paintStation(r, S(c.station) and #D.Stations() >= 2 and S(c.station) or nil)
 +	local againOn = paintAgain(r, c)
 +	local getappOn = paintGetApp(r, c)
 +	local passOn = paintPass(r, D.Passphrase(c))
++	local replyOn = paintReply(r, c)
++	local replyBtnOn = paintReplyBtn(r, c)
  	if D.PaintMarks then D.PaintMarks(r, c) end -- round 9: note and gift marks
 -	layRow(r)
 -	for i = 2, #forms do
 -		if fits(r.what) then break end
 -		r.what:SetText(" · " .. forms[i])
-+	local whatW, whatNeed = layRow(r, wdt, owesOn, stationOn, againOn, getappOn, passOn)
++	local whatW, whatNeed = layRow(r, wdt, owesOn, stationOn, againOn, getappOn, passOn, replyOn, replyBtnOn)
 +	local ok = not (whatNeed and whatNeed > whatW + 1) and fits(r.what, whatW)
 +	if not ok then
 +		for i = 2, #forms do
@@ -375,7 +430,7 @@
  	-- (text fit group 6) the shortest form still does not fit beside the Options button (its width follows its word): lay the row
  	-- out again for that form, which sends the button to the row's second line when the words need the room (layRow)
 -	if not fits(r.what) then layRow(r) end
-+	if not ok then layRow(r, wdt, owesOn, stationOn, againOn, getappOn, passOn) end
++	if not ok then layRow(r, wdt, owesOn, stationOn, againOn, getappOn, passOn, replyOn, replyBtnOn) end
  	rowArcane(r, c)
+ 	r:SetAlpha((c.state == "lead" and c.busy) and 0.5 or 1)
  	r:Show()
- end
