@@ -1,0 +1,7 @@
+{
+ "id": "20261211-173213-42",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Driver/Build.lua",
+ "idea": "Shorten the queue coach hint under the rider list from \"Tip: hold a name (or tap its Options button) for more.\" (10 words) to \"Hold a name or tap Options.\" (5 words).",
+ "added_so_far": 0
+}
