@@ -1,0 +1,7 @@
+{
+ "id": "20261210-014646-1-g1",
+ "goal": "memory",
+ "file": "Wuber/Drive/Places.lua",
+ "idea": "Stop `DR.Mentions` from allocating a `names` table and a `found` table for every entry in `PLACES` (~200 tables per call) by scanning `entry` directly from index 2 and reusing a single `found` table.",
+ "added_so_far": 0
+}
