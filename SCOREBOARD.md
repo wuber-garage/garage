@@ -1,9 +1,10 @@
 # Scoreboard
 
-Goal desync: 35 tries, 0 kept. Goal memory before it: 13 tries, 1 kept. Goal calls-and-messages before it: 77 tries, 5 kept.
+Goal desync: 36 tries, 0 kept. Goal memory before it: 13 tries, 1 kept. Goal calls-and-messages before it: 77 tries, 5 kept.
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-11 07:56 UTC | desync | Wuber/Net/Rides.lua | rejected |  | none | none: the helper found nothing to change |
 | 2026-12-11 07:42 UTC | calls-and-messages | Wuber/UI/Driver/Rows.lua | rejected | calls_driver 657562.7, 561406.0; calls_rider 387243.5, 342043.3; msg_bytes 302.0, 302.0 | Cache each row's last painted inputs and layout widths in D.PaintRow so unchanged repaints (and right-hand timer ticks that keep the same width) skip redundant  | suite part 12: what players see differs |
 | 2026-12-11 07:26 UTC | calls-and-messages | Wuber/UI/Driver/Rows.lua | promising | calls_driver 657562.7, 630579.1; calls_rider 387243.5, 373079.7; msg_bytes 302.0, 302.0 | stack of 20261210-055709-48 + 20261210-040825-24 + 20261210-063052-60 | calls_driver 657562.7 -> 630579.1 a minute; calls_rider 387243.5 -> 373079.7 a minute |
 | 2026-12-11 07:26 UTC | calls-and-messages | Wuber/Theme/Tokens.lua | promising | calls_driver 615629.1, 576982.1; calls_rider 365286.9, 365286.9; msg_bytes 302.0, 302.0 | Cache immutable widget `GetObjectType()` results per object in `T.Try` to eliminate ~33,800 redundant `GetObjectType` game calls per minute. | calls_driver 615629.1 -> 576982.1 a minute |
