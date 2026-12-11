@@ -1,0 +1,8 @@
+{
+ "id": "20261210-044556-34-v46a23e0-1",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Theme/Tokens.lua",
+ "idea": "Cache immutable widget `GetObjectType()` results per object in `T.Try` to eliminate ~33,800 redundant `GetObjectType` game calls per minute.",
+ "added_so_far": 0,
+ "retest": true
+}
