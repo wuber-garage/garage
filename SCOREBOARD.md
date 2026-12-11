@@ -1,9 +1,15 @@
 # Scoreboard
 
-Goal desync: 26 tries, 0 kept. Goal memory before it: 13 tries, 1 kept. Goal calls-and-messages before it: 77 tries, 3 kept.
+Goal desync: 32 tries, 0 kept. Goal memory before it: 13 tries, 1 kept. Goal calls-and-messages before it: 77 tries, 3 kept.
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-11 02:21 UTC | desync | Wuber/Net/Rides.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-11 02:20 UTC | desync | Wuber/Drive/Core.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-11 02:19 UTC | desync | Wuber/Drive/Team.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-11 02:19 UTC | desync | Wuber/Drive/Queue.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-11 02:18 UTC | desync | Wuber/Net/Requests.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-11 02:16 UTC | desync | Wuber/Net/Base.lua | rejected |  | none | none: the helper found nothing to change |
 | 2026-12-11 02:08 UTC | memory | Wuber/Drive/Places.lua | rejected | driver_own 25403, 24915; rider_own 16070, 15787 | Cache `DR.DestNames()` by `(dest, destWords)` with a 64-entry cap, eliminating 2 tables, 1 closure, and ~10–15 `bare()`/`DR.Norm()` string allocations on every  | out of date: the file or the Wuber commit changed since it was measured |
 | 2026-12-11 02:07 UTC | desync | Wuber/Drive/Queue.lua | rejected |  | none | none: the helper found nothing to change |
 | 2026-12-11 02:06 UTC | desync | Wuber/Drive/Team.lua | rejected |  | none | none: the helper found nothing to change |
