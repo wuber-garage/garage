@@ -1,0 +1,7 @@
+{
+ "id": "20261211-203605-66",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Driver/Build.lua",
+ "idea": "Shorten the first requirement line in the welcome screen's \"What you need\" card from \"A Warlock of level 20+ who knows the summoning spell\" (10 words) to \"Level 20+ Warlock who can summon\" (6 words).",
+ "added_so_far": 0
+}
