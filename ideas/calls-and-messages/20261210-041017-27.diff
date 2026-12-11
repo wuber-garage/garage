@@ -25,7 +25,7 @@
  end
  
  -- Whether this character may pause the crew (not a helper: review #17)
-@@ -343,8 +345,9 @@
+@@ -355,8 +357,9 @@
  local function refreshMinimap()
  	local b = ui.minimap
  	if not b then return end
@@ -37,7 +37,7 @@
  	local open, matchCount = false, 0
  	local driving = isDriving()
  	local uKey
-@@ -393,6 +396,7 @@
+@@ -405,6 +408,7 @@
  W.Listen("DRIVE", schedulePlace)
  W.Listen("FOLD", schedulePlace)
  W.Listen("DRIVERS", UI.RefreshMinimap)

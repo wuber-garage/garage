@@ -1,6 +1,6 @@
 --- a/Wuber/Theme/Tokens.lua
 +++ b/Wuber/Theme/Tokens.lua
-@@ -442,21 +442,27 @@
+@@ -445,21 +445,27 @@
  -- the width a label has: its anchors' (two or more points), else the width it was given (2.6.0: no per-label spare; a
  -- word the game draws wider than measured is fixed by the game's own answer, realFit below)
  local function roomOf(fs)
@@ -42,7 +42,7 @@
  	end
  	local r = fs.wuberRoom
  	if r and r > 0 then return r end
-@@ -602,6 +608,8 @@
+@@ -605,6 +611,8 @@
  end
  -- the room around the words: from the label's own left and right points on the frame (a site may move them), else box.pad
  function Box.pad(fs, box)
@@ -51,7 +51,7 @@
  	local l, r
  	for i = 1, tonumber(Try(fs, "GetNumPoints")) or 0 do
  		local p, rel, _, x = Try(fs, "GetPoint", i)
-@@ -611,6 +619,7 @@
+@@ -614,6 +622,7 @@
  		end
  	end
  	if l and r then box.pad = math.max(0, l - r) end
@@ -59,7 +59,7 @@
  	return box.pad
  end
  -- steps 2 and 3: the box takes the width its words need (min..max), then the lines and, if tall, the height
-@@ -712,6 +721,7 @@
+@@ -719,6 +728,7 @@
  	box.minH = box.minH or tonumber((Try(frame, "GetHeight"))) or 0
  	box.max = tonumber(opts.max)
  	box.pad = tonumber(opts.pad) or box.pad or box.minH
@@ -67,7 +67,7 @@
  	box.lines = tonumber(opts.lines) or box.lines or 1
  	box.tall = opts.tall and true or nil
  	box.onGrow = opts.onGrow
-@@ -889,7 +899,7 @@
+@@ -912,7 +922,7 @@
  	end
  	local text = fs.wuberText or ""
  	local base, weight = fs.wuberBase, fs.wuberWeight
@@ -76,7 +76,7 @@
  	local px, wrap = base, false
  	-- (2.4 fix round 3, stage A) a label allowed more lines (T.Lines, or SetMaxLines of 2 or more) wraps first,
  	-- at full size; it shrinks only when its lines still do not hold the text, and then only as far as they do
-@@ -997,6 +1007,35 @@
+@@ -1036,6 +1046,35 @@
  			setWidth(self, w)
  			self.wuberRoom = tonumber(w)
  			T.Fit(self)

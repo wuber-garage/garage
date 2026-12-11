@@ -20,7 +20,7 @@
  end
  local function endCache()
  	cacheDepth = cacheDepth - 1
-@@ -406,19 +408,31 @@
+@@ -416,19 +418,31 @@
  ---------------------------------------------------------------------------
  
  function W.InCombat()
@@ -59,7 +59,7 @@
  
  -- Runs fn now, or as soon as combat ends (secure frames can't change during combat).
  local afterCombat = {}
-@@ -430,6 +444,7 @@
+@@ -440,6 +454,7 @@
  	afterCombat[#afterCombat + 1] = fn
  end
  W.On("PLAYER_REGEN_ENABLED", function()
@@ -67,7 +67,7 @@
  	local list = afterCombat
  	afterCombat = {}
  	for i = 1, #list do W.Safe("after combat", list[i]) end
-@@ -501,7 +516,7 @@
+@@ -511,7 +526,7 @@
  	guard = g
  	local ok, result = pcall(fn, ...)
  	guard = nil
@@ -76,7 +76,7 @@
  	lastTry = { cap = cap, at = W.Now() }
  	if g.blocked then
  		block(cap, g.blocked)
-@@ -685,10 +700,12 @@
+@@ -695,10 +710,12 @@
  
  -- The player's name can be unknown at login: asked again once the world is loaded.
  W.On("PLAYER_ENTERING_WORLD", function()
