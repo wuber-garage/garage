@@ -1,0 +1,7 @@
+{
+ "id": "20261211-115555-17",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Driver/Rows.lua",
+ "idea": "Shorten the returning-rider chip in `paintAgain` from \"%s ride with you\" (4 words) to \"%s ride\" (2 words).",
+ "added_so_far": 0
+}
