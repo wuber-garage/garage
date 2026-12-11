@@ -1,0 +1,7 @@
+{
+ "id": "20261211-184136-54",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Driver/Build.lua",
+ "idea": "Shorten the Warlock welcome screen subtitle from \"Riders find you on the map and in chat. Wuber invites them, whispers and reads the trade: you press one big button.\" (22 words) to \"Riders find you. W",
+ "added_so_far": 0
+}
