@@ -1,0 +1,11 @@
+--- a/Wuber/UI/Driver/Customers.lua
++++ b/Wuber/UI/Driver/Customers.lua
+@@ -829,7 +829,7 @@
+ 	r.rides:SetText((N(e.rides) or 0) > 0 and W.Plural(e.rides, "%d ride", "%d rides") or "")
+ 	local sub = {}
+ 	local day = dayText(e.last)
+-	if day then sub[#sub + 1] = W.Lf("last %s", day) end
++	if day then sub[#sub + 1] = day end
+ 	if S(e.place) then sub[#sub + 1] = W.Clean(W.PlaceLabel(S(e.place)), 20) end
+ 	local base = table.concat(sub, " · ")
+ 	-- the whole note (200 is the most a note can hold where it is typed, DR.SetNote; W.Clean still cleans one that

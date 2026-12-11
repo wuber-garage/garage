@@ -1,5 +1,5 @@
 {
- "tries": 8,
+ "tries": 16,
  "kept": 0,
  "history": [
   {
@@ -4012,6 +4012,164 @@
     }
    },
    "when": "2026-12-11 12:56 UTC"
+  },
+  {
+   "id": "20261211-125751-27",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Rider/WorldMap.lua",
+   "idea": "Shorten the Horde map legend label for sea/air crossings from \"Boat or zeppelin\" (3 words) to \"Zeppelin\" (1 word), matching the one-word Alliance label \"Boat\".",
+   "result": "promising",
+   "why": "words 27821 -> 27727 (-94 on 47 screens); over budget 142 -> 141",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 142,
+     "variant": 141
+    },
+    "words_total": {
+     "untouched": 27821,
+     "variant": 27727
+    }
+   },
+   "when": "2026-12-11 13:35 UTC"
+  },
+  {
+   "id": "20261211-125756-28",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Rider/ListBar.lua",
+   "idea": "Shorten the muted disclaimer under the driver list (`WORDS.line`) from \"Drivers set their own price and note. Wuber can't check them.\" (11 words) to \"Listings aren't checked.\" (3 words), leaving the f",
+   "result": "reject",
+   "why": "own tests differ: {'passed': 228, 'failed': 5, 'pending': 0, 'skipped': 82}, untouched {'passed': 233, 'failed': 0, 'pending': 0, 'skipped': 82}",
+   "scores": {},
+   "when": "2026-12-11 13:35 UTC"
+  },
+  {
+   "id": "20261211-125811-29",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Rows.lua",
+   "idea": "Shorten the joined rider status text in `D.Describe` from \"ready to summon\" (3 words) to \"ready\" (1 word).",
+   "result": "promising",
+   "why": "words 27821 -> 27661 (-160 on 78 screens)",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 142,
+     "variant": 142
+    },
+    "words_total": {
+     "untouched": 27821,
+     "variant": 27661
+    }
+   },
+   "when": "2026-12-11 13:35 UTC"
+  },
+  {
+   "id": "20261211-125823-26",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Rider/Confirm.lua",
+   "idea": "Shorten the Advanced-mode payment line on the Confirm screen from \"Trade %s after you arrive\" (5 words) to \"Trade %s after\" (3 words), matching the raincheck payment phrasing right below it while keep",
+   "result": "promising",
+   "why": "words 27821 -> 27789 (-32 on 16 screens)",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 142,
+     "variant": 142
+    },
+    "words_total": {
+     "untouched": 27821,
+     "variant": 27789
+    }
+   },
+   "when": "2026-12-11 13:35 UTC"
+  },
+  {
+   "id": "20261211-125828-25",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Customers.lua",
+   "idea": "Drop the word \"last\" before the date on each customer list row (leaving \"last <date>\" in the row's tooltip and side pane): \"last 17 Nov\" -> \"17 Nov\".",
+   "result": "reject",
+   "why": "own tests differ: {'passed': 242, 'failed': 1, 'pending': 0, 'skipped': 82}, untouched {'passed': 243, 'failed': 0, 'pending': 0, 'skipped': 82}",
+   "scores": {},
+   "when": "2026-12-11 13:35 UTC"
+  },
+  {
+   "id": "20261211-125833-31",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Settings/Rows.lua",
+   "idea": "Shorten the \"What Wuber sends\" row description (`SENDING.text`, whose full details remain in its tooltip `SENDING.tip`) from 57 words to 30 words.",
+   "result": "promising",
+   "why": "words 27821 -> 27789 (-32 on 2 screens)",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 142,
+     "variant": 142
+    },
+    "words_total": {
+     "untouched": 27821,
+     "variant": 27789
+    }
+   },
+   "when": "2026-12-11 13:35 UTC"
+  },
+  {
+   "id": "20261211-125840-30",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Build.lua",
+   "idea": "Shorten the Warlock welcome screen's third bullet point about chat exceptions from \"Nothing goes in chat without your click, except the short auto-reply to riders who ask in public and the Messages li",
+   "result": "reject",
+   "why": "words 27821 -> 27821: not 1 fewer",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 142,
+     "variant": 142
+    },
+    "words_total": {
+     "untouched": 27821,
+     "variant": 27821
+    }
+   },
+   "when": "2026-12-11 13:35 UTC"
+  },
+  {
+   "id": "20261211-125847-32",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Rider/Home.lua",
+   "idea": "Shorten the driver-list count next to the \"Drivers online\" heading from \"%d open \u00b7 %d online\" (4 words) to \"%d/%d open\" (2 words).",
+   "result": "promising",
+   "why": "words 27821 -> 27733 (-88 on 44 screens); over budget 142 -> 141",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 142,
+     "variant": 141
+    },
+    "words_total": {
+     "untouched": 27821,
+     "variant": 27733
+    }
+   },
+   "when": "2026-12-11 13:35 UTC"
   }
  ],
  "goal": "ui-simple",

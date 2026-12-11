@@ -1,0 +1,11 @@
+--- a/Wuber/UI/Rider/ListBar.lua
++++ b/Wuber/UI/Rider/ListBar.lua
+@@ -42,7 +42,7 @@
+ 	sortReady = W.L["Sort: Ready now"],
+ 	sortBest = W.L["Sort: Best"],
+ 	free = W.L["Free only"],
+-	line = W.L["Drivers set their own price and note. Wuber can't check them."],
++	line = W.L["Listings aren't checked."],
+ 	recent = W.L["Seen in the last 48 hours:"],
+ 	sortTipTitle = W.L["Sort the list"],
+ 	sortTipBody = W.L["Price: open drivers first, then busy, then paused; the cheapest first within each. Ready now: the same, but among busy drivers the shortest queue comes first."] .. " " .. W.L["Best: drivers who can summon you now come first, then the quickest and cheapest."],
