@@ -1,0 +1,8 @@
+{
+ "id": "20261210-024050-5-v46a23e0-1",
+ "goal": "memory",
+ "file": "Wuber/Drive/Places.lua",
+ "idea": "Stop `DR.MultiStation` and `DR.StationList` from allocating a temporary `openStations()` table on every call by counting or collecting directly from `DR.Stations()`.",
+ "added_so_far": 0,
+ "retest": true
+}
