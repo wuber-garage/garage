@@ -1,6 +1,6 @@
 --- a/Wuber/Theme/Forms.lua
 +++ b/Wuber/Theme/Forms.lua
-@@ -698,8 +698,21 @@
+@@ -705,8 +705,21 @@
  		end
  		self:ScrollTo(self.target - d * 60)
  	end)

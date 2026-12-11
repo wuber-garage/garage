@@ -1,6 +1,6 @@
 --- a/Wuber/Theme/Tokens.lua
 +++ b/Wuber/Theme/Tokens.lua
-@@ -1446,22 +1446,33 @@
+@@ -1485,22 +1485,33 @@
  	return list
  end
  
@@ -43,7 +43,7 @@
  	end
  	return fs
  end
-@@ -1470,16 +1481,9 @@
+@@ -1509,16 +1520,9 @@
  	if type(t) ~= "table" then return end
  	if type(col) == "string" and T.C[col] then t.wuberColor = col end
  	local rawSet = t.SetVertexColor
