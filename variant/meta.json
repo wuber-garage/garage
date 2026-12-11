@@ -1,0 +1,7 @@
+{
+ "id": "20261210-073349-72-r5",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Rows.lua",
+ "idea": "repair of 20261210-073349-72: Set r.what to the first form before layRow so T.TextWidth measures the actual text, return whatW and need from layRow to skip redundant GetWidth, TextWidth, IsTruncated, ",
+ "added_so_far": 0
+}
