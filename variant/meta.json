@@ -1,0 +1,7 @@
+{
+ "id": "20261211-135340-40",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Rider/ListBar.lua",
+ "idea": "Shorten the \"Seen earlier today\" heading in the recent-drivers block (`sb.heading`) from \"Seen earlier today\" (3 words) to \"Seen today\" (2 words).",
+ "added_so_far": 0
+}
