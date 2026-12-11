@@ -4493,6 +4493,29 @@
     }
    },
    "when": "2026-12-11 18:10 UTC"
+  },
+  {
+   "id": "20261211-173214-46",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Earnings.lua",
+   "idea": "Shorten the heatmap card title from \"Best hours, last 7 days\" / \"Best hours, last %s days\" to \"Best hours (7d)\" / \"Best hours (%sd)\" (5 words before, 3 after).",
+   "result": "reject",
+   "why": "suite part 7: 195 passed, 1 failed; untouched 196 passed, 0 failed",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 142,
+     "variant": 140
+    },
+    "words_total": {
+     "untouched": 27821,
+     "variant": 27751
+    }
+   },
+   "when": "2026-12-11 18:39 UTC"
   }
  ],
  "goal": "ui-simple",

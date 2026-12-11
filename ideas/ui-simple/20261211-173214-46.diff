@@ -1,0 +1,20 @@
+--- a/Wuber/UI/Driver/Earnings.lua
++++ b/Wuber/UI/Driver/Earnings.lua
+@@ -1182,7 +1182,7 @@
+ 	hm.title = T.Text(hm, "body", "white", "LEFT", "bold")
+ 	hm.title:SetPoint("TOPLEFT", hm, "TOPLEFT", 14, -14)
+ 	hm.title:SetWidth(w - 118)
+-	hm.title:SetText(W.L["Best hours, last 7 days"])
++	hm.title:SetText(W.L["Best hours (7d)"])
+ 	hm.sub = T.Text(hm, "caption", "muted", "RIGHT", "regular")
+ 	hm.sub:SetPoint("TOPRIGHT", hm, "TOPRIGHT", -14, -16)
+ 	hm.sub:SetWidth(84)
+@@ -1384,7 +1384,7 @@
+ function D.PaintHeatmap(hm, days, scope)
+ 	local grid = D.HeatGrid(days, scope)
+ 	hm.grid = grid
+-	hm.title:SetText(W.Lf("Best hours, last %s days", days))
++	hm.title:SetText(W.Lf("Best hours (%sd)", days))
+ 	hm.sub:SetText(W.L["tap a square"])
+ 	local best, bestCell = 0, nil
+ 	if grid then
