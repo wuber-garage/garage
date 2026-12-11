@@ -3326,6 +3326,63 @@
     }
    },
    "when": "2026-12-11 01:24 UTC"
+  },
+  {
+   "id": "20261210-014646-1-g1",
+   "goal": "memory",
+   "file": "Wuber/Drive/Places.lua",
+   "idea": "Stop `DR.Mentions` from allocating a `names` table and a `found` table for every entry in `PLACES` (~200 tables per call) by scanning `entry` directly from index 2 and reusing a single `found` table.",
+   "result": "promising",
+   "why": "driver_own 25403 -> 13786 KB a minute; rider_own 16070 -> 9350 KB a minute",
+   "scores": {
+    "driver_own": {
+     "untouched": 25403,
+     "variant": 13786
+    },
+    "rider_own": {
+     "untouched": 16070,
+     "variant": 9350
+    }
+   },
+   "when": "2026-12-11 01:32 UTC"
+  },
+  {
+   "id": "20261210-024022-4-g1",
+   "goal": "memory",
+   "file": "Wuber/Drive/Places.lua",
+   "idea": "Cache `DR.DestNames()` by `(dest, destWords)` with a 64-entry cap, eliminating 2 tables, 1 closure, and ~10\u201315 `bare()`/`DR.Norm()` string allocations on every `DR.Mentions`, `DR.PublicWant` (with mat",
+   "result": "promising",
+   "why": "driver_own 25403 -> 24915 KB a minute; rider_own 16070 -> 15787 KB a minute",
+   "scores": {
+    "driver_own": {
+     "untouched": 25403,
+     "variant": 24915
+    },
+    "rider_own": {
+     "untouched": 16070,
+     "variant": 15787
+    }
+   },
+   "when": "2026-12-11 01:32 UTC"
+  },
+  {
+   "id": "20261211-012600-s2",
+   "goal": "memory",
+   "file": "Wuber/Drive/Places.lua",
+   "idea": "stack of 20261210-024050-5 + 20261210-023825-2 + 20261210-023903-3: Reuse bounded `PUB_WORDS` and `MINE_KW` tables (avoiding duplicate `gmatch` passes and fallback `{}` tables) in `DR.PublicWant`, and",
+   "result": "reject",
+   "why": "no score lower by 1% and 200 KB a minute",
+   "scores": {
+    "driver_own": {
+     "untouched": 25403,
+     "variant": 25227
+    },
+    "rider_own": {
+     "untouched": 16070,
+     "variant": 15919
+    }
+   },
+   "when": "2026-12-11 01:32 UTC"
   }
  ],
  "goal": "desync",
