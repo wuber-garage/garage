@@ -1,0 +1,11 @@
+--- a/Wuber/UI/Rider/Home.lua
++++ b/Wuber/UI/Rider/Home.lua
+@@ -1227,7 +1227,7 @@
+ 			if d.state == "open" then open = open + 1 end
+ 		end
+ 		local showCount = adv and #list > 0
+-		s.count:SetText(showCount and W.Lf("%d open · %d online", open, #list) or "")
++		s.count:SetText(showCount and W.Lf("%d/%d open", open, #list) or "")
+ 		setShown(s.count, showCount)
+ 		-- the list bar: Free only leaves out the drivers who cannot take the rider now, the chosen order sorts the rest
+ 		local hiddenN = 0
