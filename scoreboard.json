@@ -1,5 +1,5 @@
 {
- "tries": 24,
+ "tries": 32,
  "kept": 0,
  "history": [
   {
@@ -4348,6 +4348,151 @@
     }
    },
    "when": "2026-12-11 17:29 UTC"
+  },
+  {
+   "id": "20261211-173121-45",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Window.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-11 17:31 UTC"
+  },
+  {
+   "id": "20261211-173132-48",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/WhatsNew.lua",
+   "idea": "Tighten the three release-note lines of `notes[\"2.6.0\"]` so the 2.6.0 What's New card drops from 58 words to 42 words, bringing `whatsnew_list_260/unfolded` under its 150-word budget.",
+   "result": "reject",
+   "why": "rules: a new player text that replaces none: 'Fully restart the game once: this update adds new files.'",
+   "scores": {},
+   "when": "2026-12-11 17:31 UTC"
+  },
+  {
+   "id": "20261211-173211-41",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Rows.lua",
+   "idea": "Shorten the lead source tags in `SOURCE_TEXT` to single-word labels matching \"whisper\": \"in chat\" (2 words) -> \"chat\" (1 word), \"added by you\" (3 words) -> \"added\" (1 word), and \"in your group\" (3 wor",
+   "result": "reject",
+   "why": "rules: a new player text that replaces none: 'added'",
+   "scores": {},
+   "when": "2026-12-11 17:32 UTC"
+  },
+  {
+   "id": "20261211-173134-43",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Settings/Rows.lua",
+   "idea": "Shorten the quiet note under the auto-invite switch (`NOTES.inviteNote`) from 26 words to 13 words while keeping all three safeguards (unclear whispers, other places waiting in the list, and never inv",
+   "result": "promising",
+   "why": "words 27821 -> 27756 (-65 on 5 screens); over budget 142 -> 141",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 142,
+     "variant": 141
+    },
+    "words_total": {
+     "untouched": 27821,
+     "variant": 27756
+    }
+   },
+   "when": "2026-12-11 18:10 UTC"
+  },
+  {
+   "id": "20261211-173212-44",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Rider/Home.lua",
+   "idea": "Shorten the empty-state explanation sub-line from \"Drivers show up here the moment they go online. Fares from %s.\" (12 words) to \"Drivers appear once online. Fares from %s.\" (7 words).",
+   "result": "reject",
+   "why": "words 27821 -> 27821: not 1 fewer",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 142,
+     "variant": 142
+    },
+    "words_total": {
+     "untouched": 27821,
+     "variant": 27821
+    }
+   },
+   "when": "2026-12-11 18:10 UTC"
+  },
+  {
+   "id": "20261211-173213-42",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Build.lua",
+   "idea": "Shorten the queue coach hint under the rider list from \"Tip: hold a name (or tap its Options button) for more.\" (10 words) to \"Hold a name or tap Options.\" (5 words).",
+   "result": "reject",
+   "why": "words 27821 -> 27821: not 1 fewer",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 142,
+     "variant": 142
+    },
+    "words_total": {
+     "untouched": 27821,
+     "variant": 27821
+    }
+   },
+   "when": "2026-12-11 18:10 UTC"
+  },
+  {
+   "id": "20261211-173214-46",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Earnings.lua",
+   "idea": "Shorten the heatmap card title from \"Best hours, last 7 days\" / \"Best hours, last %s days\" to \"Best hours (7d)\" / \"Best hours (%sd)\" (5 words before, 3 after).",
+   "result": "promising",
+   "why": "words 27821 -> 27751 (-70 on 35 screens); over budget 142 -> 140",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 142,
+     "variant": 140
+    },
+    "words_total": {
+     "untouched": 27821,
+     "variant": 27751
+    }
+   },
+   "when": "2026-12-11 18:10 UTC"
+  },
+  {
+   "id": "20261211-173220-47",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Messages.lua",
+   "idea": "Hide the redundant list sub-line \"when they can't be invited\" (5 words -> 0 words) on the \"Already in a group\" row while keeping it in its tooltip and editor header, matching \"Thanks for the tip\" and ",
+   "result": "promising",
+   "why": "words 27821 -> 27786 (-35 on 7 screens); over budget 142 -> 141",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 142,
+     "variant": 141
+    },
+    "words_total": {
+     "untouched": 27821,
+     "variant": 27786
+    }
+   },
+   "when": "2026-12-11 18:10 UTC"
   }
  ],
  "goal": "ui-simple",
