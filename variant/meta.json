@@ -1,0 +1,8 @@
+{
+ "id": "20261210-044444-33-v46a23e0-1",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Draw.lua",
+ "idea": "Cache each queue card's anchor, size, frame-level row, visibility, and divider-line anchors/visibility in `layCards` and `hideCards` so unchanged queue refreshes skip redundant `GetFrameLevel`, `SetFr",
+ "added_so_far": 0,
+ "retest": true
+}
