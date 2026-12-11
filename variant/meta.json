@@ -1,0 +1,8 @@
+{
+ "id": "20261210-124556-98-v46a23e0-1",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Core/Runtime.lua",
+ "idea": "Enable the existing per-dispatch scratch cache during `W.Safe` calls so repeated `W.InCombat`, `W.InGroup`, `W.InInstance`, and `W.UnitName` calls inside `W.Safe` callbacks reuse cached results instea",
+ "added_so_far": 0,
+ "retest": true
+}
