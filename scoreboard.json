@@ -5074,6 +5074,29 @@
     }
    },
    "when": "2026-12-11 22:01 UTC"
+  },
+  {
+   "id": "20261211-173134-43",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Settings/Rows.lua",
+   "idea": "Shorten the quiet note under the auto-invite switch (`NOTES.inviteNote`) from 26 words to 13 words while keeping all three safeguards (unclear whispers, other places waiting in the list, and never inv",
+   "result": "reject",
+   "why": "suite part 13: 195 passed, 1 failed; untouched 196 passed, 0 failed",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 142,
+     "variant": 141
+    },
+    "words_total": {
+     "untouched": 27821,
+     "variant": 27756
+    }
+   },
+   "when": "2026-12-11 22:15 UTC"
   }
  ],
  "goal": "ui-simple",
