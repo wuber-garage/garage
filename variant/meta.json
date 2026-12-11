@@ -1,0 +1,8 @@
+{
+ "id": "20261210-040817-26r-vcfd4318-1",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Drive/Core.lua",
+ "idea": "Cache the player's class in DR.Class() after login (keyed on UnitClass and W.myKey, and cleared on login) to avoid repeated UnitClass(\"player\") calls.",
+ "added_so_far": 0,
+ "retest": true
+}
