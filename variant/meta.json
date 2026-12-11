@@ -1,0 +1,8 @@
+{
+ "id": "20261210-115151-78-v46a23e0-1",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Theme/Forms.lua",
+ "idea": "Skip redundant `ClearAllPoints`, `SetPoint`, `GetHeight`, and `EdgeFade:Update` calls in `T.Scroll` when the content offset, snapped rows, and view height have not changed.",
+ "added_so_far": 0,
+ "retest": true
+}
