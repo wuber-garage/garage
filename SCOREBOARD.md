@@ -1,9 +1,15 @@
 # Scoreboard
 
-Goal desync: 21 tries, 0 kept. Goal memory before it: 13 tries, 1 kept. Goal calls-and-messages before it: 77 tries, 3 kept.
+Goal desync: 26 tries, 0 kept. Goal memory before it: 13 tries, 1 kept. Goal calls-and-messages before it: 77 tries, 3 kept.
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-11 02:08 UTC | memory | Wuber/Drive/Places.lua | rejected | driver_own 25403, 24915; rider_own 16070, 15787 | Cache `DR.DestNames()` by `(dest, destWords)` with a 64-entry cap, eliminating 2 tables, 1 closure, and ~10–15 `bare()`/`DR.Norm()` string allocations on every  | out of date: the file or the Wuber commit changed since it was measured |
+| 2026-12-11 02:07 UTC | desync | Wuber/Drive/Queue.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-11 02:06 UTC | desync | Wuber/Drive/Team.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-11 02:05 UTC | desync | Wuber/Drive/Core.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-11 02:03 UTC | desync | Wuber/Net/Requests.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-11 02:02 UTC | desync | Wuber/Net/Base.lua | rejected |  | none | none: the helper found nothing to change |
 | 2026-12-11 01:54 UTC | memory | Wuber/Drive/Places.lua | kept | driver_own 25403, 13786; rider_own 16070, 9350 | Stop `DR.Mentions` from allocating a `names` table and a `found` table for every entry in `PLACES` (~200 tables per call) by scanning `entry` directly from inde | driver_own 25403 -> 13786 KB a minute; rider_own 16070 -> 9350 KB a minute |
 | 2026-12-11 01:32 UTC | memory | Wuber/Drive/Places.lua | rejected | driver_own 25403, 25227; rider_own 16070, 15919 | stack of 20261210-024050-5 + 20261210-023825-2 + 20261210-023903-3: Reuse bounded `PUB_WORDS` and `MINE_KW` tables (avoiding duplicate `gmatch` passes and fallb | no score lower by 1% and 200 KB a minute |
 | 2026-12-11 01:32 UTC | memory | Wuber/Drive/Places.lua | promising | driver_own 25403, 24915; rider_own 16070, 15787 | Cache `DR.DestNames()` by `(dest, destWords)` with a 64-entry cap, eliminating 2 tables, 1 closure, and ~10–15 `bare()`/`DR.Norm()` string allocations on every  | driver_own 25403 -> 24915 KB a minute; rider_own 16070 -> 15787 KB a minute |

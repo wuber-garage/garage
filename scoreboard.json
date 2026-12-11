@@ -1,5 +1,5 @@
 {
- "tries": 21,
+ "tries": 26,
  "kept": 0,
  "history": [
   {
@@ -3402,6 +3402,75 @@
     }
    },
    "when": "2026-12-11 01:54 UTC"
+  },
+  {
+   "id": "20261211-020255-5",
+   "goal": "desync",
+   "file": "Wuber/Net/Base.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-11 02:02 UTC"
+  },
+  {
+   "id": "20261211-020353-4",
+   "goal": "desync",
+   "file": "Wuber/Net/Requests.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-11 02:03 UTC"
+  },
+  {
+   "id": "20261211-020504-6",
+   "goal": "desync",
+   "file": "Wuber/Drive/Core.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-11 02:05 UTC"
+  },
+  {
+   "id": "20261211-020608-3",
+   "goal": "desync",
+   "file": "Wuber/Drive/Team.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-11 02:06 UTC"
+  },
+  {
+   "id": "20261211-020730-2",
+   "goal": "desync",
+   "file": "Wuber/Drive/Queue.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-11 02:07 UTC"
+  },
+  {
+   "id": "20261210-024022-4-g1",
+   "goal": "memory",
+   "file": "Wuber/Drive/Places.lua",
+   "idea": "Cache `DR.DestNames()` by `(dest, destWords)` with a 64-entry cap, eliminating 2 tables, 1 closure, and ~10\u201315 `bare()`/`DR.Norm()` string allocations on every `DR.Mentions`, `DR.PublicWant` (with mat",
+   "result": "reject",
+   "why": "out of date: the file or the Wuber commit changed since it was measured",
+   "scores": {
+    "driver_own": {
+     "untouched": 25403,
+     "variant": 24915
+    },
+    "rider_own": {
+     "untouched": 16070,
+     "variant": 15787
+    }
+   },
+   "when": "2026-12-11 02:08 UTC"
   }
  ],
  "goal": "desync",
