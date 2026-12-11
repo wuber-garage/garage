@@ -1,5 +1,5 @@
 {
- "tries": 36,
+ "tries": 8,
  "kept": 0,
  "history": [
   {
@@ -3834,9 +3834,164 @@
     }
    },
    "when": "2026-12-11 08:37 UTC"
+  },
+  {
+   "id": "20261210-040817-26r-r2",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Drive/Core.lua",
+   "idea": "repair of 20261210-040817-26r: none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-11 08:44 UTC"
+  },
+  {
+   "id": "20261211-115523-21",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Window.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-11 11:55 UTC"
+  },
+  {
+   "id": "20261211-115604-19",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Settings/Rows.lua",
+   "idea": "Move the full \"What riders see about you\" disclosure (`LISTWORDS.seenText`, 209 words) into that row's tooltip and show a 16-word summary in the row itself (209 words -> 16 words).",
+   "result": "reject",
+   "why": "rules: a new player text that replaces none: 'While open: your name, place, price, status, badge, stats and note. While closed'",
+   "scores": {},
+   "when": "2026-12-11 11:56 UTC"
+  },
+  {
+   "id": "20261211-115536-20",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Rider/Home.lua",
+   "idea": "Shorten the empty-state driver-recruitment sub-line from \"Wuber is looking for drivers. Got a Warlock, or a friend with one?\" (13 words) to \"Warlock drivers wanted.\" (3 words), letting the \"Drive with",
+   "result": "reject",
+   "why": "home_eats_mage/unfolded shows more words (62 -> 68)",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 142,
+     "variant": 142
+    },
+    "words_total": {
+     "untouched": 27821,
+     "variant": 27647
+    }
+   },
+   "when": "2026-12-11 12:32 UTC"
+  },
+  {
+   "id": "20261211-115547-24",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/WhatsNew.lua",
+   "idea": "Tighten the three release-note lines of `notes[\"2.4.3\"]` so the 2.4.3 What's New card drops from 86 words to 46 words, bringing `whatsnew_list/unfolded` under its 150-word budget.",
+   "result": "reject",
+   "why": "own tests differ: {'passed': 227, 'failed': 1, 'pending': 0, 'skipped': 82}, untouched {'passed': 228, 'failed': 0, 'pending': 0, 'skipped': 82}",
+   "scores": {},
+   "when": "2026-12-11 12:32 UTC"
+  },
+  {
+   "id": "20261211-115552-23",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Messages.lua",
+   "idea": "Shorten the message preview heading from \"As the rider reads it\" (5 words) to \"Preview\" (1 word), matching its tooltip title and saving 4 words on 11 screens.",
+   "result": "promising",
+   "why": "words 27821 -> 27777 (-44 on 11 screens)",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 142,
+     "variant": 142
+    },
+    "words_total": {
+     "untouched": 27821,
+     "variant": 27777
+    }
+   },
+   "when": "2026-12-11 12:32 UTC"
+  },
+  {
+   "id": "20261211-115555-17",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Rows.lua",
+   "idea": "Shorten the returning-rider chip in `paintAgain` from \"%s ride with you\" (4 words) to \"%s ride\" (2 words).",
+   "result": "promising",
+   "why": "words 27821 -> 27499 (-322 on 85 screens); over budget 142 -> 140",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 142,
+     "variant": 140
+    },
+    "words_total": {
+     "untouched": 27821,
+     "variant": 27499
+    }
+   },
+   "when": "2026-12-11 12:32 UTC"
+  },
+  {
+   "id": "20261211-115630-18",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Build.lua",
+   "idea": "Shorten the driver console's business section heading from \"Your business\" (2 words) to \"Business\" (1 word).",
+   "result": "promising",
+   "why": "words 27821 -> 27809 (-12 on 12 screens); over budget 142 -> 141",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 142,
+     "variant": 141
+    },
+    "words_total": {
+     "untouched": 27821,
+     "variant": 27809
+    }
+   },
+   "when": "2026-12-11 12:32 UTC"
+  },
+  {
+   "id": "20261211-115659-22",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Earnings.lua",
+   "idea": "Remove the redundant \"tap a square\" hint in the heatmap header (already shown under the grid as \"Tap a square for its numbers.\" and in the card's tooltip): 3 words before, 0 after.",
+   "result": "promising",
+   "why": "words 27821 -> 27716 (-105 on 35 screens); over budget 142 -> 140",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 142,
+     "variant": 140
+    },
+    "words_total": {
+     "untouched": 27821,
+     "variant": 27716
+    }
+   },
+   "when": "2026-12-11 12:32 UTC"
   }
  ],
- "goal": "desync",
+ "goal": "ui-simple",
  "past_goals": {
   "memory": {
    "tries": 13,
@@ -3845,6 +4000,10 @@
   "calls-and-messages": {
    "tries": 77,
    "kept": 5
+  },
+  "desync": {
+   "tries": 36,
+   "kept": 0
   }
  },
  "exhausted": {
@@ -3853,6 +4012,12 @@
    "tries": 77,
    "kept": 1,
    "when": "2026-12-10 12:50 UTC"
+  },
+  "desync": {
+   "why": "every file of goal desync is used up",
+   "tries": 36,
+   "kept": 0,
+   "when": "2026-12-11 08:44 UTC"
   }
  }
 }

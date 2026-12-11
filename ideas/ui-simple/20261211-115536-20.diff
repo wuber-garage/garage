@@ -1,0 +1,11 @@
+--- a/Wuber/UI/Rider/Home.lua
++++ b/Wuber/UI/Rider/Home.lua
+@@ -694,7 +694,7 @@
+ 	-- (2.6.3 10c) wanted block: only when no driver is open at all (#all == 0 and no filter)
+ 	local wd = CreateFrame("Frame", nil, f); wd:SetSize(INNER, 96)
+ 	wd.text = T.Text(wd, "sub", "muted", "CENTER", "regular"); wd.text:SetPoint("TOP", wd, "TOP", 0, 0); wd.text:SetWidth(INNER - 8)
+-	Try(wd.text, "SetWordWrap", true); Try(wd.text, "SetMaxLines", 0); wd.text:SetText(W.L["Wuber is looking for drivers. Got a Warlock, or a friend with one?"])
++	Try(wd.text, "SetWordWrap", true); Try(wd.text, "SetMaxLines", 0); wd.text:SetText(W.L["Warlock drivers wanted."])
+ 	wd.drive = T.Pill(wd, W.L["Drive with Wuber"], "dark", INNER, 34); wd.drive:SetPoint("TOP", wd.text, "BOTTOM", 0, -8); T.Fit(wd.drive.label)
+ 	safeScript(wd.drive, "OnClick", goDrive); T.Tip(wd.drive, W.L["Drive with Wuber"], W.L["Open the Drive tab to see how selling summons works."])
+ 	wd.tell = T.Pill(wd, W.L["Tell a Warlock"], "dark", INNER, 34); wd.tell:SetPoint("TOP", wd.drive, "BOTTOM", 0, -6); T.Fit(wd.tell.label)
