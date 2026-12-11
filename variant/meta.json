@@ -1,0 +1,8 @@
+{
+ "id": "20261210-115035-82-v46a23e0-1",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Theme/Tokens.lua",
+ "idea": "Track anchor points (`SetPoint`, `ClearAllPoints`, `SetAllPoints`) on `T.Text` font strings so `roomOf` and `Box.pad` skip redundant `GetNumPoints` and `GetPoint` game calls (and skip `roomOf` in `T.F",
+ "added_so_far": 0,
+ "retest": true
+}
