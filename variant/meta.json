@@ -1,0 +1,7 @@
+{
+ "id": "20261210-162543-s5-r2",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Rows.lua",
+ "idea": "repair of 20261210-162543-s5: Preserve the 4th alpha component returned by T.RGB in cached SetTextColor/SetVertexColor calls and re-run r.name:SetText when the name width changes so T.Fit stays exact ",
+ "added_so_far": 0
+}
