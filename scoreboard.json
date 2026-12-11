@@ -4635,6 +4635,29 @@
     }
    },
    "when": "2026-12-11 19:19 UTC"
+  },
+  {
+   "id": "20261211-135351-39",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Rider/WorldMap.lua",
+   "idea": "Shorten the Horde map legend label for sea and air crossings from \"Boat or zeppelin\" (3 words) to \"Boat/zeppelin\" (1 word), keeping both crossing types clear in fewer words.",
+   "result": "reject",
+   "why": "suite part 8: 195 passed, 1 failed; untouched 196 passed, 0 failed",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 142,
+     "variant": 141
+    },
+    "words_total": {
+     "untouched": 27821,
+     "variant": 27727
+    }
+   },
+   "when": "2026-12-11 19:37 UTC"
   }
  ],
  "goal": "ui-simple",
