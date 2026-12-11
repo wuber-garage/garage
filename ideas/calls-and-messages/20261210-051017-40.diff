@@ -1,6 +1,6 @@
 --- a/Wuber/Core/Places.lua
 +++ b/Wuber/Core/Places.lua
-@@ -300,6 +300,10 @@
+@@ -316,6 +316,10 @@
  	if not mapID then return nil end
  	local pos = call(CM.GetPlayerMapPosition, mapID, "player")
  	if pos == nil or W.Plain(pos) == nil then return mapID end
@@ -8,10 +8,30 @@
 +		local x, y = num(rawget(pos, "x")), num(rawget(pos, "y"))
 +		if x and y then return mapID, x, y end
 +	end
- 	local ok, x, y = pcall(function() return pos:GetXY() end)
+ 	local ok, x, y = pcall(getXY, pos)
  	if not ok then return mapID end
  	return mapID, num(x), num(y)
-@@ -493,6 +497,10 @@
+@@ -342,9 +346,16 @@
+ 		if spot then
+ 			local pos = call(CM.GetPlayerMapPosition, mapID, "player")
+ 			if pos ~= nil and W.Plain(pos) ~= nil then
+-				local ok, px, py = pcall(getXY, pos)
+-				if ok then
+-					p = W.PlaceAt(mapID, num(px), num(py))
++				local px, py
++				if type(pos) == "table" then
++					px, py = num(rawget(pos, "x")), num(rawget(pos, "y"))
++				end
++				if not (px and py) then
++					local ok, gx, gy = pcall(getXY, pos)
++					if ok then px, py = num(gx), num(gy) else px, py = nil, nil end
++				end
++				if px and py then
++					p = W.PlaceAt(mapID, px, py)
+ 					if p then return p.name, p end
+ 				end
+ 			end
+@@ -528,6 +539,10 @@
  local function vecXY(v)
  	v = W.Plain(v)
  	if v == nil then return nil end

@@ -1,12 +1,12 @@
 --- a/Wuber/Core/Runtime.lua
 +++ b/Wuber/Core/Runtime.lua
-@@ -410,10 +410,27 @@
+@@ -445,12 +445,32 @@
  	for i = 1, #list do W.Safe("after combat", list[i]) end
  end)
  
 +local inInstance, inInstanceFn
 +local function clearInInstance()
-+	inInstance, inInstanceFn = nil, nil
++	inInstance, inInstanceFn, inInstanceCache = nil, nil, nil
 +end
 +W.On("PLAYER_ENTERING_WORLD", clearInInstance)
 +W.On("ZONE_CHANGED_NEW_AREA", clearInInstance)
@@ -16,18 +16,24 @@
 +W.On("PLAYER_LOGIN", clearInInstance)
 +
  function W.InInstance()
--	if type(IsInInstance) ~= "function" then return false end
--	local ok, inside = pcall(IsInInstance)
--	return ok and W.Plain(inside) == true
+-	if cacheDepth > 0 and inInstanceCache ~= nil then return inInstanceCache end
+-	local ok, inside
+-	if type(IsInInstance) == "function" then ok, inside = pcall(IsInInstance) end
 +	local fn = IsInInstance
 +	if type(fn) ~= "function" then return false end
-+	if W.loggedIn and inInstance ~= nil and inInstanceFn == fn then return inInstance end
-+	local ok, inside = pcall(fn)
-+	local res = ok and W.Plain(inside) == true
-+	if ok and W.loggedIn then
-+		inInstance, inInstanceFn = res, fn
++	if W.loggedIn then
++		if inInstance ~= nil and inInstanceFn == fn then return inInstance end
++	elseif cacheDepth > 0 and inInstanceCache ~= nil then
++		return inInstanceCache
 +	end
-+	return res
++	local ok, inside = pcall(fn)
+ 	local v = ok and W.Plain(inside) == true or false
+-	if cacheDepth > 0 then inInstanceCache = v end
++	if ok and W.loggedIn then
++		inInstance, inInstanceFn = v, fn
++	elseif cacheDepth > 0 then
++		inInstanceCache = v
++	end
+ 	return v
  end
  
- -- What the game refused this addon (ADDON_ACTION_BLOCKED / _FORBIDDEN): W.blocked[func] = true.
