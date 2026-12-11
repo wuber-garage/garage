@@ -1,0 +1,7 @@
+{
+ "id": "20261211-184201-56",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Rider/Home.lua",
+ "idea": "Shorten the Home driver-list heading from \"Drivers online\" (2 words) to \"Drivers\" (1 word), removing the repetition with the \"online\" count beside it and the contradiction with \"No drivers online\" bel",
+ "added_so_far": 0
+}
