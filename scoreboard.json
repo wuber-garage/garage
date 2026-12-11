@@ -3383,13 +3383,32 @@
     }
    },
    "when": "2026-12-11 01:32 UTC"
+  },
+  {
+   "id": "20261210-014646-1-g1",
+   "goal": "memory",
+   "file": "Wuber/Drive/Places.lua",
+   "idea": "Stop `DR.Mentions` from allocating a `names` table and a `found` table for every entry in `PLACES` (~200 tables per call) by scanning `entry` directly from index 2 and reusing a single `found` table.",
+   "result": "keep",
+   "why": "driver_own 25403 -> 13786 KB a minute; rider_own 16070 -> 9350 KB a minute",
+   "scores": {
+    "driver_own": {
+     "untouched": 25403,
+     "variant": 13786
+    },
+    "rider_own": {
+     "untouched": 16070,
+     "variant": 9350
+    }
+   },
+   "when": "2026-12-11 01:54 UTC"
   }
  ],
  "goal": "desync",
  "past_goals": {
   "memory": {
    "tries": 13,
-   "kept": 0
+   "kept": 1
   },
   "calls-and-messages": {
    "tries": 77,
