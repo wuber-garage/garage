@@ -1,5 +1,5 @@
 {
- "tries": 71,
+ "tries": 79,
  "kept": 0,
  "history": [
   {
@@ -5443,6 +5443,164 @@
     }
    },
    "when": "2026-12-12 10:01 UTC"
+  },
+  {
+   "id": "20261212-101009-15",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Messages.lua",
+   "idea": "Shorten the message editor's preview heading from \"As the rider reads it\" (5 words) to \"Preview\" (1 word), matching the preview bubble's existing tooltip title and saving 4 words on every editor scree",
+   "result": "reject",
+   "why": "this change was tried before",
+   "scores": {},
+   "when": "2026-12-12 10:10 UTC"
+  },
+  {
+   "id": "20261212-100950-16",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/WhatsNew.lua",
+   "idea": "Tighten the three release-note lines of `notes[\"2.4.3\"]` so the 2.4.3 What's New card drops from 86 words to 49 words, bringing `whatsnew_list/unfolded` under its 150-word budget.",
+   "result": "reject",
+   "why": "own tests differ: {'passed': 231, 'failed': 1, 'pending': 0, 'skipped': 82}, untouched {'passed': 232, 'failed': 0, 'pending': 0, 'skipped': 82}",
+   "scores": {},
+   "when": "2026-12-12 10:48 UTC"
+  },
+  {
+   "id": "20261212-101021-11",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Build.lua",
+   "idea": "Shorten the non-Warlock welcome screen subtitle (which repeats the first bullet below it) from \"Any class can run it: a Warlock friend or your own Warlock casts, you invite riders, set the price and p",
+   "result": "reject",
+   "why": "words 30020 -> 30020: not 1 fewer",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 149,
+     "variant": 149
+    },
+    "words_total": {
+     "untouched": 30020,
+     "variant": 30020
+    }
+   },
+   "when": "2026-12-12 10:48 UTC"
+  },
+  {
+   "id": "20261212-101022-12",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Settings/Rows.lua",
+   "idea": "Shorten the sub-line under \"Note for riders\" (`LISTWORDS.noteDesc`) from \"A short line riders read on your row. Empty: none.\" (10 words) to \"Shown on your row.\" (4 words), leaving the length limit and",
+   "result": "promising",
+   "why": "words 30020 -> 30002 (-18 on 3 screens)",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 149,
+     "variant": 149
+    },
+    "words_total": {
+     "untouched": 30020,
+     "variant": 30002
+    }
+   },
+   "when": "2026-12-12 10:48 UTC"
+  },
+  {
+   "id": "20261212-101024-14",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Earnings.lua",
+   "idea": "Remove the redundant \"tap a square\" header hint on the heatmap card (3 words before, 0 after), since the hint below the grid and the card's existing tooltip both already say \"Tap a square for its numb",
+   "result": "promising",
+   "why": "words 30020 -> 29915 (-105 on 35 screens); over budget 149 -> 148",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 149,
+     "variant": 148
+    },
+    "words_total": {
+     "untouched": 30020,
+     "variant": 29915
+    }
+   },
+   "when": "2026-12-12 10:48 UTC"
+  },
+  {
+   "id": "20261212-101047-10",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Rows.lua",
+   "idea": "Shorten the waiting-for-summon row status text in `summonSays`, `D.Describe`, and `D.DescribeRaid` from \"has the summon window\" (4 words) to \"summon sent\" (2 words).",
+   "result": "reject",
+   "why": "words 30020 -> 30020: not 1 fewer",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 149,
+     "variant": 149
+    },
+    "words_total": {
+     "untouched": 30020,
+     "variant": 30020
+    }
+   },
+   "when": "2026-12-12 10:48 UTC"
+  },
+  {
+   "id": "20261212-101116-13",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Rider/Home.lua",
+   "idea": "Shorten the two-line payment note under the Where-to \"Summon me\" button from \"Wuber picks the best open driver.\" / \"Pay %s by trade when you land. Nothing up front.\" (16 words) to \"Picks the best driv",
+   "result": "promising",
+   "why": "words 30020 -> 29996 (-24 on 4 screens)",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 149,
+     "variant": 149
+    },
+    "words_total": {
+     "untouched": 30020,
+     "variant": 29996
+    }
+   },
+   "when": "2026-12-12 10:48 UTC"
+  },
+  {
+   "id": "20261212-101116-9",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Customers.lua",
+   "idea": "Shorten the caption under the \"My own window\" toggle on Crew member cards (the toggle's tooltip already says \"My own window\" and explains sharing with your own characters) from \"my window\" (2 words) t",
+   "result": "promising",
+   "why": "words 30020 -> 30017 (-3 on 1 screens)",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 149,
+     "variant": 149
+    },
+    "words_total": {
+     "untouched": 30020,
+     "variant": 30017
+    }
+   },
+   "when": "2026-12-12 10:48 UTC"
   }
  ],
  "goal": "ui-simple",

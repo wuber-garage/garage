@@ -1,0 +1,15 @@
+--- a/Wuber/UI/WhatsNew.lua
++++ b/Wuber/UI/WhatsNew.lua
+@@ -39,9 +39,9 @@
+ Mod.NOTES = W.LWords(function(notes)
+ notes["2.4.3"] = {
+ 	title = W.L["What's new in Wuber 2.4"],
+-	W.L["Auto mode is careful now: Wuber invites by itself when a whisper clearly asks for a ride (public chat buyers only if you switch that on). Anything a whisper leaves unclear waits in your list as a lead."],
+-	W.L["Wuber can whisper back once to a clear public request for a summon to your place. Settings, Driving, \"Whisper back to public requests\" turns it off."],
+-	W.L["The flight master's map shows price tags beside places an open driver summons to, and mid-flight Wuber may offer a faster summon."],
++	W.L["Auto mode only invites clear ride whispers (public chat only if enabled); unclear ones wait as leads."],
++	W.L["Wuber can whisper back once to public requests for your place (Settings, Driving, \"Whisper back to public requests\")."],
++	W.L["The flight map shows driver prices, and mid-flight Wuber may offer a faster summon."],
+ }
+ notes["2.4.4"] = {
+ 	title = W.L["What's new in Wuber 2.4"],
