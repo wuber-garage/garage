@@ -1,0 +1,7 @@
+{
+ "id": "20261210-040817-26r-r5",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Drive/Core.lua",
+ "idea": "repair of 20261210-040817-26r: Cache the player's class in DR.Class() across bursts while invalidating the cache on login, DR.Changed()/DRIVE redraws, 1-second ticks, and secret-function changes so Un",
+ "added_so_far": 0
+}
