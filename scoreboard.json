@@ -5769,6 +5769,29 @@
     }
    },
    "when": "2026-12-12 11:47 UTC"
+  },
+  {
+   "id": "20261212-111637-24",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Earnings.lua",
+   "idea": "Shorten the heatmap card header from \"Best hours, last 7 days\" (5 words) to \"Best hours\" (2 words) and move the \"Best hours, last %s days\" day-count detail into the card's existing tooltip title.",
+   "result": "reject",
+   "why": "suite part 7: 204 passed, 1 failed; untouched 205 passed, 0 failed",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 149,
+     "variant": 148
+    },
+    "words_total": {
+     "untouched": 30020,
+     "variant": 29915
+    }
+   },
+   "when": "2026-12-12 12:06 UTC"
   }
  ],
  "goal": "ui-simple",

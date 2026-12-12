@@ -1,0 +1,29 @@
+--- a/Wuber/UI/Driver/Earnings.lua
++++ b/Wuber/UI/Driver/Earnings.lua
+@@ -1232,7 +1232,7 @@
+ 	hm.title = T.Text(hm, "body", "white", "LEFT", "bold")
+ 	hm.title:SetPoint("TOPLEFT", hm, "TOPLEFT", 14, -14)
+ 	hm.title:SetWidth(w - 118)
+-	hm.title:SetText(W.L["Best hours, last 7 days"])
++	hm.title:SetText(W.L["Best hours"])
+ 	hm.sub = T.Text(hm, "caption", "muted", "RIGHT", "regular")
+ 	hm.sub:SetPoint("TOPRIGHT", hm, "TOPRIGHT", -14, -16)
+ 	hm.sub:SetWidth(84)
+@@ -1321,7 +1321,7 @@
+ 	T.Lines(hm.empty.text, 2)
+ 	hm.empty.text:SetText(W.L["Open for a few hours and your best times light up here."])
+ 	hm:EnableMouse(true)
+-	T.Tip(hm, W.L["Peak hours"], W.L["Each square is one hour of one weekday: the stronger the violet, the more you earned per hour open. Outlined squares: riders asked while you were closed. Tap a square for its numbers."])
++	T.Tip(hm, function(self) return W.Lf("Best hours, last %s days", self.rangeDays or 7) end, W.L["Each square is one hour of one weekday: the stronger the violet, the more you earned per hour open. Outlined squares: riders asked while you were closed. Tap a square for its numbers."])
+ 	hm.key = D.BuildRampKey(hm)
+ 	hm.key:SetPoint("BOTTOMRIGHT", hm, "BOTTOMRIGHT", -14, 12)
+ 	hm.hollow = T.Text(hm, "caption", "muted", "LEFT", "regular")
+@@ -1434,7 +1434,7 @@
+ function D.PaintHeatmap(hm, days, scope)
+ 	local grid = D.HeatGrid(days, scope)
+ 	hm.grid = grid
+-	hm.title:SetText(W.Lf("Best hours, last %s days", days))
++	hm.rangeDays = days
+ 	hm.sub:SetText(W.L["tap a square"])
+ 	local best, bestCell = 0, nil
+ 	if grid then
