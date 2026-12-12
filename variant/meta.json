@@ -1,0 +1,7 @@
+{
+ "id": "20261212-111614-23",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Rider/Home.lua",
+ "idea": "Shorten the Home driver-list count next to the \"Drivers online\" heading from \"%d open \u00b7 %d online\" (4 words) to \"%d/%d open\" (2 words), removing the repeated \"online\".",
+ "added_so_far": 0
+}
