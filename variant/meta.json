@@ -1,0 +1,8 @@
+{
+ "id": "20261211-125828-25-vcfd4318-1",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Driver/Customers.lua",
+ "idea": "Drop the word \"last\" before the date on each customer list row (leaving \"last <date>\" in the row's tooltip and side pane): \"last 17 Nov\" -> \"17 Nov\".",
+ "added_so_far": 0,
+ "retest": true
+}
