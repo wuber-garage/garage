@@ -1,0 +1,7 @@
+{
+ "id": "20261212-201107-62",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Rows.lua",
+ "idea": "Pass and reuse known row and child widget dimensions across roomRight, layRow/flow, and fits (and deduplicate chip IsShown checks in layRow/flow and the post-loop fits check in D.PaintRow) to eliminat",
+ "added_so_far": 3
+}
