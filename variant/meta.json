@@ -1,0 +1,7 @@
+{
+ "id": "20261212-230313-102",
+ "goal": "calls-and-messages",
+ "file": "Wuber/FX/Effects.lua",
+ "idea": "Track each crown glint and mote texture's shown state so `crownExtra` skips redundant `Show()` and `Hide()` calls on every animation tick.",
+ "added_so_far": 0
+}
