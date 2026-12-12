@@ -1,0 +1,7 @@
+{
+ "id": "20261212-203244-69",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Minimap.lua",
+ "idea": "Use combined frame-geometry getters (`GetRect` instead of `GetLeft`/`GetRight`/`GetBottom`/`GetTop` in `boxOf`, and `GetSize` instead of `GetWidth`/`GetHeight` in `dodgeAngle`) when available to save ",
+ "added_so_far": 0
+}
