@@ -1,0 +1,7 @@
+{
+ "id": "20261212-155240-51",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Minimap.lua",
+ "idea": "Skip calling `schedulePlace` (and thus `placeMinimap`, `dodgeAngle`, `boxOf`, and the 0.6 s settle) inside `refreshMinimap` when the minimap button is already placed, `W.db.minimapAngle` has not chang",
+ "added_so_far": 0
+}
