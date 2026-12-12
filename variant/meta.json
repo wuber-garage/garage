@@ -1,0 +1,7 @@
+{
+ "id": "20261212-111617-22",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Settings/Rows.lua",
+ "idea": "Shorten the quiet note under the \"Invite riders who whisper me\" switch (`NOTES.inviteNote`) from \"Wuber won't invite on an unclear whisper or for a place you don't summon to: those wait in your list. ",
+ "added_so_far": 0
+}
