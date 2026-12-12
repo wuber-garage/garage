@@ -6027,6 +6027,29 @@
    "why": "own tests differ: {'passed': 226, 'failed': 2, 'pending': 0, 'skipped': 82}, untouched {'passed': 228, 'failed': 0, 'pending': 0, 'skipped': 82}",
    "scores": {},
    "when": "2026-12-12 14:08 UTC"
+  },
+  {
+   "id": "20261212-111614-23",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Rider/Home.lua",
+   "idea": "Shorten the Home driver-list count next to the \"Drivers online\" heading from \"%d open \u00b7 %d online\" (4 words) to \"%d/%d open\" (2 words), removing the repeated \"online\".",
+   "result": "reject",
+   "why": "suite part 7: 204 passed, 1 failed; untouched 205 passed, 0 failed",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 149,
+     "variant": 148
+    },
+    "words_total": {
+     "untouched": 30020,
+     "variant": 29918
+    }
+   },
+   "when": "2026-12-12 14:29 UTC"
   }
  ],
  "goal": "ui-simple",
