@@ -1,0 +1,8 @@
+{
+ "id": "20261211-193957-61-vcfd4318-1",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Driver/Customers.lua",
+ "idea": "Shorten the note box placeholder on the Note sheet and unfolded Customers side pane (its tooltip already states the 200-letter limit): \"Anything you want to remember (200 letters)\" -> \"Your note\".",
+ "added_so_far": 0,
+ "retest": true
+}
