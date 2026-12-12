@@ -1,5 +1,5 @@
 {
- "tries": 107,
+ "tries": 113,
  "kept": 11,
  "history": [
   {
@@ -7371,6 +7371,92 @@
     }
    },
    "when": "2026-12-12 21:12 UTC"
+  },
+  {
+   "id": "20261212-211735-82",
+   "goal": "calls-and-messages",
+   "file": "Wuber/FX/Effects.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-12 21:17 UTC"
+  },
+  {
+   "id": "20261212-211818-79",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Window.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-12 21:18 UTC"
+  },
+  {
+   "id": "20261212-212055-81",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Minimap.lua",
+   "idea": "Skip calling `schedulePlace` (and its `placeMinimap`/`dodgeAngle`/`boxOf` queries and 0.6 s settle) on `DRIVE` events when `DR.Button.onPlace` is already hooked, the minimap button is placed, and neit",
+   "result": "reject",
+   "why": "rules: banned word in an added line: _G",
+   "scores": {},
+   "when": "2026-12-12 21:20 UTC"
+  },
+  {
+   "id": "20261212-211844-84",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Draw.lua",
+   "idea": "Cache the hero slot's title, subtitle, font size, color state, and visibility flags on `v.slot` and `v` in `drawSlot` and `slotWords` (invalidated on `SETTINGS`) to skip redundant `SetText`, `T.SetFon",
+   "result": "reject",
+   "why": "check.lua failed: FAIL UI/Driver/Draw.lua:0 2035 lines (a module's cap is 2000)\ntest files: 1 H.* assignment(s) at file load (L6)\nlab: 47 files scanned\ncheck: 169 files, 169 modules, 1 failures, 11 warnings (--warn lists them)",
+   "scores": {},
+   "when": "2026-12-12 21:24 UTC"
+  },
+  {
+   "id": "20261212-211850-83",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Toasts.lua",
+   "idea": "Skip per-word probe measurement, UIParent:GetWidth, GetText, redundant GetUnboundedStringWidth, and no-op SetWidth calls in toastWiden and toastTextLines when the full toast text already fits in one l",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 517869.2 -> 517869.2, rider 355132.4 -> 355132.4)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 517869.2,
+     "variant": 517869.2
+    },
+    "calls_rider": {
+     "untouched": 355132.4,
+     "variant": 355132.4
+    },
+    "msg_bytes": {
+     "untouched": 298.8,
+     "variant": 298.8
+    }
+   },
+   "when": "2026-12-12 21:24 UTC"
+  },
+  {
+   "id": "20261212-211914-80",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Rows.lua",
+   "idea": "Cache each row's chosen status-text form, measured first-form width, and available `whatW` in `D.PaintRow` so repaints with unchanged forms and width skip resetting `r.what`, measuring it in `layRow`,",
+   "result": "promising",
+   "why": "calls_driver 491889.6 -> 477010 a minute; calls_rider 341481.8 -> 334217.4 a minute",
+   "scores": {
+    "calls_driver": {
+     "untouched": 491889.6,
+     "variant": 477010.0
+    },
+    "calls_rider": {
+     "untouched": 341481.8,
+     "variant": 334217.4
+    },
+    "msg_bytes": {
+     "untouched": 298.8,
+     "variant": 298.8
+    }
+   },
+   "when": "2026-12-12 21:24 UTC"
   }
  ],
  "goal": "calls-and-messages",
