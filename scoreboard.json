@@ -1,5 +1,5 @@
 {
- "tries": 134,
+ "tries": 135,
  "kept": 13,
  "history": [
   {
@@ -7879,6 +7879,16 @@
     }
    },
    "when": "2026-12-12 23:20 UTC"
+  },
+  {
+   "id": "20261212-232312-106",
+   "goal": "calls-and-messages",
+   "file": "Wuber/FX/Effects.lua",
+   "idea": "Round crown glint and mote sizes to whole pixels and cache the last applied size on each texture so `crownExtra` skips redundant `SetSize` calls.",
+   "result": "reject",
+   "why": "this change was tried before",
+   "scores": {},
+   "when": "2026-12-12 23:23 UTC"
   }
  ],
  "goal": "calls-and-messages",
