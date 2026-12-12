@@ -1,0 +1,7 @@
+{
+ "id": "20261212-201000-61",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Window.lua",
+ "idea": "In `UI.HeadRoom` and `UI.HeadLayout`, check `i == 1` before `b:IsShown()`, skip `ui.win:GetWidth()` when `where` is `\"most\"`, `\"plain\"`, or `\"x\"`, and cache the fixed widths of `ui.close` and `ui.gear",
+ "added_so_far": 2
+}
