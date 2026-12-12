@@ -17,6 +17,13 @@ def real_goals():
         return json.load(fh)
 
 
+def ui_ready_goals():
+    """The real goals with goal 5 (ui-simple) ready again: the goal order's mechanics, apart from its 12 Dec pause."""
+    g = real_goals()
+    by_id(g, "ui-simple")["state"] = "ready"
+    return g
+
+
 def by_id(g, gid):
     return next(x for x in g["goals"] if x["id"] == gid)
 
@@ -67,7 +74,7 @@ def test_goal_2_has_its_own_prompt_page_and_rules():
         page = fh.read()
     for words in ("no change at all", "No new globals", "Lua 5.1", "IDEA: none", "<<<<<<< OLD"):
         assert words in page
-    assert calls["keep_if"]["calls_lower_by_pct"] == 3 and calls["keep_if"]["or_msg_bytes_lower_by_pct"] == 5
+    assert calls["keep_if"]["calls_lower_by_pct"] == 1 and calls["keep_if"]["or_msg_bytes_lower_by_pct"] == 5
     assert calls["guards"]["suite"] and calls["guards"]["seen_by_players"]
 
 
@@ -76,7 +83,8 @@ def test_goal_3_is_ready_goal_4_is_skipped_and_goal_5_is_ready():
     assert by_id(g, "desync")["state"] == "ready" and by_id(g, "feature")["state"] == "skipped"
     assert "the maintainer" in by_id(g, "feature")["why"]
     ui = by_id(g, "ui-simple")
-    assert ui["state"] == "ready" and ui["kind"] == "visible" and ui["scorer"] == "words" and ui["prompt"] == "prompt-ui.md"
+    assert ui["state"] == "skipped" and "the maintainer" in ui["why"]  # (12 Dec 2026: paused, report 5059)
+    assert ui["kind"] == "visible" and ui["scorer"] == "words" and ui["prompt"] == "prompt-ui.md"
     assert ui["trial"]["move_on_after_rejects_in_a_row"] == 50
 
 
@@ -105,7 +113,7 @@ def test_goal_5_has_its_own_prompt_page():
 
 
 def test_a_skipped_goal_is_passed_over_like_a_done_one():
-    g = copy.deepcopy(real_goals())
+    g = copy.deepcopy(ui_ready_goals())
     for x in g["goals"][1:3]:
         x["state"] = "done"
     goal, entry = loop.next_target(g, loop.fresh_state())
@@ -188,17 +196,17 @@ def test_a_used_up_goal_before_a_waiting_one_says_it_needs_building():
 
 def test_with_the_real_goals_a_used_up_goal_2_moves_on_to_goal_3_and_then_past_goal_4_to_goal_5():
     state = loop.fresh_state()
-    loop.next_target(real_goals(), state)
+    loop.next_target(ui_ready_goals(), state)
     state["rejects_in_a_row"] = 50
-    goal, entry = loop.next_target(real_goals(), state)
+    goal, entry = loop.next_target(ui_ready_goals(), state)
     assert goal["id"] == "desync" and entry["path"] == goal["files"][0]["path"]
     state["rejects_in_a_row"] = 50
-    goal, entry = loop.next_target(real_goals(), state)
+    goal, entry = loop.next_target(ui_ready_goals(), state)
     assert goal["id"] == "ui-simple" and entry["path"] == goal["files"][0]["path"]
     assert "feature" not in state["exhausted"]
     state["rejects_in_a_row"] = 50
     with pytest.raises(loop.Stop, match=r"goal 5 \(ui-simple\) used up and no ready goal is left"):
-        loop.next_target(real_goals(), state)
+        loop.next_target(ui_ready_goals(), state)
 
 
 def test_the_live_state_moves_on_to_goal_5():
@@ -206,9 +214,17 @@ def test_the_live_state_moves_on_to_goal_5():
     state = loop.fresh_state()
     state["goal"] = "desync"
     state["exhausted"] = {"calls-and-messages": {"why": "every file"}, "desync": {"why": "every file"}}
-    goal, entry = loop.next_target(real_goals(), state)
+    goal, entry = loop.next_target(ui_ready_goals(), state)
     assert goal["id"] == "ui-simple" and state["goal"] == "ui-simple"
     assert state["past_goals"]["desync"]["tries"] == 0
+
+
+def test_12_dec_calls_goal_reopened_with_a_1_pct_bar_and_ui_paused():
+    """12 Dec 2026, the maintainer: calls-and-messages again with a 1% bar; ui-simple paused. A fresh state works on calls."""
+    g = real_goals()
+    assert by_id(g, "calls-and-messages")["keep_if"]["calls_lower_by_pct"] == 1
+    goal, _ = loop.next_target(g, loop.fresh_state())
+    assert goal["id"] == "calls-and-messages"
 
 
 def test_goal_5_prompt_names_the_screens_and_the_files_texts(tmp_path):

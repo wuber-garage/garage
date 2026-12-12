@@ -548,9 +548,9 @@
       },
       "counted": "every call from Wuber's code into a function of the fake game (widget methods and API functions, reads and writes) while perf-audit counts (the simulated minutes); the plain Lua library is not counted (scorer/calls.py LUA_NAMES); every addon message a Wuber client sends, with #prefix + #text bytes. A message counts once more as a message on top of its API call.",
       "keep_if": {
-        "calls_lower_by_pct": 3,
+        "calls_lower_by_pct": 1,
         "or_msg_bytes_lower_by_pct": 5,
-        "rule": "one session's calls lower by 3% or the message bytes lower by 5%; no score (calls_driver, calls_rider, msg_bytes, messages) higher",
+        "rule": "one session's calls lower by 1% or the message bytes lower by 5%; no score (calls_driver, calls_rider, msg_bytes, messages) higher",
         "compared_with": "this file's best so far"
       },
       "guards": {
@@ -612,7 +612,8 @@
         "a kept commit fails anything afterwards: stop everything",
         "usage or spend limit reached",
         "the stop flag appears"
-      ]
+      ],
+      "why_bar": "12 Dec 2026: the maintainer: reopen with a 1% bar (report 5059: 20 past tries landed 1-3%)"
     },
     {
       "id": "desync",
@@ -851,7 +852,7 @@
     {
       "id": "ui-simple",
       "priority": 5,
-      "state": "ready",
+      "state": "skipped",
       "text": "B: UI proposals. Simple and short as possible, and every function keeps working. Proposals only: nothing visible reaches Wuber without the maintainer's look.",
       "kind": "visible",
       "scorer": "words",
@@ -1110,7 +1111,8 @@
         "50 rejects in a row, 250 tries, 30 kept or every file used up: the goal is exhausted and the loop moves on to the next ready goal",
         "usage or spend limit reached",
         "the stop flag appears"
-      ]
+      ],
+      "why": "12 Dec 2026: the maintainer: pause until the suite stage lists text tests to update instead of rejecting (report 5059)"
     }
   ]
 }

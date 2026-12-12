@@ -95,9 +95,11 @@ def test_3_percent_fewer_calls_in_one_session_keeps():
     assert calls.verdict(goal(), base(), base(calls_rider=4850.0), NO_WOBBLE)["keep"]
 
 
-def test_less_than_3_percent_is_put_back():
-    v = calls.verdict(goal(), base(), base(calls_driver=9701.0), NO_WOBBLE)
-    assert not v["keep"] and "no session's calls lower by 3%" in v["why"]
+def test_less_than_1_percent_is_put_back():
+    # (12 Dec 2026: the bar was 3%; the maintainer lowered it to 1%, report 5059)
+    v = calls.verdict(goal(), base(), base(calls_driver=9901.0), NO_WOBBLE)
+    assert not v["keep"] and "no session's calls lower by 1%" in v["why"]
+    assert calls.verdict(goal(), base(), base(calls_driver=9899.0), NO_WOBBLE)["keep"]
 
 
 def test_5_percent_fewer_message_bytes_keeps():
@@ -171,10 +173,10 @@ def test_ci_uses_the_calls_scorer_for_goal_2(tmp_path, monkeypatch):
     got = json.loads((tmp_path / "out" / "numbers.json").read_text())
     assert got["keep"] and "calls_rider" in got["why"]
     # the untouched tree counted in the same job wins over the cached one
-    (tmp_path / "out" / "measure-base-here.json").write_text(json.dumps({"runs": [base(calls_rider=4100.0)] * 2}))
+    (tmp_path / "out" / "measure-base-here.json").write_text(json.dumps({"runs": [base(calls_rider=4030.0)] * 2}))
     ci.numbers()
     got = json.loads((tmp_path / "out" / "numbers.json").read_text())
-    assert not got["keep"] and got["scores"]["calls_rider"]["untouched"] == 4100.0
+    assert not got["keep"] and got["scores"]["calls_rider"]["untouched"] == 4030.0
 
 
 # ---- calls.lua against a real Wuber tree (only where one is named: WUBER_TREE and WUBER_LUA)
