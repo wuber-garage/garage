@@ -1,0 +1,8 @@
+{
+ "id": "20261211-213313-73-vcfd4318-1",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Driver/Customers.lua",
+ "idea": "Shorten the cumulative tip summary in the customer facts line on the Note sheet, unfolded Customers side pane, and customer row tooltips from \"%s tipped in all\" (4 words) to \"%s total tips\" (3 words).",
+ "added_so_far": 0,
+ "retest": true
+}
