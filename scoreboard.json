@@ -5601,6 +5601,29 @@
     }
    },
    "when": "2026-12-12 10:48 UTC"
+  },
+  {
+   "id": "20261212-101024-14",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Earnings.lua",
+   "idea": "Remove the redundant \"tap a square\" header hint on the heatmap card (3 words before, 0 after), since the hint below the grid and the card's existing tooltip both already say \"Tap a square for its numb",
+   "result": "reject",
+   "why": "suite part 7: 204 passed, 1 failed; untouched 205 passed, 0 failed",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 149,
+     "variant": 148
+    },
+    "words_total": {
+     "untouched": 30020,
+     "variant": 29915
+    }
+   },
+   "when": "2026-12-12 11:07 UTC"
   }
  ],
  "goal": "ui-simple",
