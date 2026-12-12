@@ -1,0 +1,7 @@
+{
+ "id": "20261212-203234-68",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Rows.lua",
+ "idea": "Track each row chip and pill's shown state (and pill label text) so sub-painters skip redundant Show/Hide/GetText calls and layRow/flow skip chip IsShown calls during repaints.",
+ "added_so_far": 20
+}
