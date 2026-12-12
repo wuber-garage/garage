@@ -1,0 +1,7 @@
+{
+ "id": "20261212-205612-74",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Rows.lua",
+ "idea": "Cache the last RGBA/alpha values set on row widgets in `paintDisc`, `D.PaintRow`, and `D.PaintRaidRow` so repaints skip redundant `SetTextColor`, `SetVertexColor`, and `SetAlpha` calls.",
+ "added_so_far": 20
+}
