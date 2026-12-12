@@ -1,0 +1,7 @@
+{
+ "id": "20261212-083941-5",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Driver/Customers.lua",
+ "idea": "Move the \"Mail seen: ...\" note out of each Customers list row's sub-line into the row's tooltip so rows drop from 13\u201314 words (\"last 17 Nov \u00b7 Orgrimmar \u00b7 Mail seen: 123g 45s 67c from Wolfgangbert, 21 ",
+ "added_so_far": 0
+}
