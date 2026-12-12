@@ -1,6 +1,6 @@
 --- a/Wuber/UI/Settings/Rows.lua
 +++ b/Wuber/UI/Settings/Rows.lua
-@@ -1006,7 +1006,7 @@
+@@ -1011,7 +1011,7 @@
  	dy = section(drive, dy, W.L["Driving: inviting"])
  	-- (2.3.2) off by default; turning it on asks first (DR.SetAutoPublic's warning),
  	-- so the switch stays off until Yes, and Cancel leaves it off

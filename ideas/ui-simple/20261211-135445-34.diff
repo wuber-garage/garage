@@ -1,6 +1,6 @@
 --- a/Wuber/UI/Driver/Earnings.lua
 +++ b/Wuber/UI/Driver/Earnings.lua
-@@ -1274,32 +1274,7 @@
+@@ -1324,32 +1324,7 @@
  	T.Tip(hm, W.L["Peak hours"], W.L["Each square is one hour of one weekday: the stronger the violet, the more you earned per hour open. Outlined squares: riders asked while you were closed. Tap a square for its numbers."])
  	hm.key = D.BuildRampKey(hm)
  	hm.key:SetPoint("BOTTOMRIGHT", hm, "BOTTOMRIGHT", -14, 12)
