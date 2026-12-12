@@ -1,9 +1,10 @@
 # Scoreboard
 
-Goal calls-and-messages: 133 tries, 13 kept. Goal memory before it: 13 tries, 2 kept. Goal desync before it: 36 tries, 1 kept. Goal ui-simple before it: 111 tries, 0 kept.
+Goal calls-and-messages: 134 tries, 13 kept. Goal memory before it: 13 tries, 2 kept. Goal desync before it: 36 tries, 1 kept. Goal ui-simple before it: 111 tries, 0 kept.
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-12 23:20 UTC | calls-and-messages | Wuber/FX/Effects.lua | rejected | calls_driver 517869.2, 517269.1; calls_rider 355132.4, 355132.4; msg_bytes 298.8, 298.8 | Track the shared driver frame's shown state so `driverOn` skips redundant `driver:Show()` and `driver:Hide()` calls on every `OnUpdate` tick. | no session's calls lower by 1% and message bytes not lower by 5% (driver 517869.2 -> 517269.1, rider 355132.4 -> 355132.4) |
 | 2026-12-12 23:13 UTC | calls-and-messages | Wuber/FX/Effects.lua | rejected | calls_driver 517869.2, 515907.9; calls_rider 355132.4, 355132.4; msg_bytes 298.8, 298.8 | Remove redundant `ClearAllPoints` calls on crown glint, crown mote, and burst particle textures that only ever use a single `"CENTER"` anchor, and cache the cro | no session's calls lower by 1% and message bytes not lower by 5% (driver 517869.2 -> 515907.9, rider 355132.4 -> 355132.4) |
 | 2026-12-12 23:10 UTC | calls-and-messages | Wuber/UI/Window.lua | rejected |  | Skip redundant `UI.HeadPush` (and its `UI.HeadHit`/`cutOff` calls) on background `OnUpdate` refreshes when no pushed page, header control, window layout, or ani | rules: 67 added lines on this file over the run, at most 60 |
 | 2026-12-12 23:06 UTC | calls-and-messages | Wuber/FX/Effects.lua | rejected | calls_driver 517869.2, 515514.9; calls_rider 355132.4, 355132.4; msg_bytes 298.8, 298.8 | Track each crown glint and mote texture's shown state so `crownExtra` skips redundant `Show()` and `Hide()` calls on every animation tick. | no session's calls lower by 1% and message bytes not lower by 5% (driver 517869.2 -> 515514.9, rider 355132.4 -> 355132.4) |

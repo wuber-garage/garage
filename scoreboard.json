@@ -1,5 +1,5 @@
 {
- "tries": 133,
+ "tries": 134,
  "kept": 13,
  "history": [
   {
@@ -7856,6 +7856,29 @@
     }
    },
    "when": "2026-12-12 23:13 UTC"
+  },
+  {
+   "id": "20261212-231657-105",
+   "goal": "calls-and-messages",
+   "file": "Wuber/FX/Effects.lua",
+   "idea": "Track the shared driver frame's shown state so `driverOn` skips redundant `driver:Show()` and `driver:Hide()` calls on every `OnUpdate` tick.",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 517869.2 -> 517269.1, rider 355132.4 -> 355132.4)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 517869.2,
+     "variant": 517269.1
+    },
+    "calls_rider": {
+     "untouched": 355132.4,
+     "variant": 355132.4
+    },
+    "msg_bytes": {
+     "untouched": 298.8,
+     "variant": 298.8
+    }
+   },
+   "when": "2026-12-12 23:20 UTC"
   }
  ],
  "goal": "calls-and-messages",
