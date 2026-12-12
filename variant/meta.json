@@ -1,0 +1,7 @@
+{
+ "id": "20261210-142053-99-r2",
+ "goal": "desync",
+ "file": "Wuber/Net/Rides.lua",
+ "idea": "repair of 20261210-142053-99: Prevent `paid_lost` and `driver_only` endings after a mid-ride reload or logout by reviving a rider's timed-out, failed, or offline-closed ride when the same driver activ",
+ "added_so_far": 0
+}
