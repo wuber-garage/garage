@@ -1,0 +1,8 @@
+{
+ "id": "20261211-193936-62-vcfd4318-1",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Rider/Confirm.lua",
+ "idea": "Drop the second sentence \"Nothing up front.\" from the Simple-mode payment sub-line on Confirm (\"Pay %s by trade when you land. Nothing up front.\", 10 words -> \"Pay %s by trade when you land\", 7 words)",
+ "added_so_far": 0,
+ "retest": true
+}
