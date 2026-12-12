@@ -1,6 +1,6 @@
 --- a/Wuber/UI/Rider/Home.lua
 +++ b/Wuber/UI/Rider/Home.lua
-@@ -1227,7 +1227,7 @@
+@@ -1229,7 +1229,7 @@
  			if d.state == "open" then open = open + 1 end
  		end
  		local showCount = adv and #list > 0
