@@ -1,9 +1,10 @@
 # Scoreboard
 
-Goal calls-and-messages: 83 tries, 7 kept. Goal memory before it: 13 tries, 1 kept. Goal desync before it: 36 tries, 1 kept. Goal ui-simple before it: 111 tries, 0 kept.
+Goal calls-and-messages: 83 tries, 7 kept. Goal memory before it: 13 tries, 2 kept. Goal desync before it: 36 tries, 1 kept. Goal ui-simple before it: 111 tries, 0 kept.
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-12 18:50 UTC | memory | Wuber/Drive/Places.lua | kept | driver_own 19466, 17667; rider_own 12007, 11037 | Cache `DR.DestNames()` by `(dest, destWords)` with a 64-entry cap, eliminating 2 tables, 1 closure, and ~10–15 `bare()`/`DR.Norm()` string allocations on every  | driver_own 19466 -> 17667 KB a minute; rider_own 12007 -> 11037 KB a minute |
 | 2026-12-12 18:37 UTC | memory | Wuber/Theme/Tokens.lua | rejected | driver_own 19466, 19464; rider_own 12007, 11922 | stack of 20261210-031914-6 + 20261210-032833-12 + 20261210-032043-9: Avoid allocating temporary tables in `Box.leans` by passing `pcall` results directly via `s | no score lower by 1% and 200 KB a minute |
 | 2026-12-12 18:37 UTC | memory | Wuber/Drive/Places.lua | promising | driver_own 19466, 19194; rider_own 12007, 11844 | Stop `DR.MultiStation` and `DR.StationList` from allocating a temporary `openStations()` table on every call by counting or collecting directly from `DR.Station | driver_own 19466 -> 19194 KB a minute |
 | 2026-12-12 18:37 UTC | memory | Wuber/Drive/Places.lua | promising | driver_own 19466, 17667; rider_own 12007, 11037 | Cache `DR.DestNames()` by `(dest, destWords)` with a 64-entry cap, eliminating 2 tables, 1 closure, and ~10–15 `bare()`/`DR.Norm()` string allocations on every  | driver_own 19466 -> 17667 KB a minute; rider_own 12007 -> 11037 KB a minute |

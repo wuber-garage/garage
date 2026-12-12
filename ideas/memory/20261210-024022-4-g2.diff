@@ -1,0 +1,38 @@
+--- a/Wuber/Drive/Places.lua
++++ b/Wuber/Drive/Places.lua
+@@ -343,7 +343,14 @@
+ end
+ 
+ -- Every name the destination goes by: its own, its place's names, and "Also called" words.
++-- 1-entry cache: holds at most 64 names (larger lists are not cached).
++local DEST_CACHE, DEST_CACHE_DEST, DEST_CACHE_WORDS
+ function DR.DestNames()
++	local dest = DR.Dest and DR.Dest() or ""
++	local words = tostring((DR.char and DR.char().destWords) or "")
++	if DEST_CACHE and dest == DEST_CACHE_DEST and words == DEST_CACHE_WORDS then
++		return DEST_CACHE
++	end
+ 	local out, seen = {}, {}
+ 	local function add(n)
+ 		n = bare(n)
+@@ -352,14 +359,17 @@
+ 			out[#out + 1] = n
+ 		end
+ 	end
+-	local dest = DR.Dest and DR.Dest() or ""
+ 	add(dest)
+ 	local entry = DR.PlaceEntry(dest)
+ 	if entry then
+ 		for i = 2, #entry do add(entry[i]) end
+ 	end
+-	local words = DR.char and DR.char().destWords or ""
+-	for w in tostring(words or ""):gmatch("[^,]+") do add(w) end
++	for w in words:gmatch("[^,]+") do add(w) end
++	if #out <= 64 then
++		DEST_CACHE, DEST_CACHE_DEST, DEST_CACHE_WORDS = out, dest, words
++	else
++		DEST_CACHE, DEST_CACHE_DEST, DEST_CACHE_WORDS = nil, nil, nil
++	end
+ 	return out
+ end
+ 

@@ -6762,13 +6762,32 @@
     }
    },
    "when": "2026-12-12 18:37 UTC"
+  },
+  {
+   "id": "20261210-024022-4-g2",
+   "goal": "memory",
+   "file": "Wuber/Drive/Places.lua",
+   "idea": "Cache `DR.DestNames()` by `(dest, destWords)` with a 64-entry cap, eliminating 2 tables, 1 closure, and ~10\u201315 `bare()`/`DR.Norm()` string allocations on every `DR.Mentions`, `DR.PublicWant` (with mat",
+   "result": "keep",
+   "why": "driver_own 19466 -> 17667 KB a minute; rider_own 12007 -> 11037 KB a minute",
+   "scores": {
+    "driver_own": {
+     "untouched": 19466,
+     "variant": 17667
+    },
+    "rider_own": {
+     "untouched": 12007,
+     "variant": 11037
+    }
+   },
+   "when": "2026-12-12 18:50 UTC"
   }
  ],
  "goal": "calls-and-messages",
  "past_goals": {
   "memory": {
    "tries": 13,
-   "kept": 1
+   "kept": 2
   },
   "desync": {
    "tries": 36,
