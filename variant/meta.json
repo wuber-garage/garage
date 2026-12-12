@@ -1,0 +1,8 @@
+{
+ "id": "20261210-032813-11-vcfd4318-1",
+ "goal": "memory",
+ "file": "Wuber/Theme/Tokens.lua",
+ "idea": "Hoist the constant `coords` table out of `T.PillFill` into a file-level constant and build the `\"pill\"` texture path once per call instead of three times, saving four temporary tables and two string c",
+ "added_so_far": 0,
+ "retest": true
+}
