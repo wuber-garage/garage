@@ -1,0 +1,7 @@
+{
+ "id": "20261212-083907-3",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Driver/Messages.lua",
+ "idea": "Shorten the \"Offer\" row's list sub-line from \"to a buyer in public chat\" (6 words) to \"public chat\" (2 words), keeping the full \"to a buyer in public chat, with the invite\" wording in its tooltip and ",
+ "added_so_far": 0
+}
