@@ -1,6 +1,6 @@
 {
  "tries": 113,
- "kept": 11,
+ "kept": 12,
  "history": [
   {
    "id": "20261210-014646-1",
@@ -7457,6 +7457,29 @@
     }
    },
    "when": "2026-12-12 21:24 UTC"
+  },
+  {
+   "id": "20261212-211914-80",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Rows.lua",
+   "idea": "Cache each row's chosen status-text form, measured first-form width, and available `whatW` in `D.PaintRow` so repaints with unchanged forms and width skip resetting `r.what`, measuring it in `layRow`,",
+   "result": "keep",
+   "why": "calls_driver 491889.6 -> 477010 a minute; calls_rider 341481.8 -> 334217.4 a minute",
+   "scores": {
+    "calls_driver": {
+     "untouched": 491889.6,
+     "variant": 477010.0
+    },
+    "calls_rider": {
+     "untouched": 341481.8,
+     "variant": 334217.4
+    },
+    "msg_bytes": {
+     "untouched": 298.8,
+     "variant": 298.8
+    }
+   },
+   "when": "2026-12-12 21:34 UTC"
   }
  ],
  "goal": "calls-and-messages",

@@ -608,7 +608,7 @@ local function chipShown(chip, fromPaint)
 	if fromPaint and chip._shown ~= nil then return chip._shown end
 	return chip:IsShown()
 end
-local function layRow(r, wdt, fromPaint)
+local function layRow(r, wdt, fromPaint, needOverride)
 	-- (#260, #272) the room a row gives its name and its right-hand words: textW (the font table's width) plus 7%, as the game
 	-- draws them (Build.lua and Mini.lua use textW as it is, with their own spare)
 	local function textW(fs) return math.ceil(RowsTextW(fs) * 1.07) end
@@ -630,7 +630,7 @@ local function layRow(r, wdt, fromPaint)
 	-- button, then failed the stricter check and stepped down to a shorter form)
 	local beside = wdt - x0 - (optW() + 12) - gapRaw
 	local nameBeside = math.min(RowsTextW(r.name), math.floor(beside * 0.6))
-	local need = N(T.TextWidth(r.what)) or textW(r.what)
+	local need = needOverride or N(T.TextWidth(r.what)) or textW(r.what)
 	local stacked = need > math.max(20, beside - nameBeside) + 1
 	local reserve = stacked and 10 or (optW() + 12)
 	local room = wdt - x0 - reserve - gap
@@ -736,9 +736,9 @@ local function layRow(r, wdt, fromPaint)
 		put(r.pass, "LEFT", passX, -11 - lift - (passLine - 1) * CHIP_LINE)
 		r.pass:SetWidth(passW)
 	end
-	return whatW
+	return whatW, need
 end
-D.LayRow = function(r, wdt) return layRow(r, wdt) end
+D.LayRow = function(r, wdt) return (layRow(r, wdt)) end
 
 -- (look 2.6) "owes 50s" (D.Describe's right-hand words for a rider who landed and has not paid) as a small tag with a
 -- low gold fill and gold words, at the state words' size, made on first use: only on a row in the console's queue
@@ -979,7 +979,7 @@ local function fits(fs, room)
 end
 
 function D.PaintRaidRow(r, row, t)
-	r.c, r.raidRow = row, true
+	r.c, r.raidRow, r._fitForms = row, true, nil
 	paintOwes(r, nil)
 	paintAgain(r, nil)
 	paintGetApp(r, nil)
@@ -1114,6 +1114,15 @@ local function rowArcane(r, c)
 end
 D.RowArcane = rowArcane
 
+local function sameForms(a, b)
+	if a == b then return true end
+	if not a or #a ~= #b then return false end
+	for i = 1, #a do
+		if a[i] ~= b[i] then return false end
+	end
+	return true
+end
+
 function D.PaintRow(r, c, t)
 	r.c, r.raidRow = c, nil
 	local what, right, rc = D.Describe(c, t)
@@ -1125,7 +1134,11 @@ function D.PaintRow(r, c, t)
 	local via = c.state == "lead" and S(c.heardVia) or nil
 	local src = via and W.Lf("heard by %s", short(S(dr("WhoIs", via)) or via)) or SOURCE_TEXT[c.source or ""]
 	local forms = c.state == "lead" and leadForms(c, what, src) or SUMMON.forms[what] or { what } -- (2.4) the summon's forms
-	r.what:SetText(" · " .. forms[1])
+	local formHit = not r._fitRefit and r._fitPx == r.what.wuberPx and r._fitPop == T.poppins
+		and r._fitText ~= nil and r.what.wuberText == r._fitText and sameForms(r._fitForms, forms)
+	if not formHit then
+		r.what:SetText(" · " .. forms[1])
+	end
 	local wdt = roomRight(r)
 	local owes = r.flat and c.state == "arrived" and rc == "gold" and S(right) ~= nil and right ~= "" -- (look 2.6) the tag
 	paintOwes(r, owes and right or nil)
@@ -1142,18 +1155,26 @@ function D.PaintRow(r, c, t)
 	paintReply(r, c)
 	paintReplyBtn(r, c)
 	if D.PaintMarks then D.PaintMarks(r, c) end -- round 9: note and gift marks
-	local whatW = layRow(r, wdt, true)
-	local fit = false
-	for i = 2, #forms do
-		if fits(r.what, whatW) then
-			fit = true
-			break
+	local whatW, need = layRow(r, wdt, true, formHit and r._fitNeed or nil)
+	if not (formHit and whatW == r._fitW) then
+		local chosen = " · " .. forms[1]
+		if formHit and r._fitText ~= chosen then r.what:SetText(chosen) end
+		local fit = false
+		for i = 2, #forms do
+			if fits(r.what, whatW) then
+				fit = true
+				break
+			end
+			chosen = " · " .. forms[i]
+			r.what:SetText(chosen)
 		end
-		r.what:SetText(" · " .. forms[i])
+		-- (text fit group 6) the shortest form still does not fit beside the Options button (its width follows its word): lay the row
+		-- out again for that form, which sends the button to the row's second line when the words need the room (layRow)
+		local refit = not fit and not fits(r.what, whatW)
+		if refit then layRow(r, wdt, true) end
+		r._fitForms, r._fitNeed, r._fitW, r._fitText = forms, need, whatW, chosen
+		r._fitPx, r._fitPop, r._fitRefit = r.what.wuberPx, T.poppins, refit
 	end
-	-- (text fit group 6) the shortest form still does not fit beside the Options button (its width follows its word): lay the row
-	-- out again for that form, which sends the button to the row's second line when the words need the room (layRow)
-	if not fit and not fits(r.what, whatW) then layRow(r, wdt, true) end
 	rowArcane(r, c)
 	r:SetAlpha((c.state == "lead" and c.busy) and 0.5 or 1)
 	r:Show()

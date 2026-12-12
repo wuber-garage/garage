@@ -1,9 +1,10 @@
 # Scoreboard
 
-Goal calls-and-messages: 113 tries, 11 kept. Goal memory before it: 13 tries, 2 kept. Goal desync before it: 36 tries, 1 kept. Goal ui-simple before it: 111 tries, 0 kept.
+Goal calls-and-messages: 113 tries, 12 kept. Goal memory before it: 13 tries, 2 kept. Goal desync before it: 36 tries, 1 kept. Goal ui-simple before it: 111 tries, 0 kept.
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-12 21:34 UTC | calls-and-messages | Wuber/UI/Driver/Rows.lua | kept | calls_driver 491889.6, 477010.0; calls_rider 341481.8, 334217.4; msg_bytes 298.8, 298.8 | Cache each row's chosen status-text form, measured first-form width, and available `whatW` in `D.PaintRow` so repaints with unchanged forms and width skip reset | calls_driver 491889.6 -> 477010 a minute; calls_rider 341481.8 -> 334217.4 a minute |
 | 2026-12-12 21:24 UTC | calls-and-messages | Wuber/UI/Driver/Rows.lua | promising | calls_driver 491889.6, 477010.0; calls_rider 341481.8, 334217.4; msg_bytes 298.8, 298.8 | Cache each row's chosen status-text form, measured first-form width, and available `whatW` in `D.PaintRow` so repaints with unchanged forms and width skip reset | calls_driver 491889.6 -> 477010 a minute; calls_rider 341481.8 -> 334217.4 a minute |
 | 2026-12-12 21:24 UTC | calls-and-messages | Wuber/UI/Toasts.lua | rejected | calls_driver 517869.2, 517869.2; calls_rider 355132.4, 355132.4; msg_bytes 298.8, 298.8 | Skip per-word probe measurement, UIParent:GetWidth, GetText, redundant GetUnboundedStringWidth, and no-op SetWidth calls in toastWiden and toastTextLines when t | no session's calls lower by 1% and message bytes not lower by 5% (driver 517869.2 -> 517869.2, rider 355132.4 -> 355132.4) |
 | 2026-12-12 21:24 UTC | calls-and-messages | Wuber/UI/Driver/Draw.lua | rejected |  | Cache the hero slot's title, subtitle, font size, color state, and visibility flags on `v.slot` and `v` in `drawSlot` and `slotWords` (invalidated on `SETTINGS` | check.lua failed: FAIL UI/Driver/Draw.lua:0 2035 lines (a module's cap is 2000) test files: 1 H.* assignment(s) at file load (L6) lab: 47 files scanned check: 1 |
