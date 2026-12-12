@@ -1049,7 +1049,7 @@
         "note": "The functions-kept proof run beside each file's own tests in the cheap step, on both trees, counts must match: the button and screen probes (tests/buttons), the b20 button, probe and settings gates (tests/probes2) and the language tests (key parity, the gate). 384 s on this PC for the untouched tree (11 Dec 2026)."
       },
       "tests_to_update": {
-        "on": false,
+        "on": true,
         "stages": [
           "cheap",
           "suite"
@@ -1066,7 +1066,7 @@
             "what": "the text fit coverage count (tests/locale/fit_coverage.txt) rises with a new English text; the file is written again when the text is taken"
           }
         ],
-        "note": "OFF until the maintainer says so (\"on\": true switches it on; scorer/moved.py). On: a test that fails on the change and not on the untouched tree no longer rejects it when the gate can tie the failure to a text the change removed: its failure line quotes that text, or the test's own code quotes it (whole, or a piece of three words or more), or it is a counter named in ratchets that rose by no more than the texts the change touched. Such tests are listed in the proposal (score.json tests_to_update, the proposal's page, a count in PROPOSALS-UI.md). Everything else still rejects: a Lua error, a test of the files in exact and in gate_tests (the button and probe gates stay exact), any failure nothing ties to the old text, and more than max_tests tests to update. stages: where it applies (cheap: the file's own tests; suite: the whole suite)."
+        "note": "ON since 12 Dec 2026, the maintainer's yes (\"on\": true switches it on; scorer/moved.py). On: a test that fails on the change and not on the untouched tree no longer rejects it when the gate can tie the failure to a text the change removed: its failure line quotes that text, or the test's own code quotes it (whole, or a piece of three words or more), or it is a counter named in ratchets that rose by no more than the texts the change touched. Such tests are listed in the proposal (score.json tests_to_update, the proposal's page, a count in PROPOSALS-UI.md). Everything else still rejects: a Lua error, a test of the files in exact and in gate_tests (the button and probe gates stay exact), any failure nothing ties to the old text, and more than max_tests tests to update. stages: where it applies (cheap: the file's own tests; suite: the whole suite)."
       },
       "guards": {
         "layout_quick": "tools/layout-check.lua --quick: no new problem (keyed by shot, frame and kind; line numbers and the quoted text left out so moved lines and shorter texts keep their key)",
