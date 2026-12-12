@@ -1,9 +1,12 @@
 # Scoreboard
 
-Goal calls-and-messages: 122 tries, 13 kept. Goal memory before it: 13 tries, 2 kept. Goal desync before it: 36 tries, 1 kept. Goal ui-simple before it: 111 tries, 0 kept.
+Goal calls-and-messages: 125 tries, 13 kept. Goal memory before it: 13 tries, 2 kept. Goal desync before it: 36 tries, 1 kept. Goal ui-simple before it: 111 tries, 0 kept.
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-12 22:23 UTC | calls-and-messages | Wuber/FX/Effects.lua | rejected | calls_driver 517869.2, 516470.2; calls_rider 355132.4, 355132.4; msg_bytes 298.8, 298.8 | Round crown glint and mote sizes to whole pixels and cache the last size on each texture so `crownExtra` skips redundant `SetSize` calls when the pixel size has | no session's calls lower by 1% and message bytes not lower by 5% (driver 517869.2 -> 516470.2, rider 355132.4 -> 355132.4) |
+| 2026-12-12 22:20 UTC | calls-and-messages | Wuber/UI/Window.lua | rejected |  | Cache `UI.HeadHit(true)`'s computed hit-rect insets while the window is settled (not moving, animating, or showing a pushed page), invalidating via frame setter | rules: 66 added lines on this file over the run, at most 60 |
+| 2026-12-12 22:19 UTC | calls-and-messages | Wuber/UI/Minimap.lua | rejected |  | none | none: the helper found nothing to change |
 | 2026-12-12 22:15 UTC | calls-and-messages | Wuber/UI/Window.lua | rejected | calls_driver 504120.0, 503716.4; calls_rider 348961.2, 348404.7; msg_bytes 298.8, 298.8 | Cache the shown state of `ui.win` and the header buttons (`ui.close`, `ui.gear`, fold), invalidating via `Show`/`Hide`/`SetShown` wrappers and `ui.win`'s `OnSho | no session's calls lower by 1% and message bytes not lower by 5% (driver 504120 -> 503716.4, rider 348961.2 -> 348404.7) |
 | 2026-12-12 22:15 UTC | calls-and-messages | Wuber/FX/Effects.lua | rejected | calls_driver 517869.2, 517269.1; calls_rider 355132.4, 355132.4; msg_bytes 298.8, 298.8 | Track the driver frame's shown state in `driverOn` so `onUpdate` skips redundant `driver:Show()` calls on every animation tick. | no session's calls lower by 1% and message bytes not lower by 5% (driver 517869.2 -> 517269.1, rider 355132.4 -> 355132.4) |
 | 2026-12-12 22:11 UTC | calls-and-messages | Wuber/UI/Minimap.lua | rejected |  | Lazily query `GetRight`, `GetTop`, `GetLeft`, and `GetBottom` on visible drive buttons inside `dodgeAngle` only as needed for each axis overlap check, skipping  | rules: banned word in an added line: _G |

@@ -1,5 +1,5 @@
 {
- "tries": 122,
+ "tries": 125,
  "kept": 13,
  "history": [
   {
@@ -7658,6 +7658,49 @@
     }
    },
    "when": "2026-12-12 22:15 UTC"
+  },
+  {
+   "id": "20261212-221925-95",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Minimap.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-12 22:19 UTC"
+  },
+  {
+   "id": "20261212-222018-94",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Window.lua",
+   "idea": "Cache `UI.HeadHit(true)`'s computed hit-rect insets while the window is settled (not moving, animating, or showing a pushed page), invalidating via frame setter wrappers on `ui.win`, `ui.top`, `headCo",
+   "result": "reject",
+   "why": "rules: 66 added lines on this file over the run, at most 60",
+   "scores": {},
+   "when": "2026-12-12 22:20 UTC"
+  },
+  {
+   "id": "20261212-221838-96",
+   "goal": "calls-and-messages",
+   "file": "Wuber/FX/Effects.lua",
+   "idea": "Round crown glint and mote sizes to whole pixels and cache the last size on each texture so `crownExtra` skips redundant `SetSize` calls when the pixel size has not changed.",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 517869.2 -> 516470.2, rider 355132.4 -> 355132.4)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 517869.2,
+     "variant": 516470.2
+    },
+    "calls_rider": {
+     "untouched": 355132.4,
+     "variant": 355132.4
+    },
+    "msg_bytes": {
+     "untouched": 298.8,
+     "variant": 298.8
+    }
+   },
+   "when": "2026-12-12 22:23 UTC"
   }
  ],
  "goal": "calls-and-messages",
