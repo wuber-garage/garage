@@ -1,0 +1,8 @@
+{
+ "id": "20261210-062842-61-vcfd4318-1",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Core/Runtime.lua",
+ "idea": "Cache W.InInstance() after login and invalidate on world, zone, battleground, loading-screen, and login events (or if IsInInstance changes) to avoid repeated IsInInstance and W.Plain calls.",
+ "added_so_far": 0,
+ "retest": true
+}
