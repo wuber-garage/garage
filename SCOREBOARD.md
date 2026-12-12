@@ -1,9 +1,10 @@
 # Scoreboard
 
-Goal calls-and-messages: 83 tries, 7 kept. Goal memory before it: 13 tries, 1 kept. Goal desync before it: 36 tries, 0 kept. Goal ui-simple before it: 111 tries, 0 kept.
+Goal calls-and-messages: 83 tries, 7 kept. Goal memory before it: 13 tries, 1 kept. Goal desync before it: 36 tries, 1 kept. Goal ui-simple before it: 111 tries, 0 kept.
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-12 18:29 UTC | desync | Wuber/Net/Rides.lua | kept | bad_per_1000 3.4, 0.0; bad_sessions 2, 0 | repair of 20261210-142053-99: Prevent `paid_lost` and `driver_only` endings after a mid-ride reload or logout by reviving a rider's timed-out, failed, or offlin | bad sessions 2 -> 0 (3.4 -> 0 per 1,000) |
 | 2026-12-12 18:13 UTC | desync | Wuber/Net/Rides.lua | promising | bad_per_1000 3.4, 0.0; bad_sessions 2, 0 | repair of 20261210-142053-99: Prevent `paid_lost` and `driver_only` endings after a mid-ride reload or logout by reviving a rider's timed-out, failed, or offlin | bad sessions 2 -> 0 (3.4 -> 0 per 1,000) |
 | 2026-12-12 17:23 UTC | desync | Wuber/Net/Rides.lua | rejected | bad_per_1000 3.4, 0.0; bad_sessions 2, 0 | Prevent `paid_lost` and `driver_only` endings after a mid-ride reload or logout by reviving a rider's timed-out, failed, or offline-closed ride when the same dr | suite part 12: what players see differs |
 | 2026-12-12 17:08 UTC | desync | Wuber/Net/Rides.lua | promising | bad_per_1000 3.4, 0.0; bad_sessions 2, 0 | Prevent `paid_lost` and `driver_only` endings after a mid-ride reload or logout by reviving a rider's timed-out, failed, or offline-closed ride when the same dr | bad sessions 2 -> 0 (3.4 -> 0 per 1,000) |

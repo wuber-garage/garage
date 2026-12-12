@@ -6686,6 +6686,25 @@
     }
    },
    "when": "2026-12-12 18:13 UTC"
+  },
+  {
+   "id": "20261210-142053-99-r2",
+   "goal": "desync",
+   "file": "Wuber/Net/Rides.lua",
+   "idea": "repair of 20261210-142053-99: Prevent `paid_lost` and `driver_only` endings after a mid-ride reload or logout by reviving a rider's timed-out, failed, or offline-closed ride when the same driver activ",
+   "result": "keep",
+   "why": "bad sessions 2 -> 0 (3.4 -> 0 per 1,000)",
+   "scores": {
+    "bad_per_1000": {
+     "untouched": 3.4,
+     "variant": 0.0
+    },
+    "bad_sessions": {
+     "untouched": 2,
+     "variant": 0
+    }
+   },
+   "when": "2026-12-12 18:29 UTC"
   }
  ],
  "goal": "calls-and-messages",
@@ -6696,7 +6715,7 @@
   },
   "desync": {
    "tries": 36,
-   "kept": 0
+   "kept": 1
   },
   "ui-simple": {
    "tries": 111,
