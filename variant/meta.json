@@ -1,0 +1,7 @@
+{
+ "id": "20261212-220201-90",
+ "goal": "calls-and-messages",
+ "file": "Wuber/FX/Effects.lua",
+ "idea": "Drop redundant `ClearAllPoints()` calls before single-anchor `SetPoint(\"CENTER\", ...)` on crown motes and glint in `crownExtra`, and skip `book.glint:SetPoint(...)` when its offset has not changed.",
+ "added_so_far": 0
+}
