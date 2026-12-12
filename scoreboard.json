@@ -5898,6 +5898,29 @@
     }
    },
    "when": "2026-12-12 12:50 UTC"
+  },
+  {
+   "id": "20261212-121540-31",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Rows.lua",
+   "idea": "Shorten the returning-rider chip in `paintAgain` from `\"%s ride with you\"` (4 words) to `\"%s ride\"` (2 words).",
+   "result": "reject",
+   "why": "suite part 9: 207 passed, 1 failed; untouched 208 passed, 0 failed",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 149,
+     "variant": 148
+    },
+    "words_total": {
+     "untouched": 30020,
+     "variant": 29698
+    }
+   },
+   "when": "2026-12-12 13:20 UTC"
   }
  ],
  "goal": "ui-simple",
