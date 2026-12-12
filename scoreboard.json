@@ -1,6 +1,6 @@
 {
  "tries": 95,
- "kept": 8,
+ "kept": 9,
  "history": [
   {
    "id": "20261210-014646-1",
@@ -7117,6 +7117,29 @@
     }
    },
    "when": "2026-12-12 20:15 UTC"
+  },
+  {
+   "id": "20261212-201107-62",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Rows.lua",
+   "idea": "Pass and reuse known row and child widget dimensions across roomRight, layRow/flow, and fits (and deduplicate chip IsShown checks in layRow/flow and the post-loop fits check in D.PaintRow) to eliminat",
+   "result": "keep",
+   "why": "calls_driver 510135.6 -> 497969.6 a minute; calls_rider 351069.6 -> 344676.4 a minute",
+   "scores": {
+    "calls_driver": {
+     "untouched": 510135.6,
+     "variant": 497969.6
+    },
+    "calls_rider": {
+     "untouched": 351069.6,
+     "variant": 344676.4
+    },
+    "msg_bytes": {
+     "untouched": 298.8,
+     "variant": 298.8
+    }
+   },
+   "when": "2026-12-12 20:26 UTC"
   }
  ],
  "goal": "calls-and-messages",

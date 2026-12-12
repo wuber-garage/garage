@@ -1,9 +1,10 @@
 # Scoreboard
 
-Goal calls-and-messages: 95 tries, 8 kept. Goal memory before it: 13 tries, 2 kept. Goal desync before it: 36 tries, 1 kept. Goal ui-simple before it: 111 tries, 0 kept.
+Goal calls-and-messages: 95 tries, 9 kept. Goal memory before it: 13 tries, 2 kept. Goal desync before it: 36 tries, 1 kept. Goal ui-simple before it: 111 tries, 0 kept.
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-12 20:26 UTC | calls-and-messages | Wuber/UI/Driver/Rows.lua | kept | calls_driver 510135.6, 497969.6; calls_rider 351069.6, 344676.4; msg_bytes 298.8, 298.8 | Pass and reuse known row and child widget dimensions across roomRight, layRow/flow, and fits (and deduplicate chip IsShown checks in layRow/flow and the post-lo | calls_driver 510135.6 -> 497969.6 a minute; calls_rider 351069.6 -> 344676.4 a minute |
 | 2026-12-12 20:15 UTC | calls-and-messages | Wuber/UI/Window.lua | rejected | calls_driver 517869.2, 512627.6; calls_rider 355132.4, 349842.8; msg_bytes 298.8, 298.8 | Cache each pushed page's discovered `wuberBackArrow` buttons on its `pushed` entry once found, eliminating repeated recursive `GetChildren` walks in `backButton | out of date: the file or the Wuber commit changed since it was measured |
 | 2026-12-12 20:15 UTC | calls-and-messages | Wuber/UI/Driver/Rows.lua | promising | calls_driver 510135.6, 497969.6; calls_rider 351069.6, 344676.4; msg_bytes 298.8, 298.8 | Pass and reuse known row and child widget dimensions across roomRight, layRow/flow, and fits (and deduplicate chip IsShown checks in layRow/flow and the post-lo | calls_driver 510135.6 -> 497969.6 a minute; calls_rider 351069.6 -> 344676.4 a minute |
 | 2026-12-12 20:15 UTC | calls-and-messages | Wuber/UI/Window.lua | rejected | calls_driver 512463.8, 508720.8; calls_rider 349677.5, 349402.0; msg_bytes 298.8, 298.8 | In `UI.HeadRoom` and `UI.HeadLayout`, check `i == 1` before `b:IsShown()`, skip `ui.win:GetWidth()` when `where` is `"most"`, `"plain"`, or `"x"`, and cache the | no session's calls lower by 1% and message bytes not lower by 5% (driver 512463.8 -> 508720.8, rider 349677.5 -> 349402) |
