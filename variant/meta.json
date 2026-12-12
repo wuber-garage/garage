@@ -1,0 +1,8 @@
+{
+ "id": "20261211-125756-28-vcfd4318-1",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Rider/ListBar.lua",
+ "idea": "Shorten the muted disclaimer under the driver list (`WORDS.line`) from \"Drivers set their own price and note. Wuber can't check them.\" (11 words) to \"Listings aren't checked.\" (3 words), leaving the f",
+ "added_so_far": 0,
+ "retest": true
+}
