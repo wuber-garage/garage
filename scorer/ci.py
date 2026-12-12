@@ -10,6 +10,11 @@
 
 The branch says what a run does: base/<name> measures the untouched tree; variant/<id> checks and measures one
 change; suite/<id> runs the whole suite for a change whose numbers won.
+
+A visible goal whose "tests_to_update" block is on (scorer/moved.py): a test that fails only on the change because it
+checks a text the change removed does not reject it. cheap and suite name such tests ("tests_to_update" in cheap.json,
+"to_update" in suite-N.json), score() puts them into score.json and the driver lists them in the proposal. Any other
+failing test rejects as before.
 """
 import json
 import os
@@ -18,7 +23,7 @@ import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
-from . import calls, desync, measure, rules, words
+from . import calls, desync, measure, moved, rules, words
 
 OUT = "out"
 PARTS_PER_GROUP = 2
@@ -80,6 +85,19 @@ def run(cmd, tree, timeout_s=900, extra=None):
     return p.returncode, p.stdout.decode("utf-8", "replace")
 
 
+def test_reader(tree=None):
+    """read(path) for scorer/moved.py: a test file of the untouched tree (tests/...lua), or None."""
+    tree = tree or os.path.join("work", "base")
+
+    def read(path):
+        parts = path.replace("\\", "/").split("/")
+        full = os.path.join(tree, *parts)
+        if parts[0] != "tests" or ".." in parts or not os.path.isfile(full):
+            return None
+        return read_text(full)
+    return read
+
+
 def failure_lines(out, limit=12):
     """[{"test", "line"}] from a run's "FAIL  name" lines and the indented error lines under them."""
     lines = out.replace("\r\n", "\n").split("\n")
@@ -99,8 +117,13 @@ def cheap():
     goal, meta, entry = goal_and_meta()
     rel = meta["file"]
 
-    def result(ok, why, failures=None):
-        save("cheap.json", dict({"ok": ok, "why": why}, **({"failures": failures} if failures else {})))
+    def result(ok, why, failures=None, to_update=None):
+        got = {"ok": ok, "why": why}
+        if failures:
+            got["failures"] = failures
+        if to_update:
+            got["tests_to_update"] = to_update
+        save("cheap.json", got)
         output("ok", "true" if ok else "false")
 
     old = read_text(os.path.join("work", "base", rel))
@@ -136,9 +159,31 @@ def cheap():
             raise SystemExit("the file's own tests do not pass on the untouched tree: " + out.strip()[-600:])
     if counts["variant"] != counts["base"]:
         known = {f["test"] for f in fails["base"]}
-        new = [f for f in fails["variant"] if f["test"] not in known][:12]
-        return result(False, "own tests differ: %s, untouched %s" % (counts["variant"], counts["base"]), new)
+        broke = [f for f in fails["variant"] if f["test"] not in known]
+        why = "own tests differ: %s, untouched %s" % (counts["variant"], counts["base"])
+        if moved.on(goal, "cheap"):
+            update, real = moved.for_goal(goal, old, new, broke, test_reader())
+            verdict = cheap_verdict(counts["base"], counts["variant"], update, real, moved.most(goal))
+            if verdict is None:
+                return result(True, "rules, check.lua and %d own tests pass; %s" % (
+                    counts["variant"]["passed"], moved.count_words(len(update))), to_update=update)
+            listed = {u["test"] for u in update}
+            broke = real + [f for f in broke if f["test"] in listed]  # the real failures first
+            why += verdict
+        return result(False, why, broke[:12])
     result(True, "rules, check.lua and %d own tests pass" % counts["base"]["passed"])
+
+
+def cheap_verdict(base, variant, update, real, most):
+    """The cheap step's test counts differ and the goal lists tests to update. -> None when every test that fails only
+    on the change is a test to update (and the counts differ by exactly those), else what to add to the reject's why."""
+    if real or not update:
+        return ""
+    if not moved.counts_fit(base, variant, len(update)):
+        return " (not only the %d tests that check the old text)" % len(update)
+    if len(update) > most:
+        return " (%s, at most %d)" % (moved.count_words(len(update)), most)
+    return None
 
 
 def uses_calls(goal):
@@ -340,8 +385,28 @@ def compare_part(base, variant, base_again=None, look=True):
     return None
 
 
+def part_update(goal, texts, real, errors, base, variant, read=None):
+    """A suite part's counts differ. real: the tests that fail on the change in both runs and untouched in neither;
+    errors: {test: its failure line} on the change; base, variant: the part's results of the second run.
+    -> the part's tests to update when every one of them only checks a text the change removed and no test went
+    missing, else None (the part rejects as before)."""
+    if not real or base is None or variant is None:
+        return None
+    if base["passed"] + base["failed"] != variant["passed"] + variant["failed"]:
+        return None
+    update, broke = moved.split([{"test": n, "line": errors.get(n, "")} for n in real], texts, read,
+                                moved.exact_paths(goal), moved.ratchets(goal))
+    return None if broke else update
+
+
 def suite(group, groups):
-    look = not visible(goal_and_meta()[0])
+    goal, meta, _ = goal_and_meta()
+    look = not visible(goal)
+    texts = None
+    if moved.on(goal, "suite"):  # (a visible goal) tests that only check a text the change removed are listed
+        rel = meta["file"]
+        texts = moved.change_texts(read_text(os.path.join("work", "base", rel)),
+                                   read_text(os.path.join("work", "variant", rel)))
     total = groups * PARTS_PER_GROUP
     parts = [group + i * groups for i in range(PARTS_PER_GROUP)]
 
@@ -372,6 +437,7 @@ def suite(group, groups):
             return compare_part(base, variant, look=look), []
         real, chance = chance_split(eb1, ev1, errors("base", k), errors("variant", k))
         if real:
+            reals[k] = (real, chance, base2[0], variant2[0])
             return compare_part(base2, variant2, look=look) or compare_part(base, variant, look=look), []
         if not look:
             return None, chance
@@ -384,7 +450,7 @@ def suite(group, groups):
             return None, chance
         return "what players see differs", chance
 
-    results, failures, chance = {}, {}, {}
+    results, failures, chance, reals, updates = {}, {}, {}, {}, {}
     for k in parts:
         base, variant = read("base", k), read("variant", k)
         why = compare_part(base, variant, look=look)
@@ -395,6 +461,13 @@ def suite(group, groups):
             why = compare_part(base, variant, again)
         elif why and not why.startswith("broken:") and why != "the part did not finish":
             why, flaky = by_chance(k, base, variant)
+            if why and texts is not None and k in reals:
+                real, flaky, base2, variant2 = reals[k]
+                listed = part_update(goal, texts, real, errors("variant", k), base2, variant2, test_reader())
+                if listed is None:
+                    flaky = []
+                else:
+                    why, updates[str(k)] = None, listed
             if flaky:
                 chance[str(k)] = flaky
         results[str(k)] = why
@@ -406,9 +479,13 @@ def suite(group, groups):
                       for n, e in sorted(known.items()) if n not in mine]
             if why == "what players see differs":
                 found += transcript_diffs(base[1], variant[1], again and again[1])
+            if texts is not None:  # the failures nothing ties to a removed text go first: they are why it rejects
+                wording = {u["test"] for u in moved.split(found, texts, test_reader(), moved.exact_paths(goal),
+                                                          moved.ratchets(goal))[0]}
+                found = [f for f in found if f["test"] not in wording] + [f for f in found if f["test"] in wording]
             failures[str(k)] = found[:12]
     save("suite-%d.json" % group, {"group": group, "groups": groups, "parts": results, "failures": failures,
-                                   "chance": chance})
+                                   "chance": chance, "to_update": updates})
 
 
 def _layout_tree(name, part):
@@ -458,9 +535,11 @@ def base_score(meta, base_r, sha):
             "stage": "base", "why": "", "scores": {}, "base": base_r}
 
 
-def final_score(meta, cheap_r, numbers_r, suite_rs, sha, phase="suite", layouts=None, look=True):
+def final_score(meta, cheap_r, numbers_r, suite_rs, sha, phase="suite", layouts=None, look=True, most=None):
     """The one answer the driver reads. complete False means "no verdict", never "rejected".
-    look False (a visible goal): the suite stage also needs every part of the whole layout check (layouts)."""
+    look False (a visible goal): the suite stage also needs every part of the whole layout check (layouts).
+    most: the most tests one proposal may ask to update (scorer/moved.py); the tests the cheap step and the suite parts
+    named go into "tests_to_update", for the proposal's page."""
     score = {"id": meta["id"], "file": meta["file"], "sha": sha, "keep": False, "complete": False,
              "stage": "cheap", "why": "", "scores": {}}
     if cheap_r is None:
@@ -483,13 +562,17 @@ def final_score(meta, cheap_r, numbers_r, suite_rs, sha, phase="suite", layouts=
         return score
     if phase == "variant":  # the gate is passed; the driver decides whether this one gets the suite
         score.update(complete=True, improved=True, why=numbers_r["why"])
+        if cheap_r.get("tests_to_update"):
+            score["tests_to_update"] = cheap_r["tests_to_update"]
         return score
     score["stage"] = "suite"
-    parts, groups, fails = {}, 0, {}
+    parts, groups, fails, updates = {}, 0, {}, {}
     for s in suite_rs:
         groups = s["groups"]
         parts.update(s["parts"])
         fails.update(s.get("failures") or {})
+        updates.update(s.get("to_update") or {})
+    listed = moved.merge(*([updates[k] for k in sorted(updates, key=int)] + [numbers_r.get("tests_to_update")]))
     bad = {k: w for k, w in parts.items() if w}
     real = sorted((k for k, w in bad.items() if not w.startswith("broken:")), key=int)
     if real:
@@ -501,8 +584,16 @@ def final_score(meta, cheap_r, numbers_r, suite_rs, sha, phase="suite", layouts=
     elif not look and layout_verdict(layouts):
         complete, why = layout_verdict(layouts)
         score.update(complete=complete, why=why)
+    elif len(listed) > (moved.MAX_TESTS if most is None else most):
+        first = min(updates, key=int) if updates else "0"
+        score.update(complete=True, why="suite part %s: %s, at most %d" % (
+            first, moved.count_words(len(listed)), moved.MAX_TESTS if most is None else most))
+        score["failures"] = [{"test": u["test"], "line": u["line"]} for u in listed][:12]
     else:
         score.update(complete=True, keep=True, stage="done", why=numbers_r["why"])
+        if listed:
+            score["why"] += "; " + moved.count_words(len(listed))
+            score["tests_to_update"] = listed
     return score
 
 
@@ -523,12 +614,13 @@ def score():
     cheap_r, numbers_r = maybe("cheap.json"), maybe("numbers.json")
     if phase == "suite":  # cheap and numbers passed in the variant/ run; the driver committed the numbers
         cheap_r, numbers_r = {"ok": True, "why": ""}, load_json("variant/numbers.json")
-    look = True
+    look, most = True, None
     if phase == "suite":
         goals = load_json("goals.json")
         goal = next((g for g in goals["goals"] if g["id"] == meta["goal"]), {})
         look = not visible(goal)
-    save("score.json", final_score(meta, cheap_r, numbers_r, suites, sha, phase, layouts, look))
+        most = moved.most(goal)
+    save("score.json", final_score(meta, cheap_r, numbers_r, suites, sha, phase, layouts, look, most))
 
 
 def output(key, value):

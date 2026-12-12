@@ -1,5 +1,6 @@
 """Builds the prompt for the coding agent. Only files of the source copy (or its winners/) may go into it."""
 import os
+import re
 
 # folder names that never go to an agent, wherever they are (a name that starts with one counts too)
 NEVER = ("secrets", "wuber-private")
@@ -41,15 +42,25 @@ def current_text(repo, source_tree, rel):
 HOT_HEAD = "Measured in the fake game (driver and rider sessions, per simulated minute), where this file calls the game most:"
 
 
-def build_prompt(repo, source_tree, rel, ideas=(), page="prompt.md", hot=(), hot_head=HOT_HEAD):
+_EITHER = re.compile(r"<!-- tests exact -->\n(.*?)<!-- tests listed -->\n(.*?)<!-- end -->\n", re.S)
+
+
+def page_for(text, listed=False):
+    """A prompt page may word a part twice: the lines between "<!-- tests exact -->" and "<!-- tests listed -->" go to
+    the agent while every test must pass unchanged, the lines from there to "<!-- end -->" when the goal lists tests
+    to update (scorer/moved.py). The marker lines never go out."""
+    return _EITHER.sub(lambda m: m.group(2 if listed else 1), text)
+
+
+def build_prompt(repo, source_tree, rel, ideas=(), page="prompt.md", hot=(), hot_head=HOT_HEAD, listed=False):
     """-> (prompt, the target file's text). page: the goal's instructions (a file of this repository);
     hot: lines naming the file's measured hot spots (goal 2) or failure kinds (goal 3), put before the file under
-    hot_head."""
+    hot_head; listed: the goal lists tests to update (page_for)."""
     source = current_text(repo, source_tree, rel)
     if os.path.basename(page) != page or not page.endswith(".md"):
         raise Refused("not a prompt page of this repository: %s" % page)
     with open(os.path.join(repo, page), encoding="utf-8") as fh:
-        text = fh.read()
+        text = page_for(fh.read(), listed)
     tried = "".join("- %s\n" % i for i in list(ideas)[-5:])
     measured = ""
     if hot:

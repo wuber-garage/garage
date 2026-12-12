@@ -289,7 +289,7 @@ def test_the_proposal_page_and_its_line():
     assert "- before: Drivers set their own price and note." in page and "- after: Drivers set their own price." in page
     assert "\x60\x60\x60diff" in page
     index = loop.add_proposal_line(loop.proposals_head(), WINNER, "proposals/20261211-1.md")
-    assert "| 20261211-1 | Wuber/UI/Rider/ListBar.lua | shorter price line / note | 100 -> 98 | [page](proposals/20261211-1.md) | waiting |" in index
+    assert "| 20261211-1 | Wuber/UI/Rider/ListBar.lua | shorter price line / note | 100 -> 98 | 0 | [page](proposals/20261211-1.md) | waiting |" in index
     assert loop.add_proposal_line(index, WINNER, "proposals/20261211-1.md") == index  # once
 
 

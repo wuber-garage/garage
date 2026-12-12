@@ -18,9 +18,19 @@ A change is kept only if:
 - the words fall, no screen shows more words than before, and no screen is newly over its budget;
 - the layout check finds no new problem anywhere (text cut short, overlapping, clipped, outside its card, in any of
   three game windows at three sizes, and in all nine languages' text fit checks);
+<!-- tests exact -->
 - every button and probe gate and the whole test suite still pass with the same counts. Many tests check the exact
   English of a text: changing such a text fails them, so prefer texts that look like explanations (tooltips,
   hints, sub-lines, descriptions) over labels a test is likely to click by name.
+<!-- tests listed -->
+- every button and probe gate still passes with the same counts, and so does the whole test suite, except tests that
+  only check the old wording of the text you shorten: those do not reject your change, they are listed for the
+  person who looks at it (tests to update). So you may shorten a text even where a test quotes it. What a player
+  clicks is different: the button and probe gates find a control by its label and must pass unchanged, so never
+  rename a button, tab, chip, switch, input box or its placeholder. Shorten explanations instead: tooltips, hints,
+  sub-lines, captions, descriptions and headings that are not clicked. Change one text, not several: every test
+  that quotes it must be updated by hand.
+<!-- end -->
 
 ## Good ideas (one per answer)
 

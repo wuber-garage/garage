@@ -6,7 +6,7 @@ import subprocess
 
 import pytest
 
-from driver import loop
+from driver import loop, prompting
 from scorer import ci, desync
 from scorer.measure import MeasureError
 
@@ -279,7 +279,8 @@ def test_the_prompt_for_a_goal_3_file_carries_the_measured_failure_kinds(tmp_pat
     assert "40 of the untouched tree's 40 bad sessions were set off by: driver reload or logout" in prompt
     assert "handled in this file: 30 x a logout of the rider after the land step -> paid_lost" in prompt
     assert "handled in this file: 10 x request lost" not in prompt
-    assert source == "local _, W = ...\n"
+    # the file's best version so far: this folder's kept winner of it when there is one, else the source copy
+    assert source == prompting.current_text(HERE, cfg["source_tree"], rel)
 
 
 # ---- desync.lua against a real Wuber tree (only where one is named: WUBER_TREE and WUBER_LUA)
