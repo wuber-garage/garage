@@ -1,0 +1,7 @@
+{
+ "id": "20261212-221042-91",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Window.lua",
+ "idea": "Cache the shown state of `ui.win` and the header buttons (`ui.close`, `ui.gear`, fold), invalidating via `Show`/`Hide`/`SetShown` wrappers and `ui.win`'s `OnShow`/`OnHide` scripts, to eliminate repeat",
+ "added_so_far": 32
+}
