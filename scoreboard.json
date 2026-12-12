@@ -1,5 +1,5 @@
 {
- "tries": 95,
+ "tries": 101,
  "kept": 9,
  "history": [
   {
@@ -7140,6 +7140,105 @@
     }
    },
    "when": "2026-12-12 20:26 UTC"
+  },
+  {
+   "id": "20261212-203126-70",
+   "goal": "calls-and-messages",
+   "file": "Wuber/FX/Effects.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-12 20:31 UTC"
+  },
+  {
+   "id": "20261212-203129-71",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Toasts.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-12 20:31 UTC"
+  },
+  {
+   "id": "20261212-203234-68",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Rows.lua",
+   "idea": "Track each row chip and pill's shown state (and pill label text) so sub-painters skip redundant Show/Hide/GetText calls and layRow/flow skip chip IsShown calls during repaints.",
+   "result": "promising",
+   "why": "calls_driver 497969.6 -> 491889.6 a minute",
+   "scores": {
+    "calls_driver": {
+     "untouched": 497969.6,
+     "variant": 491889.6
+    },
+    "calls_rider": {
+     "untouched": 344676.4,
+     "variant": 341481.8
+    },
+    "msg_bytes": {
+     "untouched": 298.8,
+     "variant": 298.8
+    }
+   },
+   "when": "2026-12-12 20:37 UTC"
+  },
+  {
+   "id": "20261212-203244-69",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Minimap.lua",
+   "idea": "Use combined frame-geometry getters (`GetRect` instead of `GetLeft`/`GetRight`/`GetBottom`/`GetTop` in `boxOf`, and `GetSize` instead of `GetWidth`/`GetHeight` in `dodgeAngle`) when available to save ",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 517869.2 -> 514935, rider 355132.4 -> 352682.7)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 517869.2,
+     "variant": 514935.0
+    },
+    "calls_rider": {
+     "untouched": 355132.4,
+     "variant": 352682.7
+    },
+    "msg_bytes": {
+     "untouched": 298.8,
+     "variant": 298.8
+    }
+   },
+   "when": "2026-12-12 20:37 UTC"
+  },
+  {
+   "id": "20261212-203248-67",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Window.lua",
+   "idea": "Cache `ui.win`'s wide state and the three header buttons' widths and shown states in `UI.HeadRoom`, invalidating them via `SetWidth`/`SetSize`/`Show`/`Hide`/`SetShown` wrappers so repeated `UI.HeadRoo",
+   "result": "promising",
+   "why": "calls_driver 512463.8 -> 504120 a minute",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512463.8,
+     "variant": 504120.0
+    },
+    "calls_rider": {
+     "untouched": 349677.5,
+     "variant": 348961.2
+    },
+    "msg_bytes": {
+     "untouched": 298.8,
+     "variant": 298.8
+    }
+   },
+   "when": "2026-12-12 20:37 UTC"
+  },
+  {
+   "id": "20261212-203254-72",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Draw.lua",
+   "idea": "Cache fuel gauge state in `D.PaintFuel` and status colors, `wispBox` anchor offset, texts, and layout inputs in `drawStatus` (invalidated on `SETTINGS`) so unchanged refreshes skip redundant `SetCryst",
+   "result": "reject",
+   "why": "check.lua failed: FAIL UI/Driver/Draw.lua:0 2024 lines (a module's cap is 2000)\ntest files: 1 H.* assignment(s) at file load (L6)\nlab: 47 files scanned\ncheck: 169 files, 169 modules, 1 failures, 11 warnings (--warn lists them)",
+   "scores": {},
+   "when": "2026-12-12 20:37 UTC"
   }
  ],
  "goal": "calls-and-messages",
