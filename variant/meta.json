@@ -1,0 +1,7 @@
+{
+ "id": "20261212-211914-80",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Rows.lua",
+ "idea": "Cache each row's chosen status-text form, measured first-form width, and available `whatW` in `D.PaintRow` so repaints with unchanged forms and width skip resetting `r.what`, measuring it in `layRow`,",
+ "added_so_far": 35
+}
