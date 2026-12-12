@@ -1,0 +1,60 @@
+--- a/Wuber/UI/Window.lua
++++ b/Wuber/UI/Window.lua
+@@ -352,7 +352,7 @@
+ -- true when a clipping ancestor of frame cuts the point (x, y) off (the game does not draw or hit it there)
+ local function cutOff(frame, x, y)
+ 	local p = frame.GetParent and frame:GetParent()
+-	while p do
++	while p and p ~= ui.win do
+ 		if p.DoesClipChildren and p:DoesClipChildren() then
+ 			local l, r, t, b = N(p:GetLeft()), N(p:GetRight()), N(p:GetTop()), N(p:GetBottom())
+ 			if not (l and r and t and b) or x < l or x > r or y > t or y < b then return true end
+@@ -370,13 +370,22 @@
+ function UI.HeadHit(noPushed)
+ 	local top, win = ui.top, ui.win
+ 	if not (top and win and top.SetHitRectInsets) then return 0 end
+-	local list = {}
+-	for i = 1, #headControls do list[#list + 1] = headControls[i] end
+-	if not noPushed then backButtons(list, true) end
+-	local wl, wt, wr, wb = N(win:GetLeft()), N(win:GetTop()), N(win:GetRight()), N(win:GetBottom())
++	local list = headControls
++	if not noPushed then
++		list = {}
++		for i = 1, #headControls do list[#list + 1] = headControls[i] end
++		backButtons(list, true)
++	end
++	local wl, wt, wr, wb
++	local winRead = false
+ 	local inset, rinset = 0, 0
+ 	for _, c in ipairs(list) do
+-		if c.IsVisible and c:IsVisible() and wl and wt and wr and wb then
++		if c.IsVisible and c:IsVisible() then
++			if not winRead then
++				winRead = true
++				wl, wt, wr, wb = N(win:GetLeft()), N(win:GetTop()), N(win:GetRight()), N(win:GetBottom())
++			end
++			if not (wl and wt and wr and wb) then break end
+ 			local l, r, t, b = N(c:GetLeft()), N(c:GetRight()), N(c:GetTop()), N(c:GetBottom())
+ 			if l and r and t and b then
+ 				local cx, cy = (l + r) / 2, (t + b) / 2
+@@ -391,9 +400,17 @@
+ 		end
+ 	end
+ 	-- the strip keeps at least HEAD.dragMin to the left of the round buttons: it can always start a drag
+-	local room = math.max(UI.HeadRoom(), UI.HeadRoom("side"))
+-	inset = math.max(0, math.min(inset, (N(top:GetWidth()) or (wr - wl)) - room - HEAD.dragMin))
+-	rinset = math.max(0, math.min(rinset, (N(top:GetWidth()) or (wr - wl)) - inset - HEAD.dragMin))
++	if inset > 0 or rinset > 0 then
++		local topW = N(top:GetWidth()) or (wr - wl)
++		if inset > 0 then
++			local room = UI.HeadRoom()
++			if room == 0 then room = UI.HeadRoom("side") end
++			inset = math.max(0, math.min(inset, topW - room - HEAD.dragMin))
++		end
++		if rinset > 0 then
++			rinset = math.max(0, math.min(rinset, topW - inset - HEAD.dragMin))
++		end
++	end
+ 	if top.wuberHitLeft ~= inset or top.wuberHitRight ~= rinset then
+ 		top.wuberHitLeft, top.wuberHitRight = inset, rinset
+ 		top:SetHitRectInsets(inset, rinset, 0, 0)

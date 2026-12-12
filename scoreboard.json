@@ -1,5 +1,5 @@
 {
- "tries": 101,
+ "tries": 107,
  "kept": 10,
  "history": [
   {
@@ -7262,6 +7262,92 @@
     }
    },
    "when": "2026-12-12 20:50 UTC"
+  },
+  {
+   "id": "20261212-205548-76",
+   "goal": "calls-and-messages",
+   "file": "Wuber/FX/Effects.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-12 20:55 UTC"
+  },
+  {
+   "id": "20261212-205736-77",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Toasts.lua",
+   "idea": "Short-circuit UI.ClearOfHud when the candidate box is already clear by checking only the needed frame edges (starting with GetTop) on DEFAULT_CHAT_FRAME and visible HUD frames, skipping GetBottom, Get",
+   "result": "reject",
+   "why": "rules: banned word in an added line: _G",
+   "scores": {},
+   "when": "2026-12-12 20:57 UTC"
+  },
+  {
+   "id": "20261212-205749-75",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Minimap.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-12 20:57 UTC"
+  },
+  {
+   "id": "20261212-205612-74",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Rows.lua",
+   "idea": "Cache the last RGBA/alpha values set on row widgets in `paintDisc`, `D.PaintRow`, and `D.PaintRaidRow` so repaints skip redundant `SetTextColor`, `SetVertexColor`, and `SetAlpha` calls.",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 497969.6 -> 494655.2, rider 344676.4 -> 342935.2)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 497969.6,
+     "variant": 494655.2
+    },
+    "calls_rider": {
+     "untouched": 344676.4,
+     "variant": 342935.2
+    },
+    "msg_bytes": {
+     "untouched": 298.8,
+     "variant": 298.8
+    }
+   },
+   "when": "2026-12-12 21:02 UTC"
+  },
+  {
+   "id": "20261212-205653-78",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Draw.lua",
+   "idea": "Cache control-bar visibility and button state on `v` in `drawControls` so unchanged refreshes skip redundant `setShown`, `SetLabel`, `SetStyle`, `SetActive`, `SetColor`, `SetText`, `SetTextColor`, and",
+   "result": "reject",
+   "why": "check.lua failed: FAIL UI/Driver/Draw.lua:0 2025 lines (a module's cap is 2000)\ntest files: 1 H.* assignment(s) at file load (L6)\nlab: 47 files scanned\ncheck: 169 files, 169 modules, 1 failures, 11 warnings (--warn lists them)",
+   "scores": {},
+   "when": "2026-12-12 21:02 UTC"
+  },
+  {
+   "id": "20261212-205707-73",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Window.lua",
+   "idea": "In `UI.HeadHit` and `cutOff`, defer reading `ui.win`'s rect until a header control is visible, stop `cutOff`'s ancestor walk at `ui.win`, and skip `UI.HeadRoom` and `top:GetWidth` calls when `inset`/`",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 512463.8 -> 512027, rider 349677.5 -> 348300)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512463.8,
+     "variant": 512027.0
+    },
+    "calls_rider": {
+     "untouched": 349677.5,
+     "variant": 348300.0
+    },
+    "msg_bytes": {
+     "untouched": 298.8,
+     "variant": 298.8
+    }
+   },
+   "when": "2026-12-12 21:02 UTC"
   }
  ],
  "goal": "calls-and-messages",
