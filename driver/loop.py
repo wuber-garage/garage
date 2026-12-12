@@ -25,7 +25,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-from scorer import calls, desync, rules, words
+from scorer import calls, desync, moved, rules, words
 from . import agent_errors, answer, ideas, plain, prompting, retest
 
 REPO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -221,18 +221,20 @@ def check_change(goal, source, new, added_so_far):
     return lines
 
 
+OLD_COLUMNS = "| when (UTC) | id | file | idea | words | page | look |\n|---|---|---|---|---|---|---|"
+COLUMNS = "| when (UTC) | id | file | idea | words | tests to update | page | look |\n|---|---|---|---|---|---|---|---|\n"
 PROPOSALS_HEAD = """# UI proposals (goal 5, ui-simple)
 
 Kept changes of the visible goal. Each one is a PROPOSAL: it lowered the words players see on Wuber's screens, the
 whole layout check (every window, size and language) found no new problem, the button and probe gates and the whole
-test suite passed with the same counts. Nothing here reaches Wuber without the maintainer's look: he approves them
-in batches, and an approved one becomes an ordinary pull request (its new English texts then go through Wuber's own
-translation step). Each line links its page: the idea, the numbers, the texts before and after on the screens that
-changed, and the changed file (winners/).
+test suite passed with the same counts. Where "tests to update" is not 0, that many tests failed on the change only
+because they check the old wording (or a layout built on it): the page names each one and the text that ties it to
+the change; every other test passed. Nothing here reaches Wuber without the maintainer's look: he approves them
+in batches, and an approved one becomes an ordinary pull request (its listed tests are updated in it, and its new
+English texts then go through Wuber's own translation step). Each line links its page: the idea, the numbers, the
+texts before and after on the screens that changed, the tests to update, and the changed file (winners/).
 
-| when (UTC) | id | file | idea | words | page | look |
-|---|---|---|---|---|---|---|
-"""
+""" + COLUMNS
 
 
 def proposals_head():
@@ -246,9 +248,12 @@ def _cell(text):
 def add_proposal_line(index, winner, page):
     s = (winner.get("scores") or {}).get("words_total") or {}
     nums = "%s -> %s" % (s.get("untouched", "?"), s.get("variant", "?"))
-    row = "| %s | %s | %s | %s | %s | [page](%s) | waiting |\n" % (
+    row = "| %s | %s | %s | %s | %s | %d | [page](%s) | waiting |\n" % (
         datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M"), winner["id"], winner["file"],
-        _cell(winner.get("idea", ""))[:160], nums, page)
+        _cell(winner.get("idea", ""))[:160], nums, len(winner.get("tests_to_update") or []), page)
+    if OLD_COLUMNS in index:  # a file from before the column: its rows get "-" there
+        top, _, rows = index.partition(OLD_COLUMNS)
+        index = top + COLUMNS + rows.lstrip("\n").replace("| [page](", "| - | [page](")
     if "| " + winner["id"] + " |" in index:
         return index
     return index + ("" if index.endswith("\n") else "\n") + row
@@ -272,6 +277,18 @@ def proposal_page(winner):
             lines.append("- before: %s" % t)
         for t in shot.get("after_only") or []:
             lines.append("- after: %s" % t)
+        lines.append("")
+    listed = winner.get("tests_to_update") or []
+    if listed:
+        lines += ["## Tests to update (%d)" % len(listed), "",
+                  "These tests fail on the change only because they check the old wording (or a layout built on it): "
+                  "the gate tied each one to a text the change removed. Every other test passed with the same counts, "
+                  "and the button and probe gates passed unchanged. If the proposal is taken, these tests are updated "
+                  "in the same pull request.", ""]
+        for t in listed:
+            lines.append("- `%s:%s` %s" % (t.get("file", "?"), t.get("at", "?"), t.get("test", "?")))
+            lines.append("  - it says: %s" % " ".join(str(t.get("says", "")).split()))
+            lines.append("  - listed because: %s" % moved.why_words(t))
         lines.append("")
     if winner.get("diff"):
         lines += ["## The change", "", "```diff", winner["diff"].rstrip("\n"), "```", ""]
@@ -622,7 +639,8 @@ class Driver(retest.Retester):
                 hot = calls.hot_lines(spots, prompting.current_text(self.repo, self.cfg["source_tree"], rel))
             return prompting.build_prompt(self.repo, self.cfg["source_tree"], rel,
                                           file_state(state, rel)["ideas"] + waiting,
-                                          page=(goal or {}).get("prompt", "prompt.md"), hot=hot, hot_head=head)
+                                          page=(goal or {}).get("prompt", "prompt.md"), hot=hot, hot_head=head,
+                                          listed=moved.settings(goal or {}) is not None)
         except prompting.Refused as e:
             raise Stop("refused to build the prompt: %s" % e)
 
@@ -976,9 +994,9 @@ class Driver(retest.Retester):
                 outcome = "promising"
             kind = ideas.kind_of(why, scores) if outcome == "reject" else None
             record(state, goal, item, outcome, why, scores, defer=bool(item.get("bank_kind")) or ideas.deferred(kind))
-            if outcome == "promising":
-                state["promising"].append(dict(item, scores=scores, why=why, **(
-                    {"proposal": score["proposal"]} if (score or {}).get("proposal") else {})))
+            if outcome == "promising":  # (a visible goal) its before/after and its tests to update wait with it
+                state["promising"].append(dict(item, scores=scores, why=why, **{
+                    k: score[k] for k in ("proposal", "tests_to_update") if (score or {}).get(k)}))
             else:
                 self.bank_result(state, goal, item, outcome, kind, why, scores, (score or {}).get("failures"))
             self.log("%s %s: %s" % (outcome, item["id"], why))
@@ -1011,6 +1029,8 @@ class Driver(retest.Retester):
             numbers = {"keep": True, "why": item["why"], "scores": item["scores"]}
             if item.get("proposal"):
                 numbers["proposal"] = item["proposal"]
+            if item.get("tests_to_update"):  # the cheap step's list; the suite stage adds its own
+                numbers["tests_to_update"] = item["tests_to_update"]
             # on this folder's HEAD, not on the variant commit, so the gate of today judges a change that waited
             files = {"variant/numbers.json": json.dumps(numbers) + "\n", "variant/meta.json": self.meta(item),
                      "variant/" + item["file"]: self.variant_text(item["sha"], item["file"])}
@@ -1035,7 +1055,8 @@ class Driver(retest.Retester):
         self.save_state(state)
         self.log("%s %s: %s" % (outcome, item["id"], why))
         if outcome == "keep" and goal.get("kind") == "visible":
-            item = dict(item, why=why, scores=scores, proposal=(score or {}).get("proposal") or item.get("proposal"))
+            item = dict(item, why=why, scores=scores, proposal=(score or {}).get("proposal") or item.get("proposal"),
+                        tests_to_update=(score or {}).get("tests_to_update") or [])
         self.publish(org, state, "%s %s" % (RESULT_WORDS[outcome], item["id"]), item if outcome == "keep" else None,
                      visible=goal.get("kind") == "visible")
         self.check_broken(state)
@@ -1119,7 +1140,9 @@ class Driver(retest.Retester):
                 if c["goal"] in gmap:
                     count_unkept(state, gmap[c["goal"]], c)
             self.queue_bank_files(state, e)
-        work = [w for w in ideas.candidates(bank, now_hash) if w[1][0]["goal"] in gmap]
+        # (a visible goal that lists tests to update) its banked ideas that failed tests are gated once more as they are
+        relist = {g["id"] for g in gmap.values() if moved.settings(g) is not None}
+        work = [w for w in ideas.candidates(bank, now_hash, relist) if w[1][0]["goal"] in gmap]
         if not work:
             self.save_state(state)
             return False
@@ -1274,7 +1297,7 @@ class Driver(retest.Retester):
         if os.path.basename(page) != page or not page.endswith(".md"):
             raise Stop("not a prompt page of this repository: %s" % page)
         with open(os.path.join(self.repo, page), encoding="utf-8") as fh:
-            return fh.read()
+            return prompting.page_for(fh.read(), moved.settings(goal) is not None)
 
     def backfill(self, first=None):
         """One time: puts the past near misses of the history into the bank (their variant branches on the garage hold

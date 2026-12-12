@@ -35,6 +35,16 @@ Goal 5 changes what players see, so its kept changes are PROPOSALS only: each ge
 before and after on every screen that changed) and a line in [PROPOSALS-UI.md](PROPOSALS-UI.md) for the maintainer's
 batch look. Nothing reaches Wuber without that look.
 
+Tests to update (goal 5, `scorer/moved.py`; off until the goal's `tests_to_update` block in `goals.json` says
+`"on": true`). Wuber's tests check the exact English of many texts, so a shorter text fails some of them by design.
+With the block on, a test that fails on the change and not on the untouched tree does not reject the change when the
+gate can tie the failure to a text the change removed: the failure line quotes that text, or the test's own code
+quotes it (whole, or a piece of three words or more), or it is a counter the block names that rose by no more than
+the texts the change touched. Such tests are listed on the proposal's page ("Tests to update") and counted in
+PROPOSALS-UI.md. Everything else rejects as before: a Lua error, any test of the button and probe gates (they stay
+exact), a failure nothing ties to the old text, and more tests to update than the block allows. Banked ideas of the
+goal that failed tests are gated once more under the new rule before they get their repairs.
+
 Setting it up: [SETUP.md](SETUP.md).
 
 ## Which Wuber it tests against

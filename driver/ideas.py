@@ -2,7 +2,9 @@
 
 Every try that lowered its goal's score at all, or cleared the bar but failed tests, is banked: its diff against the
 untouched file, the idea, the goal, the numbers and why it was not kept. Banked ideas get a second chance:
-  regate  a past idea whose failing tests are not known is scored and gated again as it is (the gate now records them)
+  regate  a past idea whose failing tests are not known is scored and gated again as it is (the gate now records them);
+          also, once, an idea that failed tests of a goal that now lists tests to update (scorer/moved.py): the tests
+          that only check a text the idea removed no longer reject it
   repair  an idea that cleared the bar but failed tests: Pi fixes the CODE (never a test), up to REPAIRS times
   stack   two or three ideas under the bar on the same file of the same goal are merged into one variant
 Each of these is scored and suite-gated exactly as a new idea. Pure functions; the loop does the pushing.
@@ -108,9 +110,10 @@ def make_entry(item, goal_id, kind, why, scores, failures=None, origin="new"):
 
 # ---------------------------------------------------------------- what to do next
 
-def candidates(bank, current_hash=None):
+def candidates(bank, current_hash=None, relist=()):
     """[(what, [entries])] in the order to work them: what is regate, repair or stack. Never across goals: a stack takes
-    ideas of one goal and one file. current_hash(goal, file) -> the hash of the file's text now (for staleness)."""
+    ideas of one goal and one file. current_hash(goal, file) -> the hash of the file's text now (for staleness).
+    relist: the goals whose gate now lists tests to update: their ideas that failed tests are gated again once."""
     out = []
     unders = {}
     for e in bank.values():
@@ -119,7 +122,9 @@ def candidates(bank, current_hash=None):
         if current_hash and e.get("base_hash") and current_hash(e["goal"], e["file"]) != e["base_hash"]:
             continue  # the loop marks it stale
         if e["kind"] == "failed_tests":
-            if not e["regated"] and not e["failures"] and e["origin"] == "new":
+            if e["goal"] in relist and not e.get("relisted"):
+                out.append(("regate", [e]))
+            elif not e["regated"] and not e["failures"] and e["origin"] == "new":
                 out.append(("regate", [e]))
             elif e["repairs"] < REPAIRS:
                 out.append(("repair", [e]))
@@ -192,7 +197,7 @@ def settle(bank, item, outcome, kind, why, scores, failures):
             return [], []
         return [root], finish(bank, root, UNKEPT, "no verdict twice")
     if what == "regate":
-        root["regated"] = True
+        root["regated"] = root["relisted"] = True
         if kind == "failed_tests":
             root.update(failures=list(failures or []), work={"id": item["id"], "sha": item.get("sha", "")}, why=why)
             if scores:
