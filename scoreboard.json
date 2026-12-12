@@ -1,5 +1,5 @@
 {
- "tries": 127,
+ "tries": 129,
  "kept": 13,
  "history": [
   {
@@ -7734,6 +7734,39 @@
     }
    },
    "when": "2026-12-12 22:29 UTC"
+  },
+  {
+   "id": "20261212-223236-99",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Window.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-12 22:32 UTC"
+  },
+  {
+   "id": "20261212-223243-100",
+   "goal": "calls-and-messages",
+   "file": "Wuber/FX/Effects.lua",
+   "idea": "Throttle `book.extra` (`crownExtra`) in `stepBook` to at most ~5 Hz (every 0.19 s) while keeping `refreshBook` immediate, cutting `crownExtra`'s `SetAlpha`, `ClearAllPoints`, `SetPoint`, `SetSize`, `S",
+   "result": "promising",
+   "why": "calls_driver 517869.2 -> 512585.2 a minute",
+   "scores": {
+    "calls_driver": {
+     "untouched": 517869.2,
+     "variant": 512585.2
+    },
+    "calls_rider": {
+     "untouched": 355132.4,
+     "variant": 355132.4
+    },
+    "msg_bytes": {
+     "untouched": 298.8,
+     "variant": 298.8
+    }
+   },
+   "when": "2026-12-12 22:35 UTC"
   }
  ],
  "goal": "calls-and-messages",

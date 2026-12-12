@@ -1,9 +1,11 @@
 # Scoreboard
 
-Goal calls-and-messages: 127 tries, 13 kept. Goal memory before it: 13 tries, 2 kept. Goal desync before it: 36 tries, 1 kept. Goal ui-simple before it: 111 tries, 0 kept.
+Goal calls-and-messages: 129 tries, 13 kept. Goal memory before it: 13 tries, 2 kept. Goal desync before it: 36 tries, 1 kept. Goal ui-simple before it: 111 tries, 0 kept.
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-12 22:35 UTC | calls-and-messages | Wuber/FX/Effects.lua | promising | calls_driver 517869.2, 512585.2; calls_rider 355132.4, 355132.4; msg_bytes 298.8, 298.8 | Throttle `book.extra` (`crownExtra`) in `stepBook` to at most ~5 Hz (every 0.19 s) while keeping `refreshBook` immediate, cutting `crownExtra`'s `SetAlpha`, `Cl | calls_driver 517869.2 -> 512585.2 a minute |
+| 2026-12-12 22:32 UTC | calls-and-messages | Wuber/UI/Window.lua | rejected |  | none | none: the helper found nothing to change |
 | 2026-12-12 22:29 UTC | calls-and-messages | Wuber/FX/Effects.lua | rejected | calls_driver 517869.2, 516431.5; calls_rider 355132.4, 355132.4; msg_bytes 298.8, 298.8 | Quantize crown glow, glint, and mote alpha values to 0.05 steps and cache the last applied alpha on each texture so `crownExtra` skips redundant `SetAlpha` call | no session's calls lower by 1% and message bytes not lower by 5% (driver 517869.2 -> 516431.5, rider 355132.4 -> 355132.4) |
 | 2026-12-12 22:26 UTC | calls-and-messages | Wuber/UI/Window.lua | rejected |  | Cache each header control's clipping ancestor list in `cutOff` (invalidated via `SetParent`/`SetClipsChildren` wrappers) and defer `win` rect and `top:GetWidth( | rules: 63 added lines on this file over the run, at most 60 |
 | 2026-12-12 22:23 UTC | calls-and-messages | Wuber/FX/Effects.lua | rejected | calls_driver 517869.2, 516470.2; calls_rider 355132.4, 355132.4; msg_bytes 298.8, 298.8 | Round crown glint and mote sizes to whole pixels and cache the last size on each texture so `crownExtra` skips redundant `SetSize` calls when the pixel size has | no session's calls lower by 1% and message bytes not lower by 5% (driver 517869.2 -> 516470.2, rider 355132.4 -> 355132.4) |
