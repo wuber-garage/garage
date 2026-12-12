@@ -1,0 +1,8 @@
+{
+ "id": "20261211-193932-59-vcfd4318-1",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Driver/Messages.lua",
+ "idea": "Shorten the Messages list intro line from \"Your whispers. Tap one to change it.\" (7 words) to \"Tap to edit.\" (3 words), saving 4 words on every list screen and bringing messages/folded within its 70-w",
+ "added_so_far": 0,
+ "retest": true
+}
