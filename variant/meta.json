@@ -1,0 +1,7 @@
+{
+ "id": "20261212-155020-54",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Draw.lua",
+ "idea": "Cache card frame level, anchor offset, height, visibility, and divider row/visibility on queue cards and their divider lines in `layCards` and `hideCards` to skip redundant `GetFrameLevel`, `SetFrameL",
+ "added_so_far": 0
+}
