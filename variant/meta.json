@@ -1,0 +1,8 @@
+{
+ "id": "20261211-115552-23-vcfd4318-1",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Driver/Messages.lua",
+ "idea": "Shorten the message preview heading from \"As the rider reads it\" (5 words) to \"Preview\" (1 word), matching its tooltip title and saving 4 words on 11 screens.",
+ "added_so_far": 0,
+ "retest": true
+}
