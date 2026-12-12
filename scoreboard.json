@@ -1,5 +1,5 @@
 {
- "tries": 64,
+ "tries": 71,
  "kept": 0,
  "history": [
   {
@@ -5245,6 +5245,135 @@
     }
    },
    "when": "2026-12-12 08:30 UTC"
+  },
+  {
+   "id": "20261210-040817-26r-r4",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Drive/Core.lua",
+   "idea": "repair of 20261210-040817-26r: none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-12 08:38 UTC"
+  },
+  {
+   "id": "20261212-083824-1",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Window.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-12 08:38 UTC"
+  },
+  {
+   "id": "20261212-083835-7",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Rider/WorldMap.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-12 08:38 UTC"
+  },
+  {
+   "id": "20261212-083837-4",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/WhatsNew.lua",
+   "idea": "Tighten the three release-note lines of `notes[\"2.6.4\"]` so the 2.6.4 What's New card drops from 62 words to 45 words, bringing `whatsnew_list_264/unfolded` under its 150-word budget.",
+   "result": "reject",
+   "why": "rules: a new player text that replaces none: 'Clickers: click count, shift summary, request toasts, and Stay between portals. '",
+   "scores": {},
+   "when": "2026-12-12 08:38 UTC"
+  },
+  {
+   "id": "20261212-083846-8",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Rider/ListBar.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-12 08:38 UTC"
+  },
+  {
+   "id": "20261212-083859-2",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Earnings.lua",
+   "idea": "Remove the redundant \"for the Earnings chart\" sub-line on the \"My target per hour\" card since the card sits on the Earnings page and its existing tooltip already explains that it sets the dotted line ",
+   "result": "promising",
+   "why": "words 30020 -> 29996 (-24 on 6 screens)",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 149,
+     "variant": 149
+    },
+    "words_total": {
+     "untouched": 30020,
+     "variant": 29996
+    }
+   },
+   "when": "2026-12-12 09:18 UTC"
+  },
+  {
+   "id": "20261212-083907-3",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Messages.lua",
+   "idea": "Shorten the \"Offer\" row's list sub-line from \"to a buyer in public chat\" (6 words) to \"public chat\" (2 words), keeping the full \"to a buyer in public chat, with the invite\" wording in its tooltip and ",
+   "result": "promising",
+   "why": "words 30020 -> 29992 (-28 on 7 screens); over budget 149 -> 148",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 149,
+     "variant": 148
+    },
+    "words_total": {
+     "untouched": 30020,
+     "variant": 29992
+    }
+   },
+   "when": "2026-12-12 09:18 UTC"
+  },
+  {
+   "id": "20261212-083941-5",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Customers.lua",
+   "idea": "Move the \"Mail seen: ...\" note out of each Customers list row's sub-line into the row's tooltip so rows drop from 13\u201314 words (\"last 17 Nov \u00b7 Orgrimmar \u00b7 Mail seen: 123g 45s 67c from Wolfgangbert, 21 ",
+   "result": "broken",
+   "why": "the measurement gave no result",
+   "scores": {},
+   "when": "2026-12-12 09:18 UTC"
+  },
+  {
+   "id": "20261212-083955-6",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Rider/Confirm.lua",
+   "idea": "Drop the repeated driver name from the ride-count chip and the \"About this driver\" ride-count line on Confirm since both sit inside or directly under that driver's card (\"10th ride with Mia\", 4 words ",
+   "result": "promising",
+   "why": "words 30020 -> 29988 (-32 on 16 screens)",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 149,
+     "variant": 149
+    },
+    "words_total": {
+     "untouched": 30020,
+     "variant": 29988
+    }
+   },
+   "when": "2026-12-12 09:18 UTC"
   }
  ],
  "goal": "ui-simple",

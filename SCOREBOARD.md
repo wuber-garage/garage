@@ -1,9 +1,18 @@
 # Scoreboard
 
-Goal ui-simple: 64 tries, 0 kept. Goal memory before it: 13 tries, 1 kept. Goal calls-and-messages before it: 77 tries, 5 kept. Goal desync before it: 36 tries, 0 kept.
+Goal ui-simple: 71 tries, 0 kept. Goal memory before it: 13 tries, 1 kept. Goal calls-and-messages before it: 77 tries, 5 kept. Goal desync before it: 36 tries, 0 kept.
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-12 09:18 UTC | ui-simple | Wuber/UI/Rider/Confirm.lua | promising | layout_problems 0, 0; screens_over_budget 149, 149; words_total 30020, 29988 | Drop the repeated driver name from the ride-count chip and the "About this driver" ride-count line on Confirm since both sit inside or directly under that drive | words 30020 -> 29988 (-32 on 16 screens) |
+| 2026-12-12 09:18 UTC | ui-simple | Wuber/UI/Driver/Customers.lua | no verdict |  | Move the "Mail seen: ..." note out of each Customers list row's sub-line into the row's tooltip so rows drop from 13–14 words ("last 17 Nov · Orgrimmar · Mail s | the measurement gave no result |
+| 2026-12-12 09:18 UTC | ui-simple | Wuber/UI/Driver/Messages.lua | promising | layout_problems 0, 0; screens_over_budget 149, 148; words_total 30020, 29992 | Shorten the "Offer" row's list sub-line from "to a buyer in public chat" (6 words) to "public chat" (2 words), keeping the full "to a buyer in public chat, with | words 30020 -> 29992 (-28 on 7 screens); over budget 149 -> 148 |
+| 2026-12-12 09:18 UTC | ui-simple | Wuber/UI/Driver/Earnings.lua | promising | layout_problems 0, 0; screens_over_budget 149, 149; words_total 30020, 29996 | Remove the redundant "for the Earnings chart" sub-line on the "My target per hour" card since the card sits on the Earnings page and its existing tooltip alread | words 30020 -> 29996 (-24 on 6 screens) |
+| 2026-12-12 08:38 UTC | ui-simple | Wuber/UI/Rider/ListBar.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-12 08:38 UTC | ui-simple | Wuber/UI/WhatsNew.lua | rejected |  | Tighten the three release-note lines of `notes["2.6.4"]` so the 2.6.4 What's New card drops from 62 words to 45 words, bringing `whatsnew_list_264/unfolded` und | rules: a new player text that replaces none: 'Clickers: click count, shift summary, request toasts, and Stay between portals. ' |
+| 2026-12-12 08:38 UTC | ui-simple | Wuber/UI/Rider/WorldMap.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-12 08:38 UTC | ui-simple | Wuber/UI/Window.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-12 08:38 UTC | calls-and-messages | Wuber/Drive/Core.lua | rejected |  | repair of 20261210-040817-26r: none | none: the helper found nothing to change |
 | 2026-12-12 08:30 UTC | calls-and-messages | Wuber/Drive/Core.lua | rejected | calls_driver 517869.2, 487123.6; calls_rider 355132.4, 328051.4; msg_bytes 298.8, 298.8 | Cache the player's class in DR.Class() after login (keyed on UnitClass and W.myKey, and cleared on login) to avoid repeated UnitClass("player") calls. | suite part 12: what players see differs |
 | 2026-12-12 08:11 UTC | calls-and-messages | Wuber/UI/Driver/Rows.lua | no verdict | calls_driver 517869.2, 490885.6; calls_rider 355132.4, 340968.6; msg_bytes 298.8, 298.8 | stack of 20261210-055709-48 + 20261210-040825-24 + 20261210-063052-60 | calls_driver 517869.2 -> 490885.6 a minute; calls_rider 355132.4 -> 340968.6 a minute |
 | 2026-12-12 08:01 UTC | calls-and-messages | Wuber/UI/Driver/Rows.lua | rejected | calls_driver 517869.2, 461715.3; calls_rider 355132.4, 328950.2; msg_bytes 298.8, 298.8 | Cache each row's last painted inputs and layout widths in D.PaintRow so unchanged repaints (and right-hand timer ticks that keep the same width) skip redundant  | suite part 6: what players see differs |
