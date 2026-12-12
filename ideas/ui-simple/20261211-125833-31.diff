@@ -1,6 +1,6 @@
 --- a/Wuber/UI/Settings/Rows.lua
 +++ b/Wuber/UI/Settings/Rows.lua
-@@ -409,7 +409,7 @@
+@@ -414,7 +414,7 @@
  --     (DR.REPLY_EVERY = 3600, DR.CanReply), the only chat line sent without a click until the Messages switches.
  -- (the 20 rewrites, W-13) the row shows the short line; the whole of what is sent is its tooltip
  local SENDING = W.LWords(function() return { title = W.L["What Wuber sends"],
