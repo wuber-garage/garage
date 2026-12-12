@@ -1,9 +1,10 @@
 # Scoreboard
 
-Goal calls-and-messages: 107 tries, 10 kept. Goal memory before it: 13 tries, 2 kept. Goal desync before it: 36 tries, 1 kept. Goal ui-simple before it: 111 tries, 0 kept.
+Goal calls-and-messages: 107 tries, 11 kept. Goal memory before it: 13 tries, 2 kept. Goal desync before it: 36 tries, 1 kept. Goal ui-simple before it: 111 tries, 0 kept.
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-12 21:12 UTC | calls-and-messages | Wuber/UI/Driver/Rows.lua | kept | calls_driver 497969.6, 491889.6; calls_rider 344676.4, 341481.8; msg_bytes 298.8, 298.8 | Track each row chip and pill's shown state (and pill label text) so sub-painters skip redundant Show/Hide/GetText calls and layRow/flow skip chip IsShown calls  | calls_driver 497969.6 -> 491889.6 a minute |
 | 2026-12-12 21:02 UTC | calls-and-messages | Wuber/UI/Window.lua | rejected | calls_driver 512463.8, 512027.0; calls_rider 349677.5, 348300.0; msg_bytes 298.8, 298.8 | In `UI.HeadHit` and `cutOff`, defer reading `ui.win`'s rect until a header control is visible, stop `cutOff`'s ancestor walk at `ui.win`, and skip `UI.HeadRoom` | no session's calls lower by 1% and message bytes not lower by 5% (driver 512463.8 -> 512027, rider 349677.5 -> 348300) |
 | 2026-12-12 21:02 UTC | calls-and-messages | Wuber/UI/Driver/Draw.lua | rejected |  | Cache control-bar visibility and button state on `v` in `drawControls` so unchanged refreshes skip redundant `setShown`, `SetLabel`, `SetStyle`, `SetActive`, `S | check.lua failed: FAIL UI/Driver/Draw.lua:0 2025 lines (a module's cap is 2000) test files: 1 H.* assignment(s) at file load (L6) lab: 47 files scanned check: 1 |
 | 2026-12-12 21:02 UTC | calls-and-messages | Wuber/UI/Driver/Rows.lua | rejected | calls_driver 497969.6, 494655.2; calls_rider 344676.4, 342935.2; msg_bytes 298.8, 298.8 | Cache the last RGBA/alpha values set on row widgets in `paintDisc`, `D.PaintRow`, and `D.PaintRaidRow` so repaints skip redundant `SetTextColor`, `SetVertexColo | no session's calls lower by 1% and message bytes not lower by 5% (driver 497969.6 -> 494655.2, rider 344676.4 -> 342935.2) |

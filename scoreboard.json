@@ -1,6 +1,6 @@
 {
  "tries": 107,
- "kept": 10,
+ "kept": 11,
  "history": [
   {
    "id": "20261210-014646-1",
@@ -7348,6 +7348,29 @@
     }
    },
    "when": "2026-12-12 21:02 UTC"
+  },
+  {
+   "id": "20261212-203234-68",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Rows.lua",
+   "idea": "Track each row chip and pill's shown state (and pill label text) so sub-painters skip redundant Show/Hide/GetText calls and layRow/flow skip chip IsShown calls during repaints.",
+   "result": "keep",
+   "why": "calls_driver 497969.6 -> 491889.6 a minute",
+   "scores": {
+    "calls_driver": {
+     "untouched": 497969.6,
+     "variant": 491889.6
+    },
+    "calls_rider": {
+     "untouched": 344676.4,
+     "variant": 341481.8
+    },
+    "msg_bytes": {
+     "untouched": 298.8,
+     "variant": 298.8
+    }
+   },
+   "when": "2026-12-12 21:12 UTC"
   }
  ],
  "goal": "calls-and-messages",
