@@ -1,0 +1,7 @@
+{
+ "id": "20261212-083859-2",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Driver/Earnings.lua",
+ "idea": "Remove the redundant \"for the Earnings chart\" sub-line on the \"My target per hour\" card since the card sits on the Earnings page and its existing tooltip already explains that it sets the dotted line ",
+ "added_so_far": 0
+}
