@@ -1,0 +1,8 @@
+{
+ "id": "20261211-115547-24-vcfd4318-1",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/WhatsNew.lua",
+ "idea": "Tighten the three release-note lines of `notes[\"2.4.3\"]` so the 2.4.3 What's New card drops from 86 words to 46 words, bringing `whatsnew_list/unfolded` under its 150-word budget.",
+ "added_so_far": 0,
+ "retest": true
+}
