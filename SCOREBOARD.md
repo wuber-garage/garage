@@ -4,6 +4,7 @@ Goal calls-and-messages: 129 tries, 13 kept. Goal memory before it: 13 tries, 2 
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-12 23:01 UTC | calls-and-messages | Wuber/FX/Effects.lua | rejected | calls_driver 517869.2, 512585.2; calls_rider 355132.4, 355132.4; msg_bytes 298.8, 298.8 | Throttle `book.extra` (`crownExtra`) in `stepBook` to at most ~5 Hz (every 0.19 s) while keeping `refreshBook` immediate, cutting `crownExtra`'s `SetAlpha`, `Cl | suite part 1: what players see differs |
 | 2026-12-12 22:35 UTC | calls-and-messages | Wuber/FX/Effects.lua | promising | calls_driver 517869.2, 512585.2; calls_rider 355132.4, 355132.4; msg_bytes 298.8, 298.8 | Throttle `book.extra` (`crownExtra`) in `stepBook` to at most ~5 Hz (every 0.19 s) while keeping `refreshBook` immediate, cutting `crownExtra`'s `SetAlpha`, `Cl | calls_driver 517869.2 -> 512585.2 a minute |
 | 2026-12-12 22:32 UTC | calls-and-messages | Wuber/UI/Window.lua | rejected |  | none | none: the helper found nothing to change |
 | 2026-12-12 22:29 UTC | calls-and-messages | Wuber/FX/Effects.lua | rejected | calls_driver 517869.2, 516431.5; calls_rider 355132.4, 355132.4; msg_bytes 298.8, 298.8 | Quantize crown glow, glint, and mote alpha values to 0.05 steps and cache the last applied alpha on each texture so `crownExtra` skips redundant `SetAlpha` call | no session's calls lower by 1% and message bytes not lower by 5% (driver 517869.2 -> 516431.5, rider 355132.4 -> 355132.4) |

@@ -1,0 +1,49 @@
+--- a/Wuber/FX/Effects.lua
++++ b/Wuber/FX/Effects.lua
+@@ -427,7 +427,19 @@
+ 		end
+ 	end
+ 	applyFrame(book)
+-	if book.extra then pcall(book.extra, book, now(), 0) end
++	if book.extra then
++		local t = now()
++		book.extraAt = t
++		pcall(book.extra, book, t, 0)
++	end
++end
++
++local function stepExtra(book, t, steps)
++	if not book.extra then return end
++	local last = book.extraAt
++	if last and t >= last and (t - last) < 0.19 then return end
++	book.extraAt = t
++	book.extra(book, t, steps)
+ end
+ 
+ stepBook = function(book, steps, t)
+@@ -437,7 +449,7 @@
+ 	end
+ 	local def = book.def
+ 	if book.nativeOn then
+-		if book.extra then book.extra(book, t, steps) end
++		stepExtra(book, t, steps)
+ 		return
+ 	end
+ 	book.pos = book.pos + steps * (def.fps / FPS) * (book.rate or 1)
+@@ -452,7 +464,7 @@
+ 		end
+ 	end
+ 	applyFrame(book)
+-	if book.extra then book.extra(book, t, steps) end
++	stepExtra(book, t, steps)
+ end
+ 
+ local function newBook(parent, name, size, kind)
+@@ -666,6 +678,7 @@
+ 		book.SetCrownSize = function(self, s)
+ 			s = W.Num(s) or self.size
+ 			self.size = s
++			self.extraAt = nil
+ 			self:SetSize(s, s)
+ 			self.glow:SetSize(s * 1.7, s * 1.45)
+ 		end

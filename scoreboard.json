@@ -7767,6 +7767,29 @@
     }
    },
    "when": "2026-12-12 22:35 UTC"
+  },
+  {
+   "id": "20261212-223243-100",
+   "goal": "calls-and-messages",
+   "file": "Wuber/FX/Effects.lua",
+   "idea": "Throttle `book.extra` (`crownExtra`) in `stepBook` to at most ~5 Hz (every 0.19 s) while keeping `refreshBook` immediate, cutting `crownExtra`'s `SetAlpha`, `ClearAllPoints`, `SetPoint`, `SetSize`, `S",
+   "result": "reject",
+   "why": "suite part 1: what players see differs",
+   "scores": {
+    "calls_driver": {
+     "untouched": 517869.2,
+     "variant": 512585.2
+    },
+    "calls_rider": {
+     "untouched": 355132.4,
+     "variant": 355132.4
+    },
+    "msg_bytes": {
+     "untouched": 298.8,
+     "variant": 298.8
+    }
+   },
+   "when": "2026-12-12 23:01 UTC"
   }
  ],
  "goal": "calls-and-messages",
