@@ -1,6 +1,6 @@
 {
- "tries": 111,
- "kept": 0,
+ "tries": 83,
+ "kept": 6,
  "history": [
   {
    "id": "20261210-014646-1",
@@ -6182,30 +6182,448 @@
    "why": "own tests differ: {'passed': 243, 'failed': 4, 'pending': 0, 'skipped': 82}, untouched {'passed': 247, 'failed': 0, 'pending': 0, 'skipped': 82}",
    "scores": {},
    "when": "2026-12-12 15:12 UTC"
+  },
+  {
+   "id": "20261212-143911-45",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Messages.lua",
+   "idea": "Shorten the three auto-send switch sub-lines in AUTO_WORDS by dropping the repeated \"Wuber whispers it ... without your click\" phrasing already implied by each switch's title (greet: 14 -> 5 words, pa",
+   "result": "drop",
+   "why": "its goal (ui-simple) was retired before the result was read",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 149,
+     "variant": 146
+    },
+    "words_total": {
+     "untouched": 30020,
+     "variant": 29952
+    }
+   },
+   "when": "2026-12-12 15:42 UTC"
+  },
+  {
+   "id": "20261212-083859-2",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Earnings.lua",
+   "idea": "Remove the redundant \"for the Earnings chart\" sub-line on the \"My target per hour\" card since the card sits on the Earnings page and its existing tooltip already explains that it sets the dotted line ",
+   "result": "drop",
+   "why": "its goal (ui-simple) was retired before the result was read",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 149,
+     "variant": 149
+    },
+    "words_total": {
+     "untouched": 30020,
+     "variant": 29996
+    }
+   },
+   "when": "2026-12-12 15:42 UTC"
+  },
+  {
+   "id": "20261212-083955-6",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Rider/Confirm.lua",
+   "idea": "Drop the repeated driver name from the ride-count chip and the \"About this driver\" ride-count line on Confirm since both sit inside or directly under that driver's card (\"10th ride with Mia\", 4 words ",
+   "result": "drop",
+   "why": "its goal (ui-simple) was retired before the result was read",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 149,
+     "variant": 149
+    },
+    "words_total": {
+     "untouched": 30020,
+     "variant": 29988
+    }
+   },
+   "when": "2026-12-12 15:42 UTC"
+  },
+  {
+   "id": "20261212-101022-12",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Settings/Rows.lua",
+   "idea": "Shorten the sub-line under \"Note for riders\" (`LISTWORDS.noteDesc`) from \"A short line riders read on your row. Empty: none.\" (10 words) to \"Shown on your row.\" (4 words), leaving the length limit and",
+   "result": "drop",
+   "why": "its goal (ui-simple) was retired before the result was read",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 149,
+     "variant": 149
+    },
+    "words_total": {
+     "untouched": 30020,
+     "variant": 30002
+    }
+   },
+   "when": "2026-12-12 15:42 UTC"
+  },
+  {
+   "id": "20261212-101116-13",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Rider/Home.lua",
+   "idea": "Shorten the two-line payment note under the Where-to \"Summon me\" button from \"Wuber picks the best open driver.\" / \"Pay %s by trade when you land. Nothing up front.\" (16 words) to \"Picks the best driv",
+   "result": "drop",
+   "why": "its goal (ui-simple) was retired before the result was read",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 149,
+     "variant": 149
+    },
+    "words_total": {
+     "untouched": 30020,
+     "variant": 29996
+    }
+   },
+   "when": "2026-12-12 15:42 UTC"
+  },
+  {
+   "id": "20261212-101116-9",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Customers.lua",
+   "idea": "Shorten the caption under the \"My own window\" toggle on Crew member cards (the toggle's tooltip already says \"My own window\" and explains sharing with your own characters) from \"my window\" (2 words) t",
+   "result": "drop",
+   "why": "its goal (ui-simple) was retired before the result was read",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 149,
+     "variant": 149
+    },
+    "words_total": {
+     "untouched": 30020,
+     "variant": 30017
+    }
+   },
+   "when": "2026-12-12 15:42 UTC"
+  },
+  {
+   "id": "20261212-111540-21",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Rows.lua",
+   "idea": "Shorten the joined-rider status text in `D.Describe` from `\"ready to summon\"` (3 words) to `\"ready\"` (1 word).",
+   "result": "drop",
+   "why": "its goal (ui-simple) was retired before the result was read",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 149,
+     "variant": 149
+    },
+    "words_total": {
+     "untouched": 30020,
+     "variant": 29856
+    }
+   },
+   "when": "2026-12-12 15:42 UTC"
+  },
+  {
+   "id": "20261212-111602-18",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Rider/Confirm.lua",
+   "idea": "Shorten the Confirm payment sub-line from \"Trade %s after you arrive\" (5 words) / \"Pay by trade after you arrive\" (6 words) to \"Trade %s on arrival\" (4 words) / \"Trade on arrival\" (3 words), keeping t",
+   "result": "drop",
+   "why": "its goal (ui-simple) was retired before the result was read",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 149,
+     "variant": 149
+    },
+    "words_total": {
+     "untouched": 30020,
+     "variant": 29998
+    }
+   },
+   "when": "2026-12-12 15:42 UTC"
+  },
+  {
+   "id": "20261212-111617-22",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Settings/Rows.lua",
+   "idea": "Shorten the quiet note under the \"Invite riders who whisper me\" switch (`NOTES.inviteNote`) from \"Wuber won't invite on an unclear whisper or for a place you don't summon to: those wait in your list. ",
+   "result": "drop",
+   "why": "its goal (ui-simple) was retired before the result was read",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 149,
+     "variant": 148
+    },
+    "words_total": {
+     "untouched": 30020,
+     "variant": 29960
+    }
+   },
+   "when": "2026-12-12 15:42 UTC"
+  },
+  {
+   "id": "20261212-121558-28",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Rider/Confirm.lua",
+   "idea": "Shorten the portal-click line in the \"About this driver\" card from \"Their crew clicks the portal\" (5 words) / \"Bring friends to click the portal\" (6 words) to \"Crew clicks portal\" (3 words) / \"Bring f",
+   "result": "drop",
+   "why": "its goal (ui-simple) was retired before the result was read",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 149,
+     "variant": 149
+    },
+    "words_total": {
+     "untouched": 30020,
+     "variant": 29996
+    }
+   },
+   "when": "2026-12-12 15:42 UTC"
+  },
+  {
+   "id": "20261212-132926-38",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Rider/Confirm.lua",
+   "idea": "Drop the repeated destination name from the driver card's grey sub-line on Confirm since the headline directly above it already says \"Summon to <place>\" and the card's tooltip keeps it (\"Undercity \u00b7 C",
+   "result": "drop",
+   "why": "its goal (ui-simple) was retired before the result was read",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 149,
+     "variant": 149
+    },
+    "words_total": {
+     "untouched": 30020,
+     "variant": 29999
+    }
+   },
+   "when": "2026-12-12 15:42 UTC"
+  },
+  {
+   "id": "20261212-143818-46",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/WhatsNew.lua",
+   "idea": "Tighten the three release-note lines of `notes[\"2.5.1\"]` so the 2.5.1 What's New card drops from 56 words to 38 words.",
+   "result": "drop",
+   "why": "its goal (ui-simple) was retired before the result was read",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 149,
+     "variant": 149
+    },
+    "words_total": {
+     "untouched": 30020,
+     "variant": 29984
+    }
+   },
+   "when": "2026-12-12 15:42 UTC"
+  },
+  {
+   "id": "20261212-143840-42",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Settings/Rows.lua",
+   "idea": "Shorten the \"What Wuber sends\" row sub-line (`SENDING.text`) from 57 words to 27 words while keeping the full details in its existing tooltip (`SENDING.tip`).",
+   "result": "drop",
+   "why": "its goal (ui-simple) was retired before the result was read",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 149,
+     "variant": 148
+    },
+    "words_total": {
+     "untouched": 30020,
+     "variant": 29982
+    }
+   },
+   "when": "2026-12-12 15:42 UTC"
+  },
+  {
+   "id": "20261212-155017-49",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Window.lua",
+   "idea": "Skip walking hidden pushed pages in `backButtons` for `UI.HeadHit` (and skip `backButtons` entirely when `UI.HeadPush` already found no pushed page visible), saving `GetChildren` and `IsVisible` calls",
+   "result": "promising",
+   "why": "calls_driver 517869.2 -> 512463.8 a minute; calls_rider 355132.4 -> 349677.5 a minute",
+   "scores": {
+    "calls_driver": {
+     "untouched": 517869.2,
+     "variant": 512463.8
+    },
+    "calls_rider": {
+     "untouched": 355132.4,
+     "variant": 349677.5
+    },
+    "msg_bytes": {
+     "untouched": 298.8,
+     "variant": 298.8
+    }
+   },
+   "when": "2026-12-12 15:57 UTC"
+  },
+  {
+   "id": "20261212-155020-54",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Draw.lua",
+   "idea": "Cache card frame level, anchor offset, height, visibility, and divider row/visibility on queue cards and their divider lines in `layCards` and `hideCards` to skip redundant `GetFrameLevel`, `SetFrameL",
+   "result": "reject",
+   "why": "check.lua failed: FAIL UI/Driver/Draw.lua:0 2024 lines (a module's cap is 2000)\ntest files: 1 H.* assignment(s) at file load (L6)\nlab: 47 files scanned\ncheck: 169 files, 169 modules, 1 failures, 11 warnings (--warn lists them)",
+   "scores": {},
+   "when": "2026-12-12 15:57 UTC"
+  },
+  {
+   "id": "20261212-155022-50",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Rows.lua",
+   "idea": "Cache each row child's last anchor arguments in layRow (for put and r.what) so unchanged layouts skip redundant ClearAllPoints and SetPoint calls.",
+   "result": "promising",
+   "why": "calls_driver 517869.2 -> 510135.6 a minute; calls_rider 355132.4 -> 351069.6 a minute",
+   "scores": {
+    "calls_driver": {
+     "untouched": 517869.2,
+     "variant": 510135.6
+    },
+    "calls_rider": {
+     "untouched": 355132.4,
+     "variant": 351069.6
+    },
+    "msg_bytes": {
+     "untouched": 298.8,
+     "variant": 298.8
+    }
+   },
+   "when": "2026-12-12 15:57 UTC"
+  },
+  {
+   "id": "20261212-155024-52",
+   "goal": "calls-and-messages",
+   "file": "Wuber/FX/Effects.lua",
+   "idea": "Track the shown state of each crown glint and mote texture in `crownExtra` so redundant `Show()` and `Hide()` calls are skipped on every animation tick.",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 517869.2 -> 515514.9, rider 355132.4 -> 355132.4)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 517869.2,
+     "variant": 515514.9
+    },
+    "calls_rider": {
+     "untouched": 355132.4,
+     "variant": 355132.4
+    },
+    "msg_bytes": {
+     "untouched": 298.8,
+     "variant": 298.8
+    }
+   },
+   "when": "2026-12-12 15:57 UTC"
+  },
+  {
+   "id": "20261212-155109-53",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Toasts.lua",
+   "idea": "Read UIParent's width, height and effective scale once per toastPlace or UI.ClearOfHud call and pass them down to phonePlace, blocks, UI.ChatBox and UI.HudBoxes, avoiding up to 9 redundant UIParent ga",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 517869.2 -> 517869.2, rider 355132.4 -> 355132.4)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 517869.2,
+     "variant": 517869.2
+    },
+    "calls_rider": {
+     "untouched": 355132.4,
+     "variant": 355132.4
+    },
+    "msg_bytes": {
+     "untouched": 298.8,
+     "variant": 298.8
+    }
+   },
+   "when": "2026-12-12 15:57 UTC"
+  },
+  {
+   "id": "20261212-155240-51",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Minimap.lua",
+   "idea": "Skip calling `schedulePlace` (and thus `placeMinimap`, `dodgeAngle`, `boxOf`, and the 0.6 s settle) inside `refreshMinimap` when the minimap button is already placed, `W.db.minimapAngle` has not chang",
+   "result": "promising",
+   "why": "calls_rider 355132.4 -> 349631.1 a minute",
+   "scores": {
+    "calls_driver": {
+     "untouched": 517869.2,
+     "variant": 513392.3
+    },
+    "calls_rider": {
+     "untouched": 355132.4,
+     "variant": 349631.1
+    },
+    "msg_bytes": {
+     "untouched": 298.8,
+     "variant": 298.8
+    }
+   },
+   "when": "2026-12-12 15:57 UTC"
   }
  ],
- "goal": "ui-simple",
+ "goal": "calls-and-messages",
  "past_goals": {
   "memory": {
    "tries": 13,
    "kept": 1
   },
-  "calls-and-messages": {
-   "tries": 77,
-   "kept": 6
-  },
   "desync": {
    "tries": 36,
+   "kept": 0
+  },
+  "ui-simple": {
+   "tries": 111,
    "kept": 0
   }
  },
  "exhausted": {
-  "calls-and-messages": {
-   "why": "every file of goal calls-and-messages is used up",
-   "tries": 77,
-   "kept": 1,
-   "when": "2026-12-10 12:50 UTC"
-  },
   "desync": {
    "why": "every file of goal desync is used up",
    "tries": 36,
