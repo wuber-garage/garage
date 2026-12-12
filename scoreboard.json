@@ -1,5 +1,5 @@
 {
- "tries": 95,
+ "tries": 103,
  "kept": 0,
  "history": [
   {
@@ -5921,6 +5921,112 @@
     }
    },
    "when": "2026-12-12 13:20 UTC"
+  },
+  {
+   "id": "20261212-132901-39",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Rider/WorldMap.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-12 13:29 UTC"
+  },
+  {
+   "id": "20261212-132912-36",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/WhatsNew.lua",
+   "idea": "Tighten the three release-note lines of `notes[\"2.6.0\"]` so the 2.6.0 What's New card drops from 58 words to 39 words, bringing `whatsnew_list_260/unfolded` under its 150-word budget.",
+   "result": "reject",
+   "why": "rules: a new player text that replaces none: 'New flat badges, titles and medals, plus a Trophy shelf on Trips showing how to '",
+   "scores": {},
+   "when": "2026-12-12 13:29 UTC"
+  },
+  {
+   "id": "20261212-132913-40",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Rider/ListBar.lua",
+   "idea": "Drop the \"Sort:\" prefix from the sort chip labels (`WORDS.sortPrice`, `WORDS.sortReady`, `WORDS.sortBest`) so they read \"Price\" (2 -> 1 word), \"Ready now\" (3 -> 2 words), and \"Best\" (2 -> 1 word), mat",
+   "result": "reject",
+   "why": "this change was tried before",
+   "scores": {},
+   "when": "2026-12-12 13:29 UTC"
+  },
+  {
+   "id": "20261212-132936-37",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Customers.lua",
+   "idea": "Shorten the Customers screen search box placeholder (its tooltip already explains \"Type part of a name.\") from \"Search by name\" (3 words) to \"Search\" (1 word).",
+   "result": "reject",
+   "why": "this change was tried before",
+   "scores": {},
+   "when": "2026-12-12 13:29 UTC"
+  },
+  {
+   "id": "20261212-132956-35",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Messages.lua",
+   "idea": "Hide the redundant list sub-line \"when they can't be invited\" (5 words -> 0 words) on the \"Already in a group\" row while keeping it in the row's tooltip and editor header, matching \"Thanks for the tip",
+   "result": "reject",
+   "why": "this change was tried before",
+   "scores": {},
+   "when": "2026-12-12 13:29 UTC"
+  },
+  {
+   "id": "20261212-132912-33",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Rider/Home.lua",
+   "idea": "Shorten the empty-state driver-recruitment sub-line above the \"Drive with Wuber\" and \"Tell a Warlock\" buttons from \"Wuber is looking for drivers. Got a Warlock, or a friend with one?\" (13 words) to \"H",
+   "result": "reject",
+   "why": "home_eats_mage/unfolded shows more words (60 -> 68)",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 149,
+     "variant": 149
+    },
+    "words_total": {
+     "untouched": 30020,
+     "variant": 29884
+    }
+   },
+   "when": "2026-12-12 14:08 UTC"
+  },
+  {
+   "id": "20261212-132926-38",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Rider/Confirm.lua",
+   "idea": "Drop the repeated destination name from the driver card's grey sub-line on Confirm since the headline directly above it already says \"Summon to <place>\" and the card's tooltip keeps it (\"Undercity \u00b7 C",
+   "result": "promising",
+   "why": "words 30020 -> 29999 (-21 on 17 screens)",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 149,
+     "variant": 149
+    },
+    "words_total": {
+     "untouched": 30020,
+     "variant": 29999
+    }
+   },
+   "when": "2026-12-12 14:08 UTC"
+  },
+  {
+   "id": "20261212-133038-34",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Earnings.lua",
+   "idea": "Remove the \"Hollow: riders asked while closed.\" caption on the heatmap card (5 words before, 0 after), since the card's existing tooltip already explains that outlined squares are hours when riders as",
+   "result": "reject",
+   "why": "own tests differ: {'passed': 226, 'failed': 2, 'pending': 0, 'skipped': 82}, untouched {'passed': 228, 'failed': 0, 'pending': 0, 'skipped': 82}",
+   "scores": {},
+   "when": "2026-12-12 14:08 UTC"
   }
  ],
  "goal": "ui-simple",
