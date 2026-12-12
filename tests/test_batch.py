@@ -253,3 +253,26 @@ def test_a_variant_pushed_by_the_old_loop_is_still_scored(tmp_path):
         "id": "old", "sha": "abc", "complete": branch == "variant/old", "keep": False, "why": "no"}
     assert g.d.one_try() == "reject"
     assert g.pushed == ["main"]  # nothing is pushed again, only the scoreboard
+
+
+def test_a_taken_variant_name_moves_to_the_next_free_number(tmp_path):
+    """12 Dec 2026: a re-gate pushed just before a stop was never counted, so its number came round again and the push
+    was refused (non-fast-forward). The name must move on instead."""
+    g = Garage(tmp_path, [])
+    remote = "old3\trefs/heads/variant/root-g3\nold4\trefs/heads/variant/root-g4\n"
+    g.d.must = lambda cmd, **kw: remote
+    state = {"bank": {"root": {"busy": "root-g3"}}}
+    g.d.save_state = lambda s: None
+    item = {"id": "root-g3", "sha": "new", "bank_root": "root"}
+    g.d.free_variant_id("org", state, item)
+    assert item["id"] == "root-g5"
+    assert state["bank"]["root"]["busy"] == "root-g5"
+
+
+def test_a_variant_name_holding_the_same_commit_is_kept(tmp_path):
+    g = Garage(tmp_path, [])
+    g.d.must = lambda cmd, **kw: "same\trefs/heads/variant/root-g3\n"
+    g.d.save_state = lambda s: None
+    item = {"id": "root-g3", "sha": "same", "bank_root": "root"}
+    g.d.free_variant_id("org", {"bank": {}}, item)
+    assert item["id"] == "root-g3"

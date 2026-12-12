@@ -936,11 +936,33 @@ class Driver(retest.Retester):
             raise Stop("no coding agent gave an answer")
         return None if pending["items"] else outcome
 
+    def free_variant_id(self, org, state, item):
+        """A branch name is never used twice: an attempt pushed just before a stop was never counted, so its number can
+        come round again. If variant/<id> already holds another commit, take the next free number instead."""
+        out = self.must(["git", "ls-remote", push_url(org), "refs/heads/variant/%s*" % item["id"].rstrip("0123456789")])
+        taken = {}
+        for line in out.splitlines():
+            if "\t" in line:
+                sha, ref = line.split("\t", 1)
+                taken[ref.strip()[len("refs/heads/variant/"):]] = sha
+        if taken.get(item["id"], item["sha"]) == item["sha"]:
+            return
+        stem, n = item["id"].rstrip("0123456789"), int(item["id"][len(item["id"].rstrip("0123456789")):] or 0)
+        while "%s%d" % (stem, n) in taken and taken["%s%d" % (stem, n)] != item["sha"]:
+            n += 1
+        old, item["id"] = item["id"], "%s%d" % (stem, n)
+        root = state.get("bank", {}).get(item.get("bank_root"))
+        if root and root.get("busy") == old:
+            root["busy"] = item["id"]
+        self.save_state(state)
+        self.log("variant/%s is already taken by another commit: using variant/%s" % (old, item["id"]))
+
     def measure_batch(self, org, goal, state):
         """Pushes every idea first (they are measured side by side), then reads the results."""
         items = state["pending"]["items"]
         for item in items:
             if not item.get("pushed"):
+                self.free_variant_id(org, state, item)
                 self.push(org, "%s:refs/heads/variant/%s" % (item["sha"], item["id"]))
                 item["pushed"] = True
                 self.save_state(state)
