@@ -1,0 +1,7 @@
+{
+ "id": "20261212-220930-93",
+ "goal": "calls-and-messages",
+ "file": "Wuber/FX/Effects.lua",
+ "idea": "Track the driver frame's shown state in `driverOn` so `onUpdate` skips redundant `driver:Show()` calls on every animation tick.",
+ "added_so_far": 0
+}
