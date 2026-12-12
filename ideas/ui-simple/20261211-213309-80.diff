@@ -9,7 +9,7 @@
  	f.watch:SetPoint("TOP", f.sub, "BOTTOM", 0, -12)
  	T.Box(f.watch.label, f.watch, { min = INNER, pad = 28, lines = 2 })
  	f.watch.icon = T.Icon(f.watch, "bell", 16, "glow", "OVERLAY"); f.watch.icon:SetPoint("LEFT", f.watch, "LEFT", 18, 0); f.watch.icon:Hide()
-@@ -987,7 +987,7 @@
+@@ -989,7 +989,7 @@
  	go.place, go.grey = selected, selGrey
  	if selGrey or not selected then
  		if type(UI.ArmPlaceRequest) == "function" then UI.ArmPlaceRequest(nil) end
@@ -18,7 +18,7 @@
  		go:SetHeight(math.max(46, (N(go.title:GetStringHeight()) or 16) + 20)); setShown(w.pay1, false); setShown(w.pay2, false)
  	else
  		local plan = type(W.Booking) == "table" and type(W.Booking.Plan) == "function" and call(W.Booking.Plan, selected, maxC) or nil
-@@ -1503,7 +1503,7 @@
+@@ -1505,7 +1505,7 @@
  			end
  			if watchPlace then
  				local on = isWatching(watchPlace)

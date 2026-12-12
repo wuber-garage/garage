@@ -1,6 +1,6 @@
 --- a/Wuber/UI/Settings/Rows.lua
 +++ b/Wuber/UI/Settings/Rows.lua
-@@ -832,7 +832,7 @@
+@@ -837,7 +837,7 @@
  	noteDesc = W.L["A short line riders read on your row. Empty: none."],
  	noteTip = W.L["A short line (32 letters at most) that rides on your regular beacon, so riders read it on your row and on the Confirm card before they ask you. Empty: nothing is added. Letters, digits and simple punctuation only; no links, no gold selling. Changing it sends no extra message: the next regular beacon carries it."],
  	notePlaceholder = W.L["No note"],
