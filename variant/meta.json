@@ -1,0 +1,7 @@
+{
+ "id": "20261212-101047-10",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Driver/Rows.lua",
+ "idea": "Shorten the waiting-for-summon row status text in `summonSays`, `D.Describe`, and `D.DescribeRaid` from \"has the summon window\" (4 words) to \"summon sent\" (2 words).",
+ "added_so_far": 0
+}
