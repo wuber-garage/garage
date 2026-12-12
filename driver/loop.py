@@ -1141,7 +1141,11 @@ class Driver(retest.Retester):
                     count_unkept(state, gmap[c["goal"]], c)
             self.queue_bank_files(state, e)
         # (a visible goal that lists tests to update) its banked ideas that failed tests are gated once more as they are
-        relist = {g["id"] for g in gmap.values() if moved.settings(g) is not None}
+        exact = {g["id"]: moved.exact_paths(g) for g in gmap.values() if moved.settings(g) is not None}
+
+        def relist(e):  # not where a recorded failure rejects under the new rule too (a gate test, a Lua error)
+            return e["goal"] in exact and not any(
+                f.get("line") and moved.hopeless(f, exact[e["goal"]]) for f in e.get("failures") or [])
         work = [w for w in ideas.candidates(bank, now_hash, relist) if w[1][0]["goal"] in gmap]
         if not work:
             self.save_state(state)

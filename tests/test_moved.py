@@ -523,6 +523,27 @@ def test_a_banked_idea_becomes_a_proposal_through_the_new_gate_without_asking_th
     assert "## Tests to update (1)" in (g.repo / "proposals" / "v1-g1.md").read_text(encoding="utf-8")
 
 
+def test_a_failure_no_text_can_explain_is_known_without_the_test_file():
+    exact = ("tests/buttons/",)
+    assert moved.hopeless({"test": "t", "line": "tests/buttons/b6_probes_test.lua:5: the label: expected a, got b"}, exact)
+    assert moved.hopeless({"test": "t", "line": "tests/a_test.lua:5: attempt to index a nil value"}, exact)
+    assert moved.hopeless({"test": "t", "line": "it did not say where"}) and moved.hopeless({"test": "t"})
+    assert not moved.hopeless({"test": "t", "line": "tests/a_test.lua:5: the title: expected a, got b"}, exact)
+    assert ideas.candidates({"v1": banked()}, None, lambda e: False)[0][0] == "repair"
+    assert ideas.candidates({"v1": banked()}, None, lambda e: e["goal"] == "memory")[0][0] == "regate"
+
+
+@pytest.mark.parametrize("line", ["tests/buttons/b6_probes_test.lua:5: the label: expected a, got b",
+                                  "tests/a_test.lua:5: attempt to call a nil value"])
+def test_a_banked_idea_that_would_reject_again_for_sure_is_not_gated_again(tmp_path, line):
+    g = visible_garage(tmp_path)
+    state = loop.fresh_state()
+    state["bank"] = {"v1": banked(failures=[{"test": "the label", "line": line}])}
+    g.d.save_state(state)
+    g.d.one_try()
+    assert len(g.prompts) == 1 and g.pushed[0] == "variant/v1-r1"  # its repair, as before
+
+
 def test_a_banked_idea_is_repaired_as_before_while_the_switch_is_off(tmp_path):
     g = visible_garage(tmp_path, on=False)
     state = loop.fresh_state()

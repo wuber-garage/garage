@@ -113,7 +113,8 @@ def make_entry(item, goal_id, kind, why, scores, failures=None, origin="new"):
 def candidates(bank, current_hash=None, relist=()):
     """[(what, [entries])] in the order to work them: what is regate, repair or stack. Never across goals: a stack takes
     ideas of one goal and one file. current_hash(goal, file) -> the hash of the file's text now (for staleness).
-    relist: the goals whose gate now lists tests to update: their ideas that failed tests are gated again once."""
+    relist: the goals whose gate now lists tests to update (goal ids, or a function of the entry): their ideas that
+    failed tests are gated again once."""
     out = []
     unders = {}
     for e in bank.values():
@@ -122,7 +123,7 @@ def candidates(bank, current_hash=None, relist=()):
         if current_hash and e.get("base_hash") and current_hash(e["goal"], e["file"]) != e["base_hash"]:
             continue  # the loop marks it stale
         if e["kind"] == "failed_tests":
-            if e["goal"] in relist and not e.get("relisted"):
+            if not e.get("relisted") and (relist(e) if callable(relist) else e["goal"] in relist):
                 out.append(("regate", [e]))
             elif not e["regated"] and not e["failures"] and e["origin"] == "new":
                 out.append(("regate", [e]))

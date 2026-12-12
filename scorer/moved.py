@@ -219,17 +219,22 @@ def _says(line):
     return (line or "").split(" | stack traceback:")[0].strip()[:300]
 
 
+def hopeless(failure, exact=()):
+    """True when no change of texts makes this failure a test to update: a Lua error or a run that did not finish, no
+    test file named in its line, or a test file that stays exact."""
+    line = failure.get("line", "") or ""
+    found = sites(line)
+    return bool(_BROKEN.search(line) or not found or (exact and any(p.startswith(tuple(exact)) for p, _ in found)))
+
+
 def explain(failure, texts, read=None, exact=(), ratchet_rules=()):
     """One test that fails only on the change -> its entry for the proposal's list, or None: a real failure.
     failure: {"test", "line"} as the gate records it; texts: change_texts(); read(path) -> the test file's text or
     None; exact: test paths (or folders) that never count; ratchet_rules: the goal's "ratchets"."""
     name, line = failure.get("test", ""), failure.get("line", "") or ""
-    found = sites(line)
-    if _BROKEN.search(line) or not found:
+    if hopeless(failure, exact):
         return None
-    if exact and any(p.startswith(tuple(exact)) for p, _ in found):
-        return None
-    site = test_site(line) or found[0]
+    site = test_site(line) or sites(line)[0]
     entry = {"test": name, "line": line, "file": site[0], "at": site[1], "says": _says(line), "was": "", "now": ""}
     for rule in ratchet_rules:
         m = re.search(rule["pattern"], line)
