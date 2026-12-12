@@ -1,0 +1,7 @@
+{
+ "id": "20261212-183027-s2",
+ "goal": "memory",
+ "file": "Wuber/Theme/Tokens.lua",
+ "idea": "stack of 20261210-031914-6 + 20261210-032833-12 + 20261210-032043-9: Avoid allocating temporary tables in `Box.leans` by passing `pcall` results directly via `select`, and replace per-instance `SetTex",
+ "added_so_far": 0
+}
