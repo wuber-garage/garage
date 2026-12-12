@@ -1,6 +1,6 @@
 --- a/Wuber/UI/Driver/Earnings.lua
 +++ b/Wuber/UI/Driver/Earnings.lua
-@@ -1385,7 +1385,7 @@
+@@ -1435,7 +1435,7 @@
  	local grid = D.HeatGrid(days, scope)
  	hm.grid = grid
  	hm.title:SetText(W.Lf("Best hours, last %s days", days))
