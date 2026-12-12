@@ -1,5 +1,5 @@
 {
- "tries": 87,
+ "tries": 95,
  "kept": 0,
  "history": [
   {
@@ -5792,6 +5792,112 @@
     }
    },
    "when": "2026-12-12 12:06 UTC"
+  },
+  {
+   "id": "20261212-121525-30",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Rider/ListBar.lua",
+   "idea": "Shorten the \"Seen earlier today\" block heading (`sb.heading`) from \"Seen earlier today\" (3 words) to \"Seen today\" (2 words).",
+   "result": "reject",
+   "why": "this change was tried before",
+   "scores": {},
+   "when": "2026-12-12 12:15 UTC"
+  },
+  {
+   "id": "20261212-121526-29",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Rider/WorldMap.lua",
+   "idea": "Shorten the Horde map legend label for dashed crossings from \"Boat or zeppelin\" (3 words) to \"Zeppelin\" (1 word) to match the one-word Alliance label \"Boat\" and the other legend items.",
+   "result": "reject",
+   "why": "this change was tried before",
+   "scores": {},
+   "when": "2026-12-12 12:15 UTC"
+  },
+  {
+   "id": "20261212-121531-25",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Messages.lua",
+   "idea": "Hide the redundant list sub-line \"to a blocked player who asks\" (6 words -> 0 words) on the \"Blocked\" row while keeping it in the row's tooltip and editor header, matching \"Thanks for the tip\" and \"Pa",
+   "result": "reject",
+   "why": "this change was tried before",
+   "scores": {},
+   "when": "2026-12-12 12:15 UTC"
+  },
+  {
+   "id": "20261212-121535-26",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/WhatsNew.lua",
+   "idea": "Tighten the three release-note lines of `notes[\"2.5.3\"]` so the 2.5.3 What's New card drops from 62 words to 41 words, bringing `whatsnew_list_253/unfolded` under its 150-word budget.",
+   "result": "reject",
+   "why": "rules: a new player text that replaces none: 'Clickers tab: Warlocks press \\\\\"I need clickers\\\\\", others press \\\\\"I can click\\\\\" t'",
+   "scores": {},
+   "when": "2026-12-12 12:15 UTC"
+  },
+  {
+   "id": "20261212-121547-27",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Customers.lua",
+   "idea": "Drop the leading \"last\" from the date in customer list row subtitles on the Customers screen (the row's tooltip and detail pane still show \"last %s\" via factsText): \"last %s\" -> \"%s\" (e.g. \"last 17 No",
+   "result": "reject",
+   "why": "this change was tried before",
+   "scores": {},
+   "when": "2026-12-12 12:15 UTC"
+  },
+  {
+   "id": "20261212-121552-32",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Settings/Rows.lua",
+   "idea": "Shorten the \"What riders see about you\" row sub-line (`LISTWORDS.seenText`) from 209 words to 16 words (\"While open: your name, place, price, status, stats, badge and note. While closed: nothing is se",
+   "result": "reject",
+   "why": "rules: a new player text that replaces none: 'While open: your name, place, price, status, stats, badge and note. While closed'",
+   "scores": {},
+   "when": "2026-12-12 12:15 UTC"
+  },
+  {
+   "id": "20261212-121540-31",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Rows.lua",
+   "idea": "Shorten the returning-rider chip in `paintAgain` from `\"%s ride with you\"` (4 words) to `\"%s ride\"` (2 words).",
+   "result": "promising",
+   "why": "words 30020 -> 29698 (-322 on 85 screens); over budget 149 -> 148",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 149,
+     "variant": 148
+    },
+    "words_total": {
+     "untouched": 30020,
+     "variant": 29698
+    }
+   },
+   "when": "2026-12-12 12:50 UTC"
+  },
+  {
+   "id": "20261212-121558-28",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Rider/Confirm.lua",
+   "idea": "Shorten the portal-click line in the \"About this driver\" card from \"Their crew clicks the portal\" (5 words) / \"Bring friends to click the portal\" (6 words) to \"Crew clicks portal\" (3 words) / \"Bring f",
+   "result": "promising",
+   "why": "words 30020 -> 29996 (-24 on 12 screens)",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 149,
+     "variant": 149
+    },
+    "words_total": {
+     "untouched": 30020,
+     "variant": 29996
+    }
+   },
+   "when": "2026-12-12 12:50 UTC"
   }
  ],
  "goal": "ui-simple",
