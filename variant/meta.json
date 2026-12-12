@@ -1,0 +1,8 @@
+{
+ "id": "20261211-213309-80-vcfd4318-1",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Rider/Home.lua",
+ "idea": "Shorten the empty-state and Where-to watch button from \"Tell me when a driver opens\" (6 words) to \"Notify me\" (2 words), and its active state from \"We'll tell you when one's online\" (6 words) to \"We'l",
+ "added_so_far": 0,
+ "retest": true
+}
