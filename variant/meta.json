@@ -1,0 +1,7 @@
+{
+ "id": "20261212-143840-42",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Settings/Rows.lua",
+ "idea": "Shorten the \"What Wuber sends\" row sub-line (`SENDING.text`) from 57 words to 27 words while keeping the full details in its existing tooltip (`SENDING.tip`).",
+ "added_so_far": 0
+}
