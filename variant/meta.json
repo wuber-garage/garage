@@ -1,0 +1,8 @@
+{
+ "id": "20261210-051034-43-vcfd4318-1",
+ "goal": "calls-and-messages",
+ "file": "Wuber/FX/Effects.lua",
+ "idea": "Remove redundant ClearAllPoints calls before SetPoint(\"CENTER\", ...) on the crown glint and mote textures in crownExtra since those textures are only ever anchored at CENTER.",
+ "added_so_far": 0,
+ "retest": true
+}
