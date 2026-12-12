@@ -1,0 +1,8 @@
+{
+ "id": "20261210-063052-60-vcfd4318-1",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Rows.lua",
+ "idea": "Cache per-widget text, RGB colours, and chip/badge visibility on row child widgets in paintDisc, paintGetApp, paintStation, paintAgain, D.PaintRow, and D.PaintRaidRow to skip redundant SetVertexColor,",
+ "added_so_far": 0,
+ "retest": true
+}
