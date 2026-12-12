@@ -1,9 +1,10 @@
 # Scoreboard
 
-Goal calls-and-messages: 83 tries, 6 kept. Goal memory before it: 13 tries, 1 kept. Goal desync before it: 36 tries, 0 kept. Goal ui-simple before it: 111 tries, 0 kept.
+Goal calls-and-messages: 83 tries, 7 kept. Goal memory before it: 13 tries, 1 kept. Goal desync before it: 36 tries, 0 kept. Goal ui-simple before it: 111 tries, 0 kept.
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-12 16:16 UTC | calls-and-messages | Wuber/UI/Driver/Rows.lua | kept | calls_driver 517869.2, 510135.6; calls_rider 355132.4, 351069.6; msg_bytes 298.8, 298.8 | Cache each row child's last anchor arguments in layRow (for put and r.what) so unchanged layouts skip redundant ClearAllPoints and SetPoint calls. | calls_driver 517869.2 -> 510135.6 a minute; calls_rider 355132.4 -> 351069.6 a minute |
 | 2026-12-12 15:57 UTC | calls-and-messages | Wuber/UI/Minimap.lua | promising | calls_driver 517869.2, 513392.3; calls_rider 355132.4, 349631.1; msg_bytes 298.8, 298.8 | Skip calling `schedulePlace` (and thus `placeMinimap`, `dodgeAngle`, `boxOf`, and the 0.6 s settle) inside `refreshMinimap` when the minimap button is already p | calls_rider 355132.4 -> 349631.1 a minute |
 | 2026-12-12 15:57 UTC | calls-and-messages | Wuber/UI/Toasts.lua | rejected | calls_driver 517869.2, 517869.2; calls_rider 355132.4, 355132.4; msg_bytes 298.8, 298.8 | Read UIParent's width, height and effective scale once per toastPlace or UI.ClearOfHud call and pass them down to phonePlace, blocks, UI.ChatBox and UI.HudBoxes | no session's calls lower by 1% and message bytes not lower by 5% (driver 517869.2 -> 517869.2, rider 355132.4 -> 355132.4) |
 | 2026-12-12 15:57 UTC | calls-and-messages | Wuber/FX/Effects.lua | rejected | calls_driver 517869.2, 515514.9; calls_rider 355132.4, 355132.4; msg_bytes 298.8, 298.8 | Track the shown state of each crown glint and mote texture in `crownExtra` so redundant `Show()` and `Hide()` calls are skipped on every animation tick. | no session's calls lower by 1% and message bytes not lower by 5% (driver 517869.2 -> 515514.9, rider 355132.4 -> 355132.4) |
