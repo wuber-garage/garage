@@ -1,9 +1,10 @@
 # Scoreboard
 
-Goal calls-and-messages: 116 tries, 12 kept. Goal memory before it: 13 tries, 2 kept. Goal desync before it: 36 tries, 1 kept. Goal ui-simple before it: 111 tries, 0 kept.
+Goal calls-and-messages: 116 tries, 13 kept. Goal memory before it: 13 tries, 2 kept. Goal desync before it: 36 tries, 1 kept. Goal ui-simple before it: 111 tries, 0 kept.
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-12 21:55 UTC | calls-and-messages | Wuber/UI/Window.lua | kept | calls_driver 512463.8, 504120.0; calls_rider 349677.5, 348961.2; msg_bytes 298.8, 298.8 | Cache `ui.win`'s wide state and the three header buttons' widths and shown states in `UI.HeadRoom`, invalidating them via `SetWidth`/`SetSize`/`Show`/`Hide`/`Se | calls_driver 512463.8 -> 504120 a minute |
 | 2026-12-12 21:42 UTC | calls-and-messages | Wuber/UI/Window.lua | rejected | calls_driver 512463.8, 512354.6; calls_rider 349677.5, 349567.3; msg_bytes 298.8, 298.8 | Memoize `UI.HeadRoom`'s wide flag and current button width for the duration of a single `UI.RefreshNow()` pass (invalidating on `UI.HeadLayout`, `notePage`, `ap | no session's calls lower by 1% and message bytes not lower by 5% (driver 512463.8 -> 512354.6, rider 349677.5 -> 349567.3) |
 | 2026-12-12 21:42 UTC | calls-and-messages | Wuber/FX/Effects.lua | rejected | calls_driver 517869.2, 515514.9; calls_rider 355132.4, 355132.4; msg_bytes 298.8, 298.8 | Track the shown state of a crown's glint and mote textures on the crown book so `crownExtra` skips redundant `Show()` and `Hide()` calls on every animation step | no session's calls lower by 1% and message bytes not lower by 5% (driver 517869.2 -> 515514.9, rider 355132.4 -> 355132.4) |
 | 2026-12-12 21:37 UTC | calls-and-messages | Wuber/UI/Minimap.lua | rejected |  | none | none: the helper found nothing to change |

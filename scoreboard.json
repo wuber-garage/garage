@@ -1,6 +1,6 @@
 {
  "tries": 116,
- "kept": 12,
+ "kept": 13,
  "history": [
   {
    "id": "20261210-014646-1",
@@ -7536,6 +7536,29 @@
     }
    },
    "when": "2026-12-12 21:42 UTC"
+  },
+  {
+   "id": "20261212-203248-67",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Window.lua",
+   "idea": "Cache `ui.win`'s wide state and the three header buttons' widths and shown states in `UI.HeadRoom`, invalidating them via `SetWidth`/`SetSize`/`Show`/`Hide`/`SetShown` wrappers so repeated `UI.HeadRoo",
+   "result": "keep",
+   "why": "calls_driver 512463.8 -> 504120 a minute",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512463.8,
+     "variant": 504120.0
+    },
+    "calls_rider": {
+     "untouched": 349677.5,
+     "variant": 348961.2
+    },
+    "msg_bytes": {
+     "untouched": 298.8,
+     "variant": 298.8
+    }
+   },
+   "when": "2026-12-12 21:55 UTC"
   }
  ],
  "goal": "calls-and-messages",

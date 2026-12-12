@@ -320,23 +320,53 @@ function UI.HeadAbove(on, who)
 	end
 end
 
+local headWin, headWinGW, headWide
+local headBtn = {} -- fixed size: at most 3 slots (indices 1..3, enforced by loop bound)
+local function watchHead(f, onSize, onShow)
+	if type(f) ~= "table" or f.wuberHeadWatch then return end
+	f.wuberHeadWatch = true
+	local function wrap(m, fn)
+		local orig = f[m]
+		if type(orig) == "function" then f[m] = function(self, ...) fn() return orig(self, ...) end end
+	end
+	if onSize then wrap("SetWidth", onSize) wrap("SetSize", onSize) end
+	if onShow then wrap("Show", onShow) wrap("Hide", onShow) wrap("SetShown", onShow) end
+end
+
 -- The width the header buttons take at the right (see the top of this file).
 function UI.HeadRoom(where)
-	if not ui.win then return 0 end
-	local wide = (N(ui.win:GetWidth()) or WIN_W) > WIN_W + 1
-	if where == "side" then
-		if not wide then return 0 end
-	elseif where ~= "most" and where ~= "plain" and where ~= "x" and wide then
-		return 0
+	local win = ui.win
+	if not win then return 0 end
+	if where ~= "most" and where ~= "plain" and where ~= "x" then
+		if win ~= headWin or win.GetWidth ~= headWinGW then
+			headWin, headWinGW, headWide = win, win.GetWidth, nil
+			watchHead(win, function() headWide = nil end)
+		end
+		if headWide == nil then headWide = (N(win:GetWidth()) or WIN_W) > WIN_W + 1 end
+		if where == "side" then if not headWide then return 0 end
+		elseif headWide then return 0 end
 	end
 	local w, n = HEAD.edge, 0
 	for i = 1, (where == "x" and 1 or where == "plain" and 2 or 3) do
-		local b = headButtons()[i]
-		if b and (where == "most" or where == "plain" or b:IsShown() or i == 1) then
-			local bw = N(b:GetWidth()) or HEAD.btn
-			if where == "most" and i == 3 then bw = math.max(bw, HEAD.foldW) end
-			w = w + bw + (n > 0 and HEAD.gap or 0)
-			n = n + 1
+		local b
+		if i == 1 then b = ui.close elseif i == 2 then b = ui.gear else b = ui.phone and ui.phone.fold end
+		if b then
+			local slot = headBtn[i]
+			if not slot then slot = {} headBtn[i] = slot end
+			if slot.f ~= b or slot.gw ~= b.GetWidth or slot.is ~= b.IsShown then
+				slot.f, slot.gw, slot.is, slot.w, slot.s = b, b.GetWidth, b.IsShown, nil, nil
+				watchHead(b, function() slot.w = nil end, i > 1 and function() slot.s = nil end or nil)
+			end
+			local show = i == 1 or where == "most" or where == "plain"
+			if not show then
+				if slot.s == nil then slot.s = b:IsShown() and true or false end
+				show = slot.s
+			end
+			if show then
+				if slot.w == nil then slot.w = N(b:GetWidth()) or HEAD.btn end
+				local bw = (where == "most" and i == 3) and math.max(slot.w, HEAD.foldW) or slot.w
+				w, n = w + bw + (n > 0 and HEAD.gap or 0), n + 1
+			end
 		end
 	end
 	return w
