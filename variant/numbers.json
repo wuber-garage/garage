@@ -1,0 +1,1 @@
+{"keep": true, "why": "bad sessions 2 -> 0 (3.4 -> 0 per 1,000)", "scores": {"bad_per_1000": {"untouched": 3.4, "variant": 0.0}, "bad_sessions": {"untouched": 2, "variant": 0}}}
