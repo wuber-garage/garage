@@ -1,0 +1,7 @@
+{
+ "id": "20261212-213615-87",
+ "goal": "calls-and-messages",
+ "file": "Wuber/FX/Effects.lua",
+ "idea": "Track the shown state of a crown's glint and mote textures on the crown book so `crownExtra` skips redundant `Show()` and `Hide()` calls on every animation step.",
+ "added_so_far": 0
+}
