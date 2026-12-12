@@ -1,0 +1,7 @@
+{
+ "id": "20261212-200933-66",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Draw.lua",
+ "idea": "Cache the rendered open-header state on `card` in `D.PaintOpenHeader` and its anchor offset in `drawOpenHeader` so unchanged refreshes skip redundant `SetWidth`, `SetFont`, `ClearAllPoints`, `SetPoint",
+ "added_so_far": 0
+}
