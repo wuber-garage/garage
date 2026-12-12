@@ -1,0 +1,8 @@
+{
+ "id": "20261211-135406-37-vcfd4318-1",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Driver/Customers.lua",
+ "idea": "Shorten the note privacy caption on the Note sheet and unfolded Customers side pane (keeping the full wording in the note box's tooltip): \"Only you and your own windows see notes. Never the rider.\" ->",
+ "added_so_far": 0,
+ "retest": true
+}
