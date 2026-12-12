@@ -1,0 +1,7 @@
+{
+ "id": "20261212-143911-45",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Driver/Messages.lua",
+ "idea": "Shorten the three auto-send switch sub-lines in AUTO_WORDS by dropping the repeated \"Wuber whispers it ... without your click\" phrasing already implied by each switch's title (greet: 14 -> 5 words, pa",
+ "added_so_far": 0
+}
