@@ -1,6 +1,6 @@
 --- a/Wuber/UI/Rider/Home.lua
 +++ b/Wuber/UI/Rider/Home.lua
-@@ -1221,7 +1221,7 @@
+@@ -1223,7 +1223,7 @@
  		setShown(s.back, showBack)
  		s.hintOn = (not hasOM) and ui.openMapHintOn == true and not (W.db and W.db.openMapHint) -- (design 2) the last row of the list: UI.LayoutCards shows it
  		local f = ui.filter

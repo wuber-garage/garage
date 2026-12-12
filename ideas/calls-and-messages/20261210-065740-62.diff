@@ -1,6 +1,6 @@
 --- a/Wuber/Drive/Core.lua
 +++ b/Wuber/Drive/Core.lua
-@@ -780,11 +780,12 @@
+@@ -782,11 +782,12 @@
  	if type(info) ~= "function" then return false end
  	local ok, found = pcall(info, name)
  	if not ok then return false end
@@ -14,7 +14,7 @@
  end
  
  -- Spellbook just after login (LRN-08): the game may not have loaded it for a few seconds, and an
-@@ -808,21 +809,21 @@
+@@ -810,21 +811,21 @@
  -- The summoning spell's name for /cast, whether this Warlock knows it, and (when not) whether
  -- that "no" is too early to trust.
  function DR.Ritual()
