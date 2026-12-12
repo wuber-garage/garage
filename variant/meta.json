@@ -1,0 +1,7 @@
+{
+ "id": "20261212-155022-50",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Rows.lua",
+ "idea": "Cache each row child's last anchor arguments in layRow (for put and r.what) so unchanged layouts skip redundant ClearAllPoints and SetPoint calls.",
+ "added_so_far": 0
+}
