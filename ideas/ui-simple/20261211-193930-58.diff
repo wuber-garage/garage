@@ -1,6 +1,6 @@
 --- a/Wuber/UI/Driver/Earnings.lua
 +++ b/Wuber/UI/Driver/Earnings.lua
-@@ -1314,7 +1314,7 @@
+@@ -1364,7 +1364,7 @@
  	local e = cell and hm.grid and hm.grid[cell.wday] and hm.grid[cell.wday][cell.hour]
  	local text, bits
  	if not cell then
