@@ -1,0 +1,7 @@
+{
+ "id": "20261212-111540-21",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Driver/Rows.lua",
+ "idea": "Shorten the joined-rider status text in `D.Describe` from `\"ready to summon\"` (3 words) to `\"ready\"` (1 word).",
+ "added_so_far": 0
+}
