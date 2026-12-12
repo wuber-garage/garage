@@ -1,0 +1,7 @@
+{
+ "id": "20261212-083955-6",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Rider/Confirm.lua",
+ "idea": "Drop the repeated driver name from the ride-count chip and the \"About this driver\" ride-count line on Confirm since both sit inside or directly under that driver's card (\"10th ride with Mia\", 4 words ",
+ "added_so_far": 0
+}
