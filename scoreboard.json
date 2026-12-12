@@ -7889,6 +7889,29 @@
    "why": "this change was tried before",
    "scores": {},
    "when": "2026-12-12 23:23 UTC"
+  },
+  {
+   "id": "20261211-125847-32-g1",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Rider/Home.lua",
+   "idea": "Shorten the driver-list count next to the \"Drivers online\" heading from \"%d open \u00b7 %d online\" (4 words) to \"%d/%d open\" (2 words).",
+   "result": "reject",
+   "why": "suite part 8: 204 passed, 2 failed; untouched 206 passed, 0 failed",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 149,
+     "variant": 148
+    },
+    "words_total": {
+     "untouched": 30020,
+     "variant": 29918
+    }
+   },
+   "when": "2026-12-12 23:51 UTC"
   }
  ],
  "goal": "calls-and-messages",
