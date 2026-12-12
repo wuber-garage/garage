@@ -1,0 +1,11 @@
+--- a/Wuber/UI/Driver/Messages.lua
++++ b/Wuber/UI/Driver/Messages.lua
+@@ -37,7 +37,7 @@
+ local MESSAGES = W.LWords(function() return {
+ 	greet = { W.L["Greeting"], W.L["when you start their summon"] },
+ 	price = { W.L["Price"], W.L["when someone asks what it costs"], list = W.L["when someone asks"] },
+-	offer = { W.L["Offer"], W.L["to a buyer in public chat, with the invite"], list = W.L["to a buyer in public chat"] },
++	offer = { W.L["Offer"], W.L["to a buyer in public chat, with the invite"], list = W.L["public chat"] },
+ 	pay = { W.L["Welcome, please pay"], W.L["when they land"] },
+ 	thanks = { W.L["Thanks"], W.L["when they have paid"] },
+ 	tip = { W.L["Thanks for the tip"], W.L["when they pay more than your price"], list = "" },

@@ -5374,6 +5374,29 @@
     }
    },
    "when": "2026-12-12 09:18 UTC"
+  },
+  {
+   "id": "20261212-083907-3",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Messages.lua",
+   "idea": "Shorten the \"Offer\" row's list sub-line from \"to a buyer in public chat\" (6 words) to \"public chat\" (2 words), keeping the full \"to a buyer in public chat, with the invite\" wording in its tooltip and ",
+   "result": "reject",
+   "why": "suite part 17: 206 passed, 1 failed; untouched 207 passed, 0 failed",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 149,
+     "variant": 148
+    },
+    "words_total": {
+     "untouched": 30020,
+     "variant": 29992
+    }
+   },
+   "when": "2026-12-12 09:33 UTC"
   }
  ],
  "goal": "ui-simple",
