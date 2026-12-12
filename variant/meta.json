@@ -1,0 +1,8 @@
+{
+ "id": "20261210-122835-94-vcfd4318-1",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Core/Runtime.lua",
+ "idea": "Coalesce W.After calls that share a delay within the same dispatch into one C_Timer.After call and share the per-dispatch cache across the batched callbacks, saving C_Timer.After, InCombatLockdown, Is",
+ "added_so_far": 0,
+ "retest": true
+}
