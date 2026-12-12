@@ -1,0 +1,8 @@
+{
+ "id": "20261211-193903-64-vcfd4318-1",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Rider/ListBar.lua",
+ "idea": "Shorten the \"Free only\" filter chip (`WORDS.free`) and its matching tooltip references (`WORDS.freeTipTitle`, `WORDS.showTipBody`) from \"Free only\" (2 words) to \"Open\" (1 word) and \"Turn Free only off",
+ "added_so_far": 0,
+ "retest": true
+}
