@@ -1,0 +1,7 @@
+{
+ "id": "20261212-132926-38",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Rider/Confirm.lua",
+ "idea": "Drop the repeated destination name from the driver card's grey sub-line on Confirm since the headline directly above it already says \"Summon to <place>\" and the card's tooltip keeps it (\"Undercity \u00b7 C",
+ "added_so_far": 0
+}
