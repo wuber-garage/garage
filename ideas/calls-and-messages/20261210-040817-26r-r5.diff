@@ -1,0 +1,58 @@
+--- a/Wuber/Drive/Core.lua
++++ b/Wuber/Drive/Core.lua
+@@ -407,13 +407,18 @@
+ -- Changed: redraws coalesced
+ ---------------------------------------------------------------------------
+ 
++local classReady, classCache, classFn, classKey, classSecretFn = false, nil, nil, nil, nil
++
+ local dirty = false
+ function DR.Changed()
++	classCache = nil
+ 	if dirty then return end
+ 	dirty = true
+ 	W.After(0.05, function()
+ 		dirty = false
++		classReady, classCache = true, nil
+ 		W.Fire("DRIVE")
++		classCache = nil
+ 	end)
+ end
+ 
+@@ -450,8 +455,15 @@
+ 
+ function DR.Class()
+ 	if type(UnitClass) ~= "function" then return nil end
++	if classReady and classCache ~= nil and UnitClass == classFn and W.myKey == classKey and issecretvalue == classSecretFn then
++		return classCache
++	end
+ 	local ok, _, file = pcall(UnitClass, "player")
+-	return ok and str(file) or nil
++	local res = ok and str(file) or nil
++	if classReady and res ~= nil then
++		classCache, classFn, classKey, classSecretFn = res, UnitClass, W.myKey, issecretvalue
++	end
++	return res
+ end
+ 
+ function DR.IsWarlock() return DR.Class() == "WARLOCK" end
+@@ -1419,6 +1431,7 @@
+ DR.on = false
+ 
+ W.OnLogin(function()
++	classReady, classCache, classFn, classKey, classSecretFn = false, nil, nil, nil, nil
+ 	DR.InitDB()
+ 	rrLock = rrDriving()
+ 	DR.char()
+@@ -1431,6 +1444,10 @@
+ 	restore() -- (r28 AUD-49) before the roster is read, so the saved riders are riders again
+ 	if DR.SyncRoster then DR.SyncRoster() end
+ 	if W.InGroup() and DR.Hello then DR.Hello(true) end
+-	W.Every(1, function() if DR.Tick then DR.Tick() end end)
++	W.Every(1, function()
++		classReady, classCache = true, nil
++		if DR.Tick then DR.Tick() end
++		classCache = nil
++	end)
+ 	DR.Changed()
+ end)
