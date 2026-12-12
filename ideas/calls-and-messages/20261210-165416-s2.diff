@@ -120,7 +120,7 @@
  		self.max = math.max(0, h - view)
  		if self.target > self.max then self:ScrollTo(self.max, true) end
  		pcall(fd.Update, fd)
-@@ -1587,23 +1597,48 @@
+@@ -1601,23 +1611,48 @@
  	end
  	f.label = T.Text(f, opts.size or "sub", litText(fill0, opts.text or "white"), "LEFT", opts.weight or "medium")
  	f.label:SetPoint("LEFT", f, "LEFT", lead, 0)

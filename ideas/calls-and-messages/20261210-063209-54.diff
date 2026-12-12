@@ -1,6 +1,6 @@
 --- a/Wuber/Theme/Forms.lua
 +++ b/Wuber/Theme/Forms.lua
-@@ -1587,23 +1587,52 @@
+@@ -1601,23 +1601,52 @@
  	end
  	f.label = T.Text(f, opts.size or "sub", litText(fill0, opts.text or "white"), "LEFT", opts.weight or "medium")
  	f.label:SetPoint("LEFT", f, "LEFT", lead, 0)
