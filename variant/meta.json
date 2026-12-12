@@ -1,0 +1,7 @@
+{
+ "id": "20261212-111602-18",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Rider/Confirm.lua",
+ "idea": "Shorten the Confirm payment sub-line from \"Trade %s after you arrive\" (5 words) / \"Pay by trade after you arrive\" (6 words) to \"Trade %s on arrival\" (4 words) / \"Trade on arrival\" (3 words), keeping t",
+ "added_so_far": 0
+}
