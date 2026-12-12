@@ -1,5 +1,5 @@
 {
- "tries": 119,
+ "tries": 122,
  "kept": 13,
  "history": [
   {
@@ -7602,6 +7602,62 @@
     }
    },
    "when": "2026-12-12 22:06 UTC"
+  },
+  {
+   "id": "20261212-221114-92",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Minimap.lua",
+   "idea": "Lazily query `GetRight`, `GetTop`, `GetLeft`, and `GetBottom` on visible drive buttons inside `dodgeAngle` only as needed for each axis overlap check, skipping the unused edge getters whenever a drive",
+   "result": "reject",
+   "why": "rules: banned word in an added line: _G",
+   "scores": {},
+   "when": "2026-12-12 22:11 UTC"
+  },
+  {
+   "id": "20261212-220930-93",
+   "goal": "calls-and-messages",
+   "file": "Wuber/FX/Effects.lua",
+   "idea": "Track the driver frame's shown state in `driverOn` so `onUpdate` skips redundant `driver:Show()` calls on every animation tick.",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 517869.2 -> 517269.1, rider 355132.4 -> 355132.4)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 517869.2,
+     "variant": 517269.1
+    },
+    "calls_rider": {
+     "untouched": 355132.4,
+     "variant": 355132.4
+    },
+    "msg_bytes": {
+     "untouched": 298.8,
+     "variant": 298.8
+    }
+   },
+   "when": "2026-12-12 22:15 UTC"
+  },
+  {
+   "id": "20261212-221042-91",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Window.lua",
+   "idea": "Cache the shown state of `ui.win` and the header buttons (`ui.close`, `ui.gear`, fold), invalidating via `Show`/`Hide`/`SetShown` wrappers and `ui.win`'s `OnShow`/`OnHide` scripts, to eliminate repeat",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 504120 -> 503716.4, rider 348961.2 -> 348404.7)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 504120.0,
+     "variant": 503716.4
+    },
+    "calls_rider": {
+     "untouched": 348961.2,
+     "variant": 348404.7
+    },
+    "msg_bytes": {
+     "untouched": 298.8,
+     "variant": 298.8
+    }
+   },
+   "when": "2026-12-12 22:15 UTC"
   }
  ],
  "goal": "calls-and-messages",

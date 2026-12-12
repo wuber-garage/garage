@@ -1,0 +1,18 @@
+--- a/Wuber/FX/Effects.lua
++++ b/Wuber/FX/Effects.lua
+@@ -252,9 +252,14 @@
+ local acc = 0
+ local stepList = {} -- the flipbooks to step this frame (a copy of `live`, reused)
+ 
++local driverShown = false
++
+ local function driverOn()
+ 	if not driver then return end
+-	if liveCount > 0 or next(playing) then driver:Show() else driver:Hide() end
++	local want = liveCount > 0 or next(playing) ~= nil
++	if want == driverShown then return end
++	if want then driver:Show() else driver:Hide() end
++	driverShown = want
+ end
+ 
+ local stepBook, applyFrame, updateEffect, releaseEffect, loadSprites

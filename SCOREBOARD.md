@@ -1,9 +1,12 @@
 # Scoreboard
 
-Goal calls-and-messages: 119 tries, 13 kept. Goal memory before it: 13 tries, 2 kept. Goal desync before it: 36 tries, 1 kept. Goal ui-simple before it: 111 tries, 0 kept.
+Goal calls-and-messages: 122 tries, 13 kept. Goal memory before it: 13 tries, 2 kept. Goal desync before it: 36 tries, 1 kept. Goal ui-simple before it: 111 tries, 0 kept.
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-12 22:15 UTC | calls-and-messages | Wuber/UI/Window.lua | rejected | calls_driver 504120.0, 503716.4; calls_rider 348961.2, 348404.7; msg_bytes 298.8, 298.8 | Cache the shown state of `ui.win` and the header buttons (`ui.close`, `ui.gear`, fold), invalidating via `Show`/`Hide`/`SetShown` wrappers and `ui.win`'s `OnSho | no session's calls lower by 1% and message bytes not lower by 5% (driver 504120 -> 503716.4, rider 348961.2 -> 348404.7) |
+| 2026-12-12 22:15 UTC | calls-and-messages | Wuber/FX/Effects.lua | rejected | calls_driver 517869.2, 517269.1; calls_rider 355132.4, 355132.4; msg_bytes 298.8, 298.8 | Track the driver frame's shown state in `driverOn` so `onUpdate` skips redundant `driver:Show()` calls on every animation tick. | no session's calls lower by 1% and message bytes not lower by 5% (driver 517869.2 -> 517269.1, rider 355132.4 -> 355132.4) |
+| 2026-12-12 22:11 UTC | calls-and-messages | Wuber/UI/Minimap.lua | rejected |  | Lazily query `GetRight`, `GetTop`, `GetLeft`, and `GetBottom` on visible drive buttons inside `dodgeAngle` only as needed for each axis overlap check, skipping  | rules: banned word in an added line: _G |
 | 2026-12-12 22:06 UTC | calls-and-messages | Wuber/FX/Effects.lua | rejected | calls_driver 517869.2, 515907.9; calls_rider 355132.4, 355132.4; msg_bytes 298.8, 298.8 | Drop redundant `ClearAllPoints()` calls before single-anchor `SetPoint("CENTER", ...)` on crown motes and glint in `crownExtra`, and skip `book.glint:SetPoint(. | no session's calls lower by 1% and message bytes not lower by 5% (driver 517869.2 -> 515907.9, rider 355132.4 -> 355132.4) |
 | 2026-12-12 22:03 UTC | calls-and-messages | Wuber/UI/Window.lua | rejected |  | Skip redundant `UI.HeadPush` (and its `UI.HeadHit`/`cutOff` geometry and ancestor-clipping calls) in `UI.RefreshNow` when no pushed page, header control, header | rules: 70 added lines on this file over the run, at most 60 |
 | 2026-12-12 22:03 UTC | calls-and-messages | Wuber/UI/Minimap.lua | rejected |  | Check `WuberDriveButton` and `WuberDriveMini` visibility before querying `UIParent` and `Minimap` geometry in `dodgeAngle` (skipping those 5 getters when neithe | rules: banned word in an added line: _G |

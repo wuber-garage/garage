@@ -1,0 +1,143 @@
+--- a/Wuber/UI/Window.lua
++++ b/Wuber/UI/Window.lua
+@@ -119,6 +119,30 @@
+ end
+ UI.WantedScale = wantedScale
+ 
++local function isShown(f)
++	if type(f) ~= "table" then return false end
++	local fn = f.IsShown
++	if type(fn) ~= "function" then return false end
++	if type(f.Show) ~= "function" or type(f.Hide) ~= "function" then return fn(f) and true or false end
++	if not f.wuberShownWatch then
++		f.wuberShownWatch = true
++		local function wrap(m)
++			local orig = f[m]
++			if type(orig) == "function" then
++				f[m] = function(self, ...) f.wuberShown = nil return orig(self, ...) end
++			end
++		end
++		wrap("Show")
++		wrap("Hide")
++		wrap("SetShown")
++	end
++	if f.wuberShown == nil or f.wuberShownFn ~= fn then
++		f.wuberShownFn = fn
++		f.wuberShown = fn(f) and true or false
++	end
++	return f.wuberShown
++end
++
+ local function applyScale()
+ 	local win = ui.win
+ 	if not win then return end
+@@ -126,7 +150,7 @@
+ 	local s = wantedScale()
+ 	if math.abs((N(win:GetScale()) or 0) - s) > 0.0001 then win:SetScale(s) end
+ 	-- the Fold: does an unfolded window still fit at this size?
+-	if UI.Fold and win:IsShown() then W.Safe("fold", UI.Fold.Apply) end
++	if UI.Fold and isShown(win) then W.Safe("fold", UI.Fold.Apply) end
+ end
+ UI.ApplyScale = applyScale
+ 
+@@ -264,7 +288,7 @@
+ 	for i = 1, 3 do
+ 		local b = headButtons()[i]
+ 		-- (the x keeps its place while it is hidden: Wrapped's own x stands there)
+-		if b and (b:IsShown() or i == 1) then
++		if b and (i == 1 or isShown(b)) then
+ 			b:ClearAllPoints()
+ 			b:SetPoint("RIGHT", top, "RIGHT", x, 0)
+ 			x = x - (N(b:GetWidth()) or HEAD.btn) - HEAD.gap
+@@ -444,7 +468,7 @@
+ 	end
+ 	UI.HeadHit(not any)
+ 	local g = ui.gear
+-	if g and g:IsShown() == any then
++	if g and isShown(g) == any then
+ 		g:SetShown(not any)
+ 		UI.HeadLayout()
+ 	end
+@@ -960,7 +984,7 @@
+ 		if not c then return end
+ 		local WrappedMod = W.Mod("UI.Rider.Wrapped")
+ 		local up = type(WrappedMod) == "table" and type(WrappedMod.Shown) == "function" and WrappedMod.Shown() == true
+-		if c:IsShown() == up then
++		if isShown(c) == up then
+ 			c:SetShown(not up)
+ 			UI.HeadLayout()
+ 		end
+@@ -1011,6 +1035,7 @@
+ 	if findMod and findMod.hookTabs then W.Safe("settings hook", findMod.hookTabs) end
+ 
+ 	safeScript(win, "OnShow", function()
++		win.wuberShown = nil
+ 		-- (2.3.2 C1) the first-show text refresh used to be a HookScript, which this SetScript dropped
+ 		pcall(onShowRefresh)
+ 		pcall(syncTabs)
+@@ -1024,6 +1049,7 @@
+ 		W.Safe("simpleNote", maybeSimpleNote)
+ 	end)
+ 	safeScript(win, "OnHide", function()
++		win.wuberShown = nil
+ 		A.StopPage() -- (design 2, N) no page is left half-way when the window goes
+ 		if ui.splashing then UI.EndSplash() end
+ 		if ui.coaching then CoachMod.stopCoachForNow() end
+@@ -1086,7 +1112,7 @@
+ 	ui.lastRefresh = now()
+ 	W.Safe("minimap", MinimapMod.refreshMinimap)
+ 	local win = ui.win
+-	if not (win and win:IsShown()) then return end
++	if not isShown(win) then return end
+ 	raise()
+ 	W.Safe("status bar", UI.UpdateStatusBar)
+ 	W.Safe("close", UI.SyncClose)
+@@ -1125,10 +1151,10 @@
+ -- out of (the minimap button when it was clicked); else it grows from its own centre.
+ function UI.Toggle(show, from)
+ 	local win = buildWindow()
+-	if show == nil then show = not win:IsShown() end
++	if show == nil then show = not isShown(win) end
+ 	if show then
+ 		raise()
+-		if win:IsShown() and not ui.closing then return end
++		if isShown(win) and not ui.closing then return end
+ 
+ 		ui.closing = false
+ 		applyScale()
+@@ -1144,7 +1170,7 @@
+ 		if W.FindLog then W.FindLog.Window(true) end
+ 		W.After(0.5, function() UI.SyncSecure() end)
+ 	else
+-		if not win:IsShown() then return end
++		if not isShown(win) then return end
+ 		-- (r53 A) a driver's confirm page with no request sent is not kept: the window reopens on Home
+ 		if ui.manual == "confirm" then
+ 			local rv = rideView()
+@@ -1258,7 +1284,7 @@
+ 	return true
+ end
+ 
+-function UI.IsShown() return ui.win ~= nil and ui.win:IsShown() end
++function UI.IsShown() return isShown(ui.win) end
+ 
+ -- SetSearch(text): fills Home's "Where to?" box and filters the drivers ("" clears it).
+ function UI.SetSearch(text)
+@@ -1301,13 +1327,13 @@
+ 		setShown(ui.minimap, not W.db.minimapHidden)
+ 		MinimapMod.placeMinimap(ui.minimap)
+ 	end
+-	if ui.win and ui.win:IsShown() then applyScale() end
++	if isShown(ui.win) then applyScale() end
+ end)
+ -- the game window or the UI scale changed while Wuber is up: the size it fits the screen at is worked out again
+-W.On("DISPLAY_SIZE_CHANGED", function() if ui.win and ui.win:IsShown() and not KitMod.inCombat() then W.Safe("scale", applyScale) end end)
+-W.On("UI_SCALE_CHANGED", function() if ui.win and ui.win:IsShown() and not KitMod.inCombat() then W.Safe("scale", applyScale) end end)
++W.On("DISPLAY_SIZE_CHANGED", function() if isShown(ui.win) and not KitMod.inCombat() then W.Safe("scale", applyScale) end end)
++W.On("UI_SCALE_CHANGED", function() if isShown(ui.win) and not KitMod.inCombat() then W.Safe("scale", applyScale) end end)
+ -- the same, for a change that came in a fight (nothing is resized then): once the fight is over
+-W.On("PLAYER_REGEN_ENABLED", function() W.After(0.3, function() if ui.win and ui.win:IsShown() and not KitMod.inCombat() then W.Safe("scale", applyScale) end end) end)
++W.On("PLAYER_REGEN_ENABLED", function() W.After(0.3, function() if isShown(ui.win) and not KitMod.inCombat() then W.Safe("scale", applyScale) end end) end)
+ W.Listen("DRIVE_OFFER", syncTabs)
+ W.Listen("DRIVE_CREW", syncTabs)
+ W.Listen("DRIVE_MODE", syncTabs)
