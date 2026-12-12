@@ -1,0 +1,7 @@
+{
+ "id": "20261212-211844-84",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Draw.lua",
+ "idea": "Cache the hero slot's title, subtitle, font size, color state, and visibility flags on `v.slot` and `v` in `drawSlot` and `slotWords` (invalidated on `SETTINGS`) to skip redundant `SetText`, `T.SetFon",
+ "added_so_far": 0
+}
