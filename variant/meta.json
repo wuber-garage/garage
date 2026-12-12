@@ -1,0 +1,8 @@
+{
+ "id": "20261211-115536-20-vcfd4318-1",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Rider/Home.lua",
+ "idea": "Shorten the empty-state driver-recruitment sub-line from \"Wuber is looking for drivers. Got a Warlock, or a friend with one?\" (13 words) to \"Warlock drivers wanted.\" (3 words), letting the \"Drive with",
+ "added_so_far": 0,
+ "retest": true
+}
