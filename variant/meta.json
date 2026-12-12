@@ -1,0 +1,7 @@
+{
+ "id": "20261212-203254-72",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Draw.lua",
+ "idea": "Cache fuel gauge state in `D.PaintFuel` and status colors, `wispBox` anchor offset, texts, and layout inputs in `drawStatus` (invalidated on `SETTINGS`) so unchanged refreshes skip redundant `SetCryst",
+ "added_so_far": 0
+}
