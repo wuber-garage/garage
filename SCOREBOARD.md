@@ -1,9 +1,10 @@
 # Scoreboard
 
-Goal calls-and-messages: 89 tries, 7 kept. Goal memory before it: 13 tries, 2 kept. Goal desync before it: 36 tries, 1 kept. Goal ui-simple before it: 111 tries, 0 kept.
+Goal calls-and-messages: 89 tries, 8 kept. Goal memory before it: 13 tries, 2 kept. Goal desync before it: 36 tries, 1 kept. Goal ui-simple before it: 111 tries, 0 kept.
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-12 20:03 UTC | calls-and-messages | Wuber/UI/Window.lua | kept | calls_driver 517869.2, 512463.8; calls_rider 355132.4, 349677.5; msg_bytes 298.8, 298.8 | Skip walking hidden pushed pages in `backButtons` for `UI.HeadHit` (and skip `backButtons` entirely when `UI.HeadPush` already found no pushed page visible), sa | calls_driver 517869.2 -> 512463.8 a minute; calls_rider 355132.4 -> 349677.5 a minute |
 | 2026-12-12 19:52 UTC | calls-and-messages | Wuber/UI/Driver/Rows.lua | rejected | calls_driver 510135.6, 477497.1; calls_rider 351069.6, 336416.4; msg_bytes 298.8, 298.8 | Memoize each row's computed paint state and dimensions in D.PaintRow so unchanged repaints (including stopwatch ticks that keep the same right-hand text width)  | rider own garbage KB a minute rose from 12010 to 12193 |
 | 2026-12-12 19:52 UTC | calls-and-messages | Wuber/UI/Window.lua | promising | calls_driver 517869.2, 512627.6; calls_rider 355132.4, 349842.8; msg_bytes 298.8, 298.8 | Cache each pushed page's discovered `wuberBackArrow` buttons on its `pushed` entry once found, eliminating repeated recursive `GetChildren` walks in `backButton | calls_driver 517869.2 -> 512627.6 a minute; calls_rider 355132.4 -> 349842.8 a minute |
 | 2026-12-12 19:52 UTC | calls-and-messages | Wuber/UI/Driver/Draw.lua | rejected |  | Hoist `v.scroll:GetHeight()` out of the row loop and cache anchor offsets, texts, and visibility flags on queue widgets and rows in `drawQueue` (updating flags  | check.lua failed: FAIL UI/Driver/Draw.lua:0 2026 lines (a module's cap is 2000) test files: 1 H.* assignment(s) at file load (L6) lab: 47 files scanned check: 1 |
