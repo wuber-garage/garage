@@ -1,0 +1,7 @@
+{
+ "id": "20261212-101116-9",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Driver/Customers.lua",
+ "idea": "Shorten the caption under the \"My own window\" toggle on Crew member cards (the toggle's tooltip already says \"My own window\" and explains sharing with your own characters) from \"my window\" (2 words) t",
+ "added_so_far": 0
+}
