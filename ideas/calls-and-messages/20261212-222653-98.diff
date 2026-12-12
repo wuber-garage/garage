@@ -1,0 +1,42 @@
+--- a/Wuber/FX/Effects.lua
++++ b/Wuber/FX/Effects.lua
+@@ -562,8 +562,11 @@
+ 	-- the glow breathing behind it
+ 	if book.glow then
+ 		local a = 0.42
+-		if mode ~= "off" then a = 0.36 + 0.14 * sin(t * 2.1 + ph) end
+-		book.glow:SetAlpha(a)
++		if mode ~= "off" then a = floor((0.36 + 0.14 * sin(t * 2.1 + ph)) * 20 + 0.5) / 20 end
++		if book.glow.wuberAlpha ~= a then
++			book.glow.wuberAlpha = a
++			book.glow:SetAlpha(a)
++		end
+ 	end
+ 	-- a glint flashing on a gem every few seconds
+ 	if book.glint then
+@@ -580,7 +583,11 @@
+ 				book.glint:SetSize(s, s)
+ 				book.glint:ClearAllPoints()
+ 				book.glint:SetPoint("CENTER", book, "CENTER", spot[1] * size, spot[2] * size)
+-				book.glint:SetAlpha(k)
++				local ka = floor(k * 20 + 0.5) / 20
++				if book.glint.wuberAlpha ~= ka then
++					book.glint.wuberAlpha = ka
++					book.glint:SetAlpha(ka)
++				end
+ 				book.glint:Show()
+ 			else
+ 				book.glint:Hide()
+@@ -599,7 +606,11 @@
+ 				m:SetPoint("CENTER", book, "CENTER", cos(a) * size * 0.56, -0.08 * size + depth * size * 0.12 + sin(t * 3 + i) * size * 0.05)
+ 				local s = size * (0.12 + 0.05 * depth)
+ 				m:SetSize(s, s)
+-				m:SetAlpha(0.35 + 0.45 * (depth + 1) / 2)
++				local ma = floor((0.35 + 0.45 * (depth + 1) / 2) * 20 + 0.5) / 20
++				if m.wuberAlpha ~= ma then
++					m.wuberAlpha = ma
++					m:SetAlpha(ma)
++				end
+ 				m:Show()
+ 			end
+ 		end
