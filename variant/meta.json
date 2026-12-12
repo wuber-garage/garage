@@ -1,0 +1,8 @@
+{
+ "id": "20261211-193930-58-vcfd4318-1",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Driver/Earnings.lua",
+ "idea": "Remove the redundant \"Tap a square for its numbers.\" hint under the heatmap grid when no square is selected (the heatmap header already says \"tap a square\" and the card's tooltip still says \"Tap a squ",
+ "added_so_far": 0,
+ "retest": true
+}
