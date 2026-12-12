@@ -1,5 +1,5 @@
 {
- "tries": 83,
+ "tries": 89,
  "kept": 7,
  "history": [
   {
@@ -6873,6 +6873,105 @@
     }
    },
    "when": "2026-12-12 19:40 UTC"
+  },
+  {
+   "id": "20261212-194710-59",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Toasts.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-12 19:47 UTC"
+  },
+  {
+   "id": "20261212-194846-57",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Minimap.lua",
+   "idea": "Check `WuberDriveButton` and `WuberDriveMini` visibility in `dodgeAngle` before querying `UIParent` and `Minimap` geometry (and remove the redundant `InCombatLockdown` check already done in `placeMini",
+   "result": "reject",
+   "why": "rules: banned word in an added line: _G",
+   "scores": {},
+   "when": "2026-12-12 19:48 UTC"
+  },
+  {
+   "id": "20261212-194723-58",
+   "goal": "calls-and-messages",
+   "file": "Wuber/FX/Effects.lua",
+   "idea": "Remove redundant `ClearAllPoints()` calls before `SetPoint(\"CENTER\", book, \"CENTER\", ...)` on crown glint and mote textures in `crownExtra`, since they only ever have a single `\"CENTER\"` anchor.",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 517869.2 -> 515976.9, rider 355132.4 -> 355132.4)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 517869.2,
+     "variant": 515976.9
+    },
+    "calls_rider": {
+     "untouched": 355132.4,
+     "variant": 355132.4
+    },
+    "msg_bytes": {
+     "untouched": 298.8,
+     "variant": 298.8
+    }
+   },
+   "when": "2026-12-12 19:52 UTC"
+  },
+  {
+   "id": "20261212-194802-60",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Draw.lua",
+   "idea": "Hoist `v.scroll:GetHeight()` out of the row loop and cache anchor offsets, texts, and visibility flags on queue widgets and rows in `drawQueue` (updating flags in `hideSell`) to skip redundant `GetHei",
+   "result": "reject",
+   "why": "check.lua failed: FAIL UI/Driver/Draw.lua:0 2026 lines (a module's cap is 2000)\ntest files: 1 H.* assignment(s) at file load (L6)\nlab: 47 files scanned\ncheck: 169 files, 169 modules, 1 failures, 11 warnings (--warn lists them)",
+   "scores": {},
+   "when": "2026-12-12 19:52 UTC"
+  },
+  {
+   "id": "20261212-194819-55",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Window.lua",
+   "idea": "Cache each pushed page's discovered `wuberBackArrow` buttons on its `pushed` entry once found, eliminating repeated recursive `GetChildren` walks in `backButtons` on every `UI.HeadHit` and `UI.HeadAbo",
+   "result": "promising",
+   "why": "calls_driver 517869.2 -> 512627.6 a minute; calls_rider 355132.4 -> 349842.8 a minute",
+   "scores": {
+    "calls_driver": {
+     "untouched": 517869.2,
+     "variant": 512627.6
+    },
+    "calls_rider": {
+     "untouched": 355132.4,
+     "variant": 349842.8
+    },
+    "msg_bytes": {
+     "untouched": 298.8,
+     "variant": 298.8
+    }
+   },
+   "when": "2026-12-12 19:52 UTC"
+  },
+  {
+   "id": "20261212-194916-56",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Rows.lua",
+   "idea": "Memoize each row's computed paint state and dimensions in D.PaintRow so unchanged repaints (including stopwatch ticks that keep the same right-hand text width) skip widget setters, sub-painters, layRo",
+   "result": "reject",
+   "why": "rider own garbage KB a minute rose from 12010 to 12193",
+   "scores": {
+    "calls_driver": {
+     "untouched": 510135.6,
+     "variant": 477497.1
+    },
+    "calls_rider": {
+     "untouched": 351069.6,
+     "variant": 336416.4
+    },
+    "msg_bytes": {
+     "untouched": 298.8,
+     "variant": 298.8
+    }
+   },
+   "when": "2026-12-12 19:52 UTC"
   }
  ],
  "goal": "calls-and-messages",

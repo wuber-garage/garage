@@ -1,0 +1,101 @@
+--- a/Wuber/UI/Driver/Rows.lua
++++ b/Wuber/UI/Driver/Rows.lua
+@@ -718,7 +718,7 @@
+ 		r.pass:SetWidth(passW)
+ 	end
+ end
+-D.LayRow = layRow
++D.LayRow = function(r) r._pk = nil; return layRow(r) end
+ 
+ -- (look 2.6) "owes 50s" (D.Describe's right-hand words for a rider who landed and has not paid) as a small tag with a
+ -- low gold fill and gold words, at the state words' size, made on first use: only on a row in the console's queue
+@@ -788,7 +788,7 @@
+ 	r.again:SetChip(W.Lf("%s ride with you", W.UI.Ordinal(nth)), "muted")
+ 	r.again:Show()
+ end
+-D.PaintAgain = paintAgain
++D.PaintAgain = function(r, c) r._pk = nil; return paintAgain(r, c) end
+ 
+ -- the passphrase on the second line (made on first use: idle rows keep their 2.2 widgets)
+ local function paintPass(r, words)
+@@ -951,7 +951,7 @@
+ end
+ 
+ function D.PaintRaidRow(r, row, t)
+-	r.c, r.raidRow = row, true
++	r.c, r.raidRow, r._pk = row, true, nil
+ 	paintOwes(r, nil)
+ 	paintAgain(r, nil)
+ 	paintGetApp(r, nil)
+@@ -1092,25 +1092,49 @@
+ 	local colour = D.STATE[c.state] or "white"
+ 	if S(c.helperOf) then colour = "off" end
+ 	local name = short(c.name)
+-	r.name:SetText(name)
+-	r.name:SetTextColor(T.RGB(colour == "off" and "muted" or "white"))
+ 	local via = c.state == "lead" and S(c.heardVia) or nil
+ 	local src = via and W.Lf("heard by %s", short(S(dr("WhoIs", via)) or via)) or SOURCE_TEXT[c.source or ""]
+ 	local forms = c.state == "lead" and leadForms(c, what, src) or SUMMON.forms[what] or { what } -- (2.4) the summon's forms
++	local owes = r.flat and c.state == "arrived" and rc == "gold" and S(right) ~= nil and right ~= "" -- (look 2.6) the tag
++	local owesText = owes and right or nil
++	if owes then right = "" end -- the Options button keeps the right end
++	right = right or ""
++	local rcCol, discCol = rc == "white" and "muted" or (rc or "muted"), (c.state == "joined") and "accent" or colour
++	local isApp, station = c.source == "wuber", S(c.station) and #D.Stations() >= 2 and S(c.station) or nil
++	local isAdv, pass = adv(), D.Passphrase(c)
++	local againN = isAdv and (D.RideCount(c.name) or 0) or 0
++	local alpha = (c.state == "lead" and c.busy) and 0.5 or 1
++	local wdt, hNow = N(r:GetWidth()) or 300, N(r:GetHeight()) or ROW_H
++	local rw = right == "" and 0 or (T.poppins ~= false and r.right.wuberPx and (math.ceil(T.MeasureText(right, r.right.wuberPx, r.right.wuberWeight)) + 1) or nil)
++	local key = name .. "\1" .. colour .. "\1" .. discCol .. "\1" .. rcCol .. "\1" .. (owesText or "")
++		.. "\1" .. (S(T.PioneerLook(S(c.name))) or "") .. "\1" .. (isApp and "1" or "") .. "\1" .. (station or "")
++		.. "\1" .. againN .. "\1" .. (againN >= 1 and c.state == "lead" and "1" or "")
++		.. "\1" .. (isAdv and (S(dr("GetAppState", c, true)) or "") or "") .. "\1" .. (pass or "")
++		.. "\1" .. (dr("ReplyStatus", c) == "sent" and "1" or "") .. "\1" .. (S(dr("ManualReplyState", c)) or "")
++		.. "\1" .. alpha .. "\1" .. (r.flat and "1" or "") .. "\1" .. (T.poppins ~= false and "1" or "")
++		.. "\1" .. (#forms == 1 and forms[1] or table.concat(forms, "\2"))
++	if r._pk == key and r._pw == wdt and math.abs(hNow - (r._ph or -1)) < 0.01
++		and (r._pr == right or (rw ~= nil and r._prw == rw)) then
++		if r._pr ~= right then r._pr = right; r.right:SetText(right) end
++		if D.PaintMarks then D.PaintMarks(r, c) end
++		rowArcane(r, c)
++		r:Show()
++		return
++	end
++	r.name:SetText(name)
++	r.name:SetTextColor(T.RGB(colour == "off" and "muted" or "white"))
+ 	r.what:SetText(" · " .. forms[1])
+ 	roomRight(r)
+-	local owes = r.flat and c.state == "arrived" and rc == "gold" and S(right) ~= nil and right ~= "" -- (look 2.6) the tag
+-	paintOwes(r, owes and right or nil)
+-	if owes then right = "" end -- the Options button keeps the right end
+-	r.right:SetText(right or "")
+-	r.right:SetTextColor(T.RGB(rc == "white" and "muted" or (rc or "muted")))
+-	paintDisc(r, name, (c.state == "joined") and "accent" or colour)
++	paintOwes(r, owesText)
++	r.right:SetText(right)
++	r.right:SetTextColor(T.RGB(rcCol))
++	paintDisc(r, name, discCol)
+ 	paintPioneer(r, c.name)
+-	setShown(r.app, c.source == "wuber")
+-	paintStation(r, S(c.station) and #D.Stations() >= 2 and S(c.station) or nil)
++	setShown(r.app, isApp)
++	paintStation(r, station)
+ 	paintAgain(r, c)
+ 	paintGetApp(r, c)
+-	paintPass(r, D.Passphrase(c))
++	paintPass(r, pass)
+ 	paintReply(r, c)
+ 	paintReplyBtn(r, c)
+ 	if D.PaintMarks then D.PaintMarks(r, c) end -- round 9: note and gift marks
+@@ -1123,8 +1147,9 @@
+ 	-- out again for that form, which sends the button to the row's second line when the words need the room (layRow)
+ 	if not fits(r.what) then layRow(r) end
+ 	rowArcane(r, c)
+-	r:SetAlpha((c.state == "lead" and c.busy) and 0.5 or 1)
++	r:SetAlpha(alpha)
+ 	r:Show()
++	r._pk, r._pw, r._ph, r._pr, r._prw = key, wdt, r.laidH or hNow, right, rw
+ end
+ 
+ -- for other modules (REFACTOR-MAP section 2): set at the end, when every local holds its final value
