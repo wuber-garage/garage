@@ -1,0 +1,7 @@
+{
+ "id": "20261212-155017-49",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Window.lua",
+ "idea": "Skip walking hidden pushed pages in `backButtons` for `UI.HeadHit` (and skip `backButtons` entirely when `UI.HeadPush` already found no pushed page visible), saving `GetChildren` and `IsVisible` calls",
+ "added_so_far": 0
+}
