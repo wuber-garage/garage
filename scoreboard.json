@@ -1,5 +1,5 @@
 {
- "tries": 89,
+ "tries": 95,
  "kept": 8,
  "history": [
   {
@@ -6995,6 +6995,128 @@
     }
    },
    "when": "2026-12-12 20:03 UTC"
+  },
+  {
+   "id": "20261212-200923-65",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Toasts.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-12 20:09 UTC"
+  },
+  {
+   "id": "20261212-201127-63",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Minimap.lua",
+   "idea": "Short-circuit `GetTop`/`GetRight`/`GetLeft`/`GetBottom` in `dodgeAngle` against the minimap button's base-angle box so non-overlapping drive buttons skip the remaining edge queries.",
+   "result": "reject",
+   "why": "rules: banned word in an added line: _G",
+   "scores": {},
+   "when": "2026-12-12 20:11 UTC"
+  },
+  {
+   "id": "20261212-200900-64",
+   "goal": "calls-and-messages",
+   "file": "Wuber/FX/Effects.lua",
+   "idea": "Track the shared driver frame's shown state so `driverOn()` skips redundant `driver:Show()` and `driver:Hide()` calls on every `OnUpdate` tick.",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 517869.2 -> 517269.1, rider 355132.4 -> 355132.4)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 517869.2,
+     "variant": 517269.1
+    },
+    "calls_rider": {
+     "untouched": 355132.4,
+     "variant": 355132.4
+    },
+    "msg_bytes": {
+     "untouched": 298.8,
+     "variant": 298.8
+    }
+   },
+   "when": "2026-12-12 20:15 UTC"
+  },
+  {
+   "id": "20261212-200933-66",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Draw.lua",
+   "idea": "Cache the rendered open-header state on `card` in `D.PaintOpenHeader` and its anchor offset in `drawOpenHeader` so unchanged refreshes skip redundant `SetWidth`, `SetFont`, `ClearAllPoints`, `SetPoint",
+   "result": "reject",
+   "why": "check.lua failed: FAIL UI/Driver/Draw.lua:0 2023 lines (a module's cap is 2000)\ntest files: 1 H.* assignment(s) at file load (L6)\nlab: 47 files scanned\ncheck: 169 files, 169 modules, 1 failures, 11 warnings (--warn lists them)",
+   "scores": {},
+   "when": "2026-12-12 20:15 UTC"
+  },
+  {
+   "id": "20261212-201000-61",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Window.lua",
+   "idea": "In `UI.HeadRoom` and `UI.HeadLayout`, check `i == 1` before `b:IsShown()`, skip `ui.win:GetWidth()` when `where` is `\"most\"`, `\"plain\"`, or `\"x\"`, and cache the fixed widths of `ui.close` and `ui.gear",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 512463.8 -> 508720.8, rider 349677.5 -> 349402)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512463.8,
+     "variant": 508720.8
+    },
+    "calls_rider": {
+     "untouched": 349677.5,
+     "variant": 349402.0
+    },
+    "msg_bytes": {
+     "untouched": 298.8,
+     "variant": 298.8
+    }
+   },
+   "when": "2026-12-12 20:15 UTC"
+  },
+  {
+   "id": "20261212-201107-62",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Rows.lua",
+   "idea": "Pass and reuse known row and child widget dimensions across roomRight, layRow/flow, and fits (and deduplicate chip IsShown checks in layRow/flow and the post-loop fits check in D.PaintRow) to eliminat",
+   "result": "promising",
+   "why": "calls_driver 510135.6 -> 497969.6 a minute; calls_rider 351069.6 -> 344676.4 a minute",
+   "scores": {
+    "calls_driver": {
+     "untouched": 510135.6,
+     "variant": 497969.6
+    },
+    "calls_rider": {
+     "untouched": 351069.6,
+     "variant": 344676.4
+    },
+    "msg_bytes": {
+     "untouched": 298.8,
+     "variant": 298.8
+    }
+   },
+   "when": "2026-12-12 20:15 UTC"
+  },
+  {
+   "id": "20261212-194819-55",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Window.lua",
+   "idea": "Cache each pushed page's discovered `wuberBackArrow` buttons on its `pushed` entry once found, eliminating repeated recursive `GetChildren` walks in `backButtons` on every `UI.HeadHit` and `UI.HeadAbo",
+   "result": "reject",
+   "why": "out of date: the file or the Wuber commit changed since it was measured",
+   "scores": {
+    "calls_driver": {
+     "untouched": 517869.2,
+     "variant": 512627.6
+    },
+    "calls_rider": {
+     "untouched": 355132.4,
+     "variant": 349842.8
+    },
+    "msg_bytes": {
+     "untouched": 298.8,
+     "variant": 298.8
+    }
+   },
+   "when": "2026-12-12 20:15 UTC"
   }
  ],
  "goal": "calls-and-messages",
