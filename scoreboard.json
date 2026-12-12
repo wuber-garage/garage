@@ -1,5 +1,5 @@
 {
- "tries": 116,
+ "tries": 119,
  "kept": 13,
  "history": [
   {
@@ -7559,6 +7559,49 @@
     }
    },
    "when": "2026-12-12 21:55 UTC"
+  },
+  {
+   "id": "20261212-220308-89",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Minimap.lua",
+   "idea": "Check `WuberDriveButton` and `WuberDriveMini` visibility before querying `UIParent` and `Minimap` geometry in `dodgeAngle` (skipping those 5 getters when neither drive button is visible) and remove th",
+   "result": "reject",
+   "why": "rules: banned word in an added line: _G",
+   "scores": {},
+   "when": "2026-12-12 22:03 UTC"
+  },
+  {
+   "id": "20261212-220348-88",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Window.lua",
+   "idea": "Skip redundant `UI.HeadPush` (and its `UI.HeadHit`/`cutOff` geometry and ancestor-clipping calls) in `UI.RefreshNow` when no pushed page, header control, header button, tab, screen, scale, or window p",
+   "result": "reject",
+   "why": "rules: 70 added lines on this file over the run, at most 60",
+   "scores": {},
+   "when": "2026-12-12 22:03 UTC"
+  },
+  {
+   "id": "20261212-220201-90",
+   "goal": "calls-and-messages",
+   "file": "Wuber/FX/Effects.lua",
+   "idea": "Drop redundant `ClearAllPoints()` calls before single-anchor `SetPoint(\"CENTER\", ...)` on crown motes and glint in `crownExtra`, and skip `book.glint:SetPoint(...)` when its offset has not changed.",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 517869.2 -> 515907.9, rider 355132.4 -> 355132.4)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 517869.2,
+     "variant": 515907.9
+    },
+    "calls_rider": {
+     "untouched": 355132.4,
+     "variant": 355132.4
+    },
+    "msg_bytes": {
+     "untouched": 298.8,
+     "variant": 298.8
+    }
+   },
+   "when": "2026-12-12 22:06 UTC"
   }
  ],
  "goal": "calls-and-messages",
