@@ -1,0 +1,7 @@
+{
+ "id": "20261212-143910-43",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Rider/Home.lua",
+ "idea": "Shorten the empty-state sub-lines under the \"No drivers\" title from \"Last driver seen %s. Drivers appear here as soon as they open.\" (12 words) to \"Last driver seen %s.\" (4 words) and from \"Drivers sh",
+ "added_so_far": 0
+}
