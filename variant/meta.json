@@ -1,0 +1,8 @@
+{
+ "id": "20261211-125751-27-vcfd4318-1",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Rider/WorldMap.lua",
+ "idea": "Shorten the Horde map legend label for sea/air crossings from \"Boat or zeppelin\" (3 words) to \"Zeppelin\" (1 word), matching the one-word Alliance label \"Boat\".",
+ "added_so_far": 0,
+ "retest": true
+}
