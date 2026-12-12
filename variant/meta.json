@@ -1,0 +1,8 @@
+{
+ "id": "20261211-184137-49-vcfd4318-1",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Driver/Customers.lua",
+ "idea": "Shorten the Customers search box placeholder (its tooltip already says \"Type part of a name.\"): \"Search by name\" -> \"Search\".",
+ "added_so_far": 0,
+ "retest": true
+}
