@@ -1,0 +1,7 @@
+{
+ "id": "20261212-101022-12",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Settings/Rows.lua",
+ "idea": "Shorten the sub-line under \"Note for riders\" (`LISTWORDS.noteDesc`) from \"A short line riders read on your row. Empty: none.\" (10 words) to \"Shown on your row.\" (4 words), leaving the length limit and",
+ "added_so_far": 0
+}
