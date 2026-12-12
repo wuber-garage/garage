@@ -1,6 +1,6 @@
 {
  "tries": 101,
- "kept": 9,
+ "kept": 10,
  "history": [
   {
    "id": "20261210-014646-1",
@@ -7239,6 +7239,29 @@
    "why": "check.lua failed: FAIL UI/Driver/Draw.lua:0 2024 lines (a module's cap is 2000)\ntest files: 1 H.* assignment(s) at file load (L6)\nlab: 47 files scanned\ncheck: 169 files, 169 modules, 1 failures, 11 warnings (--warn lists them)",
    "scores": {},
    "when": "2026-12-12 20:37 UTC"
+  },
+  {
+   "id": "20261212-155240-51",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Minimap.lua",
+   "idea": "Skip calling `schedulePlace` (and thus `placeMinimap`, `dodgeAngle`, `boxOf`, and the 0.6 s settle) inside `refreshMinimap` when the minimap button is already placed, `W.db.minimapAngle` has not chang",
+   "result": "keep",
+   "why": "calls_rider 355132.4 -> 349631.1 a minute",
+   "scores": {
+    "calls_driver": {
+     "untouched": 517869.2,
+     "variant": 513392.3
+    },
+    "calls_rider": {
+     "untouched": 355132.4,
+     "variant": 349631.1
+    },
+    "msg_bytes": {
+     "untouched": 298.8,
+     "variant": 298.8
+    }
+   },
+   "when": "2026-12-12 20:50 UTC"
   }
  ],
  "goal": "calls-and-messages",

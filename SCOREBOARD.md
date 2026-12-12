@@ -1,9 +1,10 @@
 # Scoreboard
 
-Goal calls-and-messages: 101 tries, 9 kept. Goal memory before it: 13 tries, 2 kept. Goal desync before it: 36 tries, 1 kept. Goal ui-simple before it: 111 tries, 0 kept.
+Goal calls-and-messages: 101 tries, 10 kept. Goal memory before it: 13 tries, 2 kept. Goal desync before it: 36 tries, 1 kept. Goal ui-simple before it: 111 tries, 0 kept.
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-12 20:50 UTC | calls-and-messages | Wuber/UI/Minimap.lua | kept | calls_driver 517869.2, 513392.3; calls_rider 355132.4, 349631.1; msg_bytes 298.8, 298.8 | Skip calling `schedulePlace` (and thus `placeMinimap`, `dodgeAngle`, `boxOf`, and the 0.6 s settle) inside `refreshMinimap` when the minimap button is already p | calls_rider 355132.4 -> 349631.1 a minute |
 | 2026-12-12 20:37 UTC | calls-and-messages | Wuber/UI/Driver/Draw.lua | rejected |  | Cache fuel gauge state in `D.PaintFuel` and status colors, `wispBox` anchor offset, texts, and layout inputs in `drawStatus` (invalidated on `SETTINGS`) so unch | check.lua failed: FAIL UI/Driver/Draw.lua:0 2024 lines (a module's cap is 2000) test files: 1 H.* assignment(s) at file load (L6) lab: 47 files scanned check: 1 |
 | 2026-12-12 20:37 UTC | calls-and-messages | Wuber/UI/Window.lua | promising | calls_driver 512463.8, 504120.0; calls_rider 349677.5, 348961.2; msg_bytes 298.8, 298.8 | Cache `ui.win`'s wide state and the three header buttons' widths and shown states in `UI.HeadRoom`, invalidating them via `SetWidth`/`SetSize`/`Show`/`Hide`/`Se | calls_driver 512463.8 -> 504120 a minute |
 | 2026-12-12 20:37 UTC | calls-and-messages | Wuber/UI/Minimap.lua | rejected | calls_driver 517869.2, 514935.0; calls_rider 355132.4, 352682.7; msg_bytes 298.8, 298.8 | Use combined frame-geometry getters (`GetRect` instead of `GetLeft`/`GetRight`/`GetBottom`/`GetTop` in `boxOf`, and `GetSize` instead of `GetWidth`/`GetHeight`  | no session's calls lower by 1% and message bytes not lower by 5% (driver 517869.2 -> 514935, rider 355132.4 -> 352682.7) |
