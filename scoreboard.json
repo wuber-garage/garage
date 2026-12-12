@@ -1,5 +1,5 @@
 {
- "tries": 135,
+ "tries": 136,
  "kept": 13,
  "history": [
   {
@@ -7912,6 +7912,29 @@
     }
    },
    "when": "2026-12-12 23:51 UTC"
+  },
+  {
+   "id": "20261212-235401-107",
+   "goal": "calls-and-messages",
+   "file": "Wuber/FX/Effects.lua",
+   "idea": "Cache the last applied alpha on crown glow, glint, and mote textures so `crownExtra` skips `SetAlpha` calls when alpha has not changed by at least 0.05 (and skips redundant exact updates when effects ",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 517869.2 -> 516186.3, rider 355132.4 -> 355132.4)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 517869.2,
+     "variant": 516186.3
+    },
+    "calls_rider": {
+     "untouched": 355132.4,
+     "variant": 355132.4
+    },
+    "msg_bytes": {
+     "untouched": 298.8,
+     "variant": 298.8
+    }
+   },
+   "when": "2026-12-12 23:57 UTC"
   }
  ],
  "goal": "calls-and-messages",
