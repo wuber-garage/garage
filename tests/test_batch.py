@@ -20,6 +20,7 @@ def goals():
     with open(os.path.join(HERE, "goals.json"), encoding="utf-8") as fh:
         data = json.load(fh)
     data["goals"][0]["state"] = "ready"
+    data.pop("wuber_release", None)  # the live pin's release would make the driver fetch Wuber through the fake git
     return data
 
 

@@ -20,6 +20,7 @@ def goals():
     with open(os.path.join(HERE, "goals.json"), encoding="utf-8") as fh:
         data = json.load(fh)
     data["goals"][0]["state"] = "ready"
+    data.pop("wuber_release", None)  # the live pin's release would make the driver fetch Wuber through the fake git
     return data
 
 
@@ -155,9 +156,9 @@ class Garage:
         d.page_text = lambda goal: "PAGE"
         real_publish = d.publish
 
-        def publish(org, state, message, winner=None):
+        def publish(org, state, message, winner=None, visible=False):
             self.published.update(state.get("bank_files") or {})
-            return real_publish(org, state, message, winner)
+            return real_publish(org, state, message, winner, visible)
 
         d.publish = publish
 
