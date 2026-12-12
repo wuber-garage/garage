@@ -1,0 +1,8 @@
+{
+ "id": "20261210-032043-9-vcfd4318-1",
+ "goal": "memory",
+ "file": "Wuber/Theme/Tokens.lua",
+ "idea": "Replace the per-instance `SetTextColor` and `SetVertexColor` wrapper closures created in `T.Text` and `trackVertex` with two shared file-level functions that read the original methods from `self.wuber",
+ "added_so_far": 0,
+ "retest": true
+}
