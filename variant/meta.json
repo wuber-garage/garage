@@ -1,0 +1,7 @@
+{
+ "id": "20261212-203248-67",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Window.lua",
+ "idea": "Cache `ui.win`'s wide state and the three header buttons' widths and shown states in `UI.HeadRoom`, invalidating them via `SetWidth`/`SetSize`/`Show`/`Hide`/`SetShown` wrappers so repeated `UI.HeadRoo",
+ "added_so_far": 2
+}
