@@ -1,0 +1,8 @@
+{
+ "id": "20261210-065740-62-vcfd4318-1",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Drive/Core.lua",
+ "idea": "Avoid unnecessary `C_Spell.GetSpellName` calls in `DR.Ritual()` when the custom or default ritual name is already known, and skip `issecretvalue` in `knownSpell()` when `C_Spell.GetSpellInfo` already ",
+ "added_so_far": 0,
+ "retest": true
+}
