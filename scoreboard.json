@@ -1,5 +1,5 @@
 {
- "tries": 131,
+ "tries": 133,
  "kept": 13,
  "history": [
   {
@@ -7823,6 +7823,39 @@
     }
    },
    "when": "2026-12-12 23:06 UTC"
+  },
+  {
+   "id": "20261212-231036-103",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Window.lua",
+   "idea": "Skip redundant `UI.HeadPush` (and its `UI.HeadHit`/`cutOff` calls) on background `OnUpdate` refreshes when no pushed page, header control, window layout, or animation has changed.",
+   "result": "reject",
+   "why": "rules: 67 added lines on this file over the run, at most 60",
+   "scores": {},
+   "when": "2026-12-12 23:10 UTC"
+  },
+  {
+   "id": "20261212-230914-104",
+   "goal": "calls-and-messages",
+   "file": "Wuber/FX/Effects.lua",
+   "idea": "Remove redundant `ClearAllPoints` calls on crown glint, crown mote, and burst particle textures that only ever use a single `\"CENTER\"` anchor, and cache the crown glint's `\"CENTER\"` offset so `crownEx",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 517869.2 -> 515907.9, rider 355132.4 -> 355132.4)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 517869.2,
+     "variant": 515907.9
+    },
+    "calls_rider": {
+     "untouched": 355132.4,
+     "variant": 355132.4
+    },
+    "msg_bytes": {
+     "untouched": 298.8,
+     "variant": 298.8
+    }
+   },
+   "when": "2026-12-12 23:13 UTC"
   }
  ],
  "goal": "calls-and-messages",

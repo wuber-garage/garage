@@ -1,9 +1,11 @@
 # Scoreboard
 
-Goal calls-and-messages: 131 tries, 13 kept. Goal memory before it: 13 tries, 2 kept. Goal desync before it: 36 tries, 1 kept. Goal ui-simple before it: 111 tries, 0 kept.
+Goal calls-and-messages: 133 tries, 13 kept. Goal memory before it: 13 tries, 2 kept. Goal desync before it: 36 tries, 1 kept. Goal ui-simple before it: 111 tries, 0 kept.
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-12 23:13 UTC | calls-and-messages | Wuber/FX/Effects.lua | rejected | calls_driver 517869.2, 515907.9; calls_rider 355132.4, 355132.4; msg_bytes 298.8, 298.8 | Remove redundant `ClearAllPoints` calls on crown glint, crown mote, and burst particle textures that only ever use a single `"CENTER"` anchor, and cache the cro | no session's calls lower by 1% and message bytes not lower by 5% (driver 517869.2 -> 515907.9, rider 355132.4 -> 355132.4) |
+| 2026-12-12 23:10 UTC | calls-and-messages | Wuber/UI/Window.lua | rejected |  | Skip redundant `UI.HeadPush` (and its `UI.HeadHit`/`cutOff` calls) on background `OnUpdate` refreshes when no pushed page, header control, window layout, or ani | rules: 67 added lines on this file over the run, at most 60 |
 | 2026-12-12 23:06 UTC | calls-and-messages | Wuber/FX/Effects.lua | rejected | calls_driver 517869.2, 515514.9; calls_rider 355132.4, 355132.4; msg_bytes 298.8, 298.8 | Track each crown glint and mote texture's shown state so `crownExtra` skips redundant `Show()` and `Hide()` calls on every animation tick. | no session's calls lower by 1% and message bytes not lower by 5% (driver 517869.2 -> 515514.9, rider 355132.4 -> 355132.4) |
 | 2026-12-12 23:03 UTC | calls-and-messages | Wuber/UI/Window.lua | rejected |  | none | none: the helper found nothing to change |
 | 2026-12-12 23:01 UTC | calls-and-messages | Wuber/FX/Effects.lua | rejected | calls_driver 517869.2, 512585.2; calls_rider 355132.4, 355132.4; msg_bytes 298.8, 298.8 | Throttle `book.extra` (`crownExtra`) in `stepBook` to at most ~5 Hz (every 0.19 s) while keeping `refreshBook` immediate, cutting `crownExtra`'s `SetAlpha`, `Cl | suite part 1: what players see differs |
