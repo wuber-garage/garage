@@ -6850,6 +6850,29 @@
     }
    },
    "when": "2026-12-12 19:24 UTC"
+  },
+  {
+   "id": "20261211-115659-22-g1",
+   "goal": "ui-simple",
+   "file": "Wuber/UI/Driver/Earnings.lua",
+   "idea": "Remove the redundant \"tap a square\" hint in the heatmap header (already shown under the grid as \"Tap a square for its numbers.\" and in the card's tooltip): 3 words before, 0 after.",
+   "result": "reject",
+   "why": "suite part 7: 204 passed, 1 failed; untouched 205 passed, 0 failed",
+   "scores": {
+    "layout_problems": {
+     "untouched": 0,
+     "variant": 0
+    },
+    "screens_over_budget": {
+     "untouched": 149,
+     "variant": 148
+    },
+    "words_total": {
+     "untouched": 30020,
+     "variant": 29915
+    }
+   },
+   "when": "2026-12-12 19:40 UTC"
   }
  ],
  "goal": "calls-and-messages",
