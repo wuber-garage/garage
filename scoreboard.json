@@ -5176,6 +5176,29 @@
     }
    },
    "when": "2026-12-12 07:39 UTC"
+  },
+  {
+   "id": "20261210-044701-36-g8",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Rows.lua",
+   "idea": "Cache each row's last painted inputs and layout widths in D.PaintRow so unchanged repaints (and right-hand timer ticks that keep the same width) skip redundant widget setters, layRow, and fits calls.",
+   "result": "reject",
+   "why": "suite part 6: what players see differs",
+   "scores": {
+    "calls_driver": {
+     "untouched": 517869.2,
+     "variant": 461715.3
+    },
+    "calls_rider": {
+     "untouched": 355132.4,
+     "variant": 328950.2
+    },
+    "msg_bytes": {
+     "untouched": 298.8,
+     "variant": 298.8
+    }
+   },
+   "when": "2026-12-12 08:01 UTC"
   }
  ],
  "goal": "ui-simple",
