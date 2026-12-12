@@ -1,0 +1,7 @@
+{
+ "id": "20261212-155109-53",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Toasts.lua",
+ "idea": "Read UIParent's width, height and effective scale once per toastPlace or UI.ClearOfHud call and pass them down to phonePlace, blocks, UI.ChatBox and UI.HudBoxes, avoiding up to 9 redundant UIParent ga",
+ "added_so_far": 0
+}
