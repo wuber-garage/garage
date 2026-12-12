@@ -1,0 +1,8 @@
+{
+ "id": "20261211-203618-65-vcfd4318-1",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Driver/Rows.lua",
+ "idea": "Shorten the price-inquiry lead status texts in `D.Describe` from `\"asks the price\"` (3 words) to `\"price?\"` (1 word) and from `\"asked the price - answered\"` (5 words) to `\"price answered\"` (2 words).",
+ "added_so_far": 0,
+ "retest": true
+}
