@@ -1,0 +1,7 @@
+{
+ "id": "20261212-101024-14",
+ "goal": "ui-simple",
+ "file": "Wuber/UI/Driver/Earnings.lua",
+ "idea": "Remove the redundant \"tap a square\" header hint on the heatmap card (3 words before, 0 after), since the hint below the grid and the card's existing tooltip both already say \"Tap a square for its numb",
+ "added_so_far": 0
+}
