@@ -1,5 +1,5 @@
 {
- "tries": 136,
+ "tries": 137,
  "kept": 13,
  "history": [
   {
@@ -7935,6 +7935,29 @@
     }
    },
    "when": "2026-12-12 23:57 UTC"
+  },
+  {
+   "id": "20261212-235936-108",
+   "goal": "calls-and-messages",
+   "file": "Wuber/FX/Effects.lua",
+   "idea": "Throttle `crownExtra` to update every 4 animation steps (5 Hz) during `OnUpdate` ticks while still updating immediately on refresh or resize, halving its `SetAlpha`, `ClearAllPoints`, `SetPoint`, `Set",
+   "result": "promising",
+   "why": "calls_driver 517869.2 -> 512583.5 a minute",
+   "scores": {
+    "calls_driver": {
+     "untouched": 517869.2,
+     "variant": 512583.5
+    },
+    "calls_rider": {
+     "untouched": 355132.4,
+     "variant": 355132.4
+    },
+    "msg_bytes": {
+     "untouched": 298.8,
+     "variant": 298.8
+    }
+   },
+   "when": "2026-12-13 00:02 UTC"
   }
  ],
  "goal": "calls-and-messages",
