@@ -1,0 +1,7 @@
+{
+ "id": "20261212-235936-108",
+ "goal": "calls-and-messages",
+ "file": "Wuber/FX/Effects.lua",
+ "idea": "Throttle `crownExtra` to update every 4 animation steps (5 Hz) during `OnUpdate` ticks while still updating immediately on refresh or resize, halving its `SetAlpha`, `ClearAllPoints`, `SetPoint`, `Set",
+ "added_so_far": 0
+}
