@@ -1,0 +1,7 @@
+{
+ "id": "20261214-160412-78",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/State.lua",
+ "idea": "Skip `GetTime` calls via `now()` in `D.TenMoreInfo`, `D.CheckPraise`, and `D.PraiseLine` when no timer or praise milestone is active.",
+ "added_so_far": 0
+}
