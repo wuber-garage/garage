@@ -1,0 +1,89 @@
+--- a/Wuber/UI/Driver/Build.lua
++++ b/Wuber/UI/Driver/Build.lua
+@@ -1719,6 +1719,7 @@
+ 	fill:SetPoint("LEFT", track, "LEFT", 0, 0)
+ 	fill:SetSize(6, 6)
+ 	fill.tex = T.PillFill(fill, "gold", 6, "ARTWORK", 1)
++	fill._shown = false
+ 	setShown(fill, false)
+ 	bar.fill = fill
+ 	bar.fraction = 0
+@@ -1728,6 +1729,7 @@
+ 		if self.right then return S(self.right:GetText()) or "" end
+ 		return ""
+ 	end)
++	bar._shown = false
+ 	setShown(bar, false)
+ 	return bar
+ end
+@@ -1735,20 +1737,26 @@
+ function D.PaintGoalBar(bar, width)
+ 	if not bar then return false, 0 end
+ 	if RaidMode() or D.Role() ~= "driver" then
+-		setShown(bar, false)
++		if bar._shown ~= false then bar._shown = false; setShown(bar, false) end
+ 		return false, 0
+ 	end
+ 	local st = D.ShiftGoalState()
+ 	if not st then
+-		setShown(bar, false)
++		if bar._shown ~= false then bar._shown = false; setShown(bar, false) end
+ 		return false, 0
+ 	end
+ 	local w = N(width) or SLOT_W
+-	bar:SetWidth(w)
+ 	bar.goalCopper = st.goal
+ 	bar.earnedCopper = st.earned
+ 	bar.fraction = st.fraction
+ 	bar.reached = st.reached
++	local r, g, b = T.RGB("gold")
++	if bar._shown == true and bar._w == w and bar._leftText == st.leftText and bar._rightText == st.rightText
++		and bar._fraction == st.fraction and bar._pop == T.poppins
++		and bar._gr == r and bar._gg == g and bar._gb == b then
++		return true, bar._h or 26
++	end
++	bar:SetWidth(w)
+ 	local lw = math.ceil(math.max(T.MeasureText(st.leftText, "caption", "medium"), N(T.FitWidth(bar.left, st.leftText)) or 0) * 1.12) + 4
+ 	local rw = math.ceil(math.max(T.MeasureText(st.rightText, "caption", "bold"), N(T.FitWidth(bar.right, st.rightText)) or 0) * 1.12) + 4
+ 	local innerW = math.max(80, w - 4)
+@@ -1777,20 +1785,22 @@
+ 	end
+ 	bar.left:SetText(st.leftText)
+ 	bar.right:SetText(st.rightText)
+-	bar.right:SetTextColor(T.RGB("gold"))
++	bar.right:SetTextColor(r, g, b)
+ 	if T.Fit then
+ 		pcall(T.Fit, bar.left)
+ 		pcall(T.Fit, bar.right)
+ 	end
+ 	if st.fraction <= 0 then
+-		setShown(bar.fill, false)
++		if bar.fill._shown ~= false then bar.fill._shown = false; setShown(bar.fill, false) end
+ 	else
+ 		local fillW = math.max(6, math.min(w, math.floor(w * st.fraction + 0.5)))
+ 		bar.fill:SetWidth(fillW)
+-		setShown(bar.fill, true)
++		if bar.fill._shown ~= true then bar.fill._shown = true; setShown(bar.fill, true) end
+ 	end
+ 	bar:SetHeight(h)
+-	setShown(bar, true)
++	if bar._shown ~= true then bar._shown = true; setShown(bar, true) end
++	bar._w, bar._leftText, bar._rightText, bar._fraction, bar._pop = w, st.leftText, st.rightText, st.fraction, T.poppins
++	bar._gr, bar._gg, bar._gb, bar._h = r, g, b, h
+ 	return true, h
+ end
+ 
+@@ -1799,8 +1809,11 @@
+ 	if not bar or type(D.PaintGoalBar) ~= "function" then return y end
+ 	local shown, h = D.PaintGoalBar(bar, SLOT_W)
+ 	if not shown then return y end
+-	bar:ClearAllPoints()
+-	bar:SetPoint("TOPLEFT", v.scroll.content, "TOPLEFT", PAD, -y)
++	if bar._y ~= y then
++		bar._y = y
++		bar:ClearAllPoints()
++		bar:SetPoint("TOPLEFT", v.scroll.content, "TOPLEFT", PAD, -y)
++	end
+ 	return y + h + 8
+ end
+ 

@@ -1,0 +1,19 @@
+--- a/Wuber/Theme/Tokens.lua
++++ b/Wuber/Theme/Tokens.lua
+@@ -1110,12 +1110,11 @@
+ 	end
+ 	if type(setText) == "function" and type(setWidth) == "function" then
+ 		fs.SetText = function(self, text)
++			local t = text ~= nil and tostring(text) or ""
++			if t == self.wuberText then return end
+ 			setText(self, text)
+-			local t = text ~= nil and tostring(text) or ""
+-			if t ~= self.wuberText then
+-				self.wuberText = t
+-				T.Fit(self)
+-			end
++			self.wuberText = t
++			T.Fit(self)
+ 		end
+ 		fs.SetWidth = function(self, w)
+ 			setWidth(self, w)

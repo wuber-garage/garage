@@ -1,0 +1,61 @@
+--- a/Wuber/Drive/Core.lua
++++ b/Wuber/Drive/Core.lua
+@@ -424,6 +424,7 @@
+ ---------------------------------------------------------------------------
+ 
+ local classReady, classCache, classFn, classKey, classSecretFn = false, nil, nil, nil, nil
++local shardReady, shardCache, shardFn, shardKey, shardSecretFn = false, nil, nil, nil, nil
+ 
+ local dirty = false
+ function DR.Changed()
+@@ -433,6 +434,7 @@
+ 	W.After(0.05, function()
+ 		dirty = false
+ 		classReady, classCache = true, nil
++		shardReady = true
+ 		W.Fire("DRIVE")
+ 		classCache = nil
+ 	end)
+@@ -800,9 +802,24 @@
+ 	end
+ 	local count = (C_Item and C_Item.GetItemCount) or rawget(_G, "GetItemCount")
+ 	if type(count) ~= "function" then return nil end
++	if shardReady and shardCache ~= nil and count == shardFn and W.myKey == shardKey and issecretvalue == shardSecretFn then
++		return shardCache
++	end
+ 	local ok, n = pcall(count, DR.SHARD_ITEM)
+-	return ok and num(n) or nil
+-end
++	local res = ok and num(n) or nil
++	if shardReady and res ~= nil then
++		shardCache, shardFn, shardKey, shardSecretFn = res, count, W.myKey, issecretvalue
++	end
++	return res
++end
++
++local function clearShards() shardCache = nil end
++W.On("BAG_UPDATE", clearShards)
++W.On("BAG_UPDATE_DELAYED", clearShards)
++W.On("UNIT_SPELLCAST_SUCCEEDED", clearShards)
++W.On("PLAYER_ENTERING_WORLD", clearShards)
++W.On("TRADE_CLOSED", clearShards)
++W.On("LOOT_CLOSED", clearShards)
+ 
+ local function knownSpell(name)
+ 	if type(name) ~= "string" or name == "" then return false end
+@@ -1457,6 +1474,7 @@
+ 
+ W.OnLogin(function()
+ 	classReady, classCache, classFn, classKey, classSecretFn = false, nil, nil, nil, nil
++	shardReady, shardCache, shardFn, shardKey, shardSecretFn = false, nil, nil, nil, nil
+ 	DR.InitDB()
+ 	rrLock = rrDriving()
+ 	DR.char()
+@@ -1471,6 +1489,7 @@
+ 	if W.InGroup() and DR.Hello then DR.Hello(true) end
+ 	W.Every(1, function()
+ 		classReady, classCache = true, nil
++		shardReady = true
+ 		if DR.Tick then DR.Tick() end
+ 		classCache = nil
+ 	end)

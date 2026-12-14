@@ -1,5 +1,5 @@
 {
- "tries": 90,
+ "tries": 94,
  "kept": 1,
  "history": [
   {
@@ -9516,6 +9516,85 @@
    "why": "none: the helper found nothing to change",
    "scores": {},
    "when": "2026-12-14 16:14 UTC"
+  },
+  {
+   "id": "20261214-161404-81",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Theme/Tokens.lua",
+   "idea": "Skip the game's `SetText` call in `T.Text`'s `SetText` wrapper when the stringified text already matches `self.wuberText`.",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 512240.5 -> 508725.7, rider 393649.7 -> 392004.1)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 508725.7
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 392004.1
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-14 16:20 UTC"
+  },
+  {
+   "id": "20261214-161409-92",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Draw.lua",
+   "idea": "Cache the blocked count and vertical anchor in `drawBusiness` (and reuse `v.scroll:GetHeight()`) to skip redundant `SetText`, `SetLabel`, `GetHeight`, `ClearAllPoints`, and `SetPoint` calls on unchang",
+   "result": "reject",
+   "why": "check.lua failed: FAIL UI/Driver/Draw.lua:0 2004 lines (a module's cap is 2000)\ntest files: 1 H.* assignment(s) at file load (L6)\nlab: 51 files scanned\ncheck: 175 files, 175 modules, 1 failures, 17 warnings (--warn lists them)",
+   "scores": {},
+   "when": "2026-12-14 16:20 UTC"
+  },
+  {
+   "id": "20261214-161411-95",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Build.lua",
+   "idea": "Cache the goal bar's shown state, layout inputs, and anchor position in `D.BuildGoalBar`, `D.PaintGoalBar`, and `drawGoalBar` to skip redundant `Hide`, `Show`, sizing, text, and anchor game calls on e",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 502019.2 -> 501925.3, rider 393649.7 -> 393565.3)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 502019.2,
+     "variant": 501925.3
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 393565.3
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-14 16:20 UTC"
+  },
+  {
+   "id": "20261214-161421-85",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Drive/Core.lua",
+   "idea": "Cache the Soul Shard count in DR.Shards() between bag, cast, trade, loot, and world events (activated after login and invalidated on function or character change), saving repeated C_Item.GetItemCount ",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 481548.1 -> 479960.5, rider 366671.1 -> 365940.7)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 481548.1,
+     "variant": 479960.5
+    },
+    "calls_rider": {
+     "untouched": 366671.1,
+     "variant": 365940.7
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-14 16:20 UTC"
   }
  ],
  "goal": "calls-and-messages",

@@ -1,9 +1,13 @@
 # Scoreboard
 
-Goal calls-and-messages: 90 tries, 1 kept.
+Goal calls-and-messages: 94 tries, 1 kept.
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-14 16:20 UTC | calls-and-messages | Wuber/Drive/Core.lua | rejected | calls_driver 481548.1, 479960.5; calls_rider 366671.1, 365940.7; msg_bytes 448.0, 448.0 | Cache the Soul Shard count in DR.Shards() between bag, cast, trade, loot, and world events (activated after login and invalidated on function or character chang | no session's calls lower by 1% and message bytes not lower by 5% (driver 481548.1 -> 479960.5, rider 366671.1 -> 365940.7) |
+| 2026-12-14 16:20 UTC | calls-and-messages | Wuber/UI/Driver/Build.lua | rejected | calls_driver 502019.2, 501925.3; calls_rider 393649.7, 393565.3; msg_bytes 448.0, 448.0 | Cache the goal bar's shown state, layout inputs, and anchor position in `D.BuildGoalBar`, `D.PaintGoalBar`, and `drawGoalBar` to skip redundant `Hide`, `Show`,  | no session's calls lower by 1% and message bytes not lower by 5% (driver 502019.2 -> 501925.3, rider 393649.7 -> 393565.3) |
+| 2026-12-14 16:20 UTC | calls-and-messages | Wuber/UI/Driver/Draw.lua | rejected |  | Cache the blocked count and vertical anchor in `drawBusiness` (and reuse `v.scroll:GetHeight()`) to skip redundant `SetText`, `SetLabel`, `GetHeight`, `ClearAll | check.lua failed: FAIL UI/Driver/Draw.lua:0 2004 lines (a module's cap is 2000) test files: 1 H.* assignment(s) at file load (L6) lab: 51 files scanned check: 1 |
+| 2026-12-14 16:20 UTC | calls-and-messages | Wuber/Theme/Tokens.lua | rejected | calls_driver 512240.5, 508725.7; calls_rider 393649.7, 392004.1; msg_bytes 448.0, 448.0 | Skip the game's `SetText` call in `T.Text`'s `SetText` wrapper when the stringified text already matches `self.wuberText`. | no session's calls lower by 1% and message bytes not lower by 5% (driver 512240.5 -> 508725.7, rider 393649.7 -> 392004.1) |
 | 2026-12-14 16:14 UTC | calls-and-messages | Wuber/UI/Minimap.lua | rejected |  | none | none: the helper found nothing to change |
 | 2026-12-14 16:14 UTC | calls-and-messages | Wuber/Drive/Places.lua | rejected |  | none | none: the helper found nothing to change |
 | 2026-12-14 16:14 UTC | calls-and-messages | Wuber/UI/Window.lua | rejected |  | none | none: the helper found nothing to change |
