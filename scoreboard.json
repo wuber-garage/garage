@@ -8891,6 +8891,29 @@
     }
    },
    "when": "2026-12-14 15:27 UTC"
+  },
+  {
+   "id": "20261214-152159-33",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Rows.lua",
+   "idea": "Cache each row's layout signature in layRow (and skip redundant roomRight widening and chip SetChip/SetTag updates) so unchanged refreshes skip SetWidth, T.FitWidth, T.TextWidth, and chip width reads.",
+   "result": "reject",
+   "why": "suite part 1: what players see differs",
+   "scores": {
+    "calls_driver": {
+     "untouched": 471381.3,
+     "variant": 464273.5
+    },
+    "calls_rider": {
+     "untouched": 369203.1,
+     "variant": 365094.3
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-14 15:50 UTC"
   }
  ],
  "goal": "calls-and-messages",
