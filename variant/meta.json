@@ -1,0 +1,7 @@
+{
+ "id": "20261214-152237-48",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Theme/Forms.lua",
+ "idea": "Defer `T.Scroll:Snap()` (and its `collectRows` frame-tree walk of `GetChildren`, `GetRegions`, `IsShown`, `GetTop`, `GetBottom`, `GetText`, and `GetStringHeight`) while the scroll frame is hidden, run",
+ "added_so_far": 0
+}
