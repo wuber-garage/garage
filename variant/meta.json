@@ -1,0 +1,7 @@
+{
+ "id": "20261214-161421-85",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Drive/Core.lua",
+ "idea": "Cache the Soul Shard count in DR.Shards() between bag, cast, trade, loot, and world events (activated after login and invalidated on function or character change), saving repeated C_Item.GetItemCount ",
+ "added_so_far": 0
+}
