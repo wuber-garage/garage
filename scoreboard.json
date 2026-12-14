@@ -1,5 +1,5 @@
 {
- "tries": 48,
+ "tries": 54,
  "kept": 1,
  "history": [
   {
@@ -8914,6 +8914,66 @@
     }
    },
    "when": "2026-12-14 15:50 UTC"
+  },
+  {
+   "id": "20261214-155218-60",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Messages.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-14 15:52 UTC"
+  },
+  {
+   "id": "20261214-155230-59",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Drive/Careful.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-14 15:52 UTC"
+  },
+  {
+   "id": "20261214-155256-63",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Core/Runtime.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-14 15:52 UTC"
+  },
+  {
+   "id": "20261214-155328-51",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Toasts.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-14 15:53 UTC"
+  },
+  {
+   "id": "20261214-155348-53",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Drive/Places.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-14 15:53 UTC"
+  },
+  {
+   "id": "20261214-155448-55",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Build.lua",
+   "idea": "Cache status-strip measurements in `statusMeasures` and skip unchanged `SetWidth` and `T.Fit` calls in `placeStatus` when the strip's inputs and layout have not changed.",
+   "result": "reject",
+   "why": "rules: 62 added lines on this file over the run, at most 60",
+   "scores": {},
+   "when": "2026-12-14 15:54 UTC"
   }
  ],
  "goal": "calls-and-messages",

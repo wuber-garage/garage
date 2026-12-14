@@ -1,9 +1,15 @@
 # Scoreboard
 
-Goal calls-and-messages: 48 tries, 1 kept.
+Goal calls-and-messages: 54 tries, 1 kept.
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-14 15:54 UTC | calls-and-messages | Wuber/UI/Driver/Build.lua | rejected |  | Cache status-strip measurements in `statusMeasures` and skip unchanged `SetWidth` and `T.Fit` calls in `placeStatus` when the strip's inputs and layout have not | rules: 62 added lines on this file over the run, at most 60 |
+| 2026-12-14 15:53 UTC | calls-and-messages | Wuber/Drive/Places.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-14 15:53 UTC | calls-and-messages | Wuber/UI/Toasts.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-14 15:52 UTC | calls-and-messages | Wuber/Core/Runtime.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-14 15:52 UTC | calls-and-messages | Wuber/Drive/Careful.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-14 15:52 UTC | calls-and-messages | Wuber/UI/Driver/Messages.lua | rejected |  | none | none: the helper found nothing to change |
 | 2026-12-14 15:50 UTC | calls-and-messages | Wuber/UI/Driver/Rows.lua | rejected | calls_driver 471381.3, 464273.5; calls_rider 369203.1, 365094.3; msg_bytes 448.0, 448.0 | Cache each row's layout signature in layRow (and skip redundant roomRight widening and chip SetChip/SetTag updates) so unchanged refreshes skip SetWidth, T.FitW | suite part 1: what players see differs |
 | 2026-12-14 15:27 UTC | calls-and-messages | Wuber/Theme/Forms.lua | rejected | calls_driver 512240.5, 512240.5; calls_rider 393649.7, 393649.7; msg_bytes 448.0, 448.0 | Defer `T.Scroll:Snap()` (and its `collectRows` frame-tree walk of `GetChildren`, `GetRegions`, `IsShown`, `GetTop`, `GetBottom`, `GetText`, and `GetStringHeight | no session's calls lower by 1% and message bytes not lower by 5% (driver 512240.5 -> 512240.5, rider 393649.7 -> 393649.7) |
 | 2026-12-14 15:27 UTC | calls-and-messages | Wuber/UI/Driver/Rows.lua | promising | calls_driver 471381.3, 464273.5; calls_rider 369203.1, 365094.3; msg_bytes 448.0, 448.0 | Cache each row's layout signature in layRow (and skip redundant roomRight widening and chip SetChip/SetTag updates) so unchanged refreshes skip SetWidth, T.FitW | calls_driver 471381.3 -> 464273.5 a minute; calls_rider 369203.1 -> 365094.3 a minute |
