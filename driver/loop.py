@@ -32,6 +32,7 @@ from . import agent_errors, answer, ideas, plain, prompting, retest
 REPO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROTECTED_OWNER = "wuberaddon"
 WATCHED_REPO = "WuberAddon/wuber"
+OVERFLOW_WHY = "Wuber's checks are borrowing this org's runners: Wuber first"
 BUSY_STATES = ("queued", "in_progress", "waiting", "pending", "requested")
 STALE_RUN_HOURS = 24
 PILOT_PROVIDER = "google-ai-ultra"
@@ -680,8 +681,29 @@ class Driver(retest.Retester):
 
     # ---- Wuber's CI
 
+    def overflow_borrowing(self):
+        """Wuber's checks first (the maintainer, 14 Dec 2026): while Wuber's CI borrows this org's runners (its overflow
+        repository), the garage starts no new scoring run; running ones finish. Read from the file named by
+        "overflow_yield_file" (written every minute by the PC's CI overflow watcher). No setting, no file, or a file
+        older than 5 minutes never blocks the garage."""
+        path = self.cfg.get("overflow_yield_file")
+        if not path:
+            return None
+        try:
+            with open(path, encoding="utf-8") as fh:
+                y = json.load(fh)
+            age = time.time() - float(y.get("time", 0))
+        except (OSError, ValueError, TypeError, AttributeError):
+            return None
+        if age > 300 or not y.get("borrowing"):
+            return None
+        return "%s (%s runs)" % (OVERFLOW_WHY, y.get("overflow_runs", 0))
+
     def wuber_busy(self):
         """Why we must wait, or None. Read only. No answer from GitHub counts as busy."""
+        why = self.overflow_borrowing()
+        if why:
+            return why
         if not self.cfg.get("wait_for_wuber_ci", True):
             return None  # separation test 10 Dec: the org has its own runner pool
         code, out, err = self.run(["gh", "run", "list", "-R", WATCHED_REPO, "-L", "100", "--json", "status,createdAt"])
@@ -702,6 +724,12 @@ class Driver(retest.Retester):
             if not why:
                 self.clear_waiting()
                 return
+            if why.startswith(OVERFLOW_WHY):  # look again soon: the runners come back as soon as Wuber is done
+                short = self.cfg.get("overflow_yield_wait_seconds", 60)
+                self.log("waiting %d s: %s" % (short, why))
+                self.note_waiting(why, short)
+                self.nap(short)
+                continue
             self.log("backing off %d s: %s" % (wait, why))
             self.note_waiting(why, wait)
             self.nap(wait)
