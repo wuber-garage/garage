@@ -1,0 +1,7 @@
+{
+ "id": "20261214-143255-16",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Drive/Log.lua",
+ "idea": "Use `now()` (`time()`) instead of `GetTime()` in `DR.LogTick()` to avoid ~359 `GetTime` game calls per minute.",
+ "added_so_far": 0
+}
