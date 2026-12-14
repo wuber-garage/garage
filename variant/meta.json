@@ -1,0 +1,7 @@
+{
+ "id": "20261214-143127-15",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Console.lua",
+ "idea": "Check the cheap Lua state guards in `D.Slot()` before calling `ui.console:IsVisible()` and `st.win:IsShown()`, skipping those game calls whenever the Drive tab is not active or a subscreen, sheet, or ",
+ "added_so_far": 0
+}
