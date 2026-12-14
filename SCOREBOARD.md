@@ -1,9 +1,19 @@
 # Scoreboard
 
-Goal calls-and-messages: 64 tries, 1 kept.
+Goal calls-and-messages: 74 tries, 1 kept.
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-14 16:05 UTC | calls-and-messages | Wuber/UI/Minimap.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-14 16:05 UTC | calls-and-messages | Wuber/Drive/Places.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-14 16:04 UTC | calls-and-messages | Wuber/UI/Toasts.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-14 16:04 UTC | calls-and-messages | Wuber/UI/Driver/Console.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-14 16:04 UTC | calls-and-messages | Wuber/FX/Effects.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-14 16:04 UTC | calls-and-messages | Wuber/UI/Map/Map.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-14 16:03 UTC | calls-and-messages | Wuber/Core/Places.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-14 16:03 UTC | calls-and-messages | Wuber/Drive/Log.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-14 16:03 UTC | calls-and-messages | Wuber/UI/Driver/Messages.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-14 16:03 UTC | calls-and-messages | Wuber/Drive/Careful.lua | rejected |  | none | none: the helper found nothing to change |
 | 2026-12-14 16:02 UTC | calls-and-messages | Wuber/UI/Driver/Rows.lua | rejected | calls_driver 471381.3, 497803.5; calls_rider 369203.1, 387935.7; msg_bytes 448.0, 448.0 | Skip redundant widget updates, layout, and truncation checks in D.PaintRow when a row's rendered inputs and dimensions have not changed since its last paint. | calls_driver rose from 471381.3 to 497803.5; calls_rider rose from 369203.1 to 387935.7 |
 | 2026-12-14 16:02 UTC | calls-and-messages | Wuber/UI/Driver/Console.lua | rejected | calls_driver 512240.5, 512240.5; calls_rider 393649.7, 393649.7; msg_bytes 448.0, 448.0 | Skip redrawing the hidden console, welcome, or provider base view in `refreshNow` while a subscreen is covering it, and redraw it immediately when returning to  | no session's calls lower by 1% and message bytes not lower by 5% (driver 512240.5 -> 512240.5, rider 393649.7 -> 393649.7) |
 | 2026-12-14 16:02 UTC | calls-and-messages | Wuber/UI/Window.lua | rejected | calls_driver 512240.5, 508497.5; calls_rider 393649.7, 393373.2; msg_bytes 448.0, 448.0 | Skip redundant `IsShown()` on the close button, skip `ui.win:GetWidth()` for fixed `where` modes, and reuse the fixed creation widths of the close and gear butt | no session's calls lower by 1% and message bytes not lower by 5% (driver 512240.5 -> 508497.5, rider 393649.7 -> 393373.2) |
