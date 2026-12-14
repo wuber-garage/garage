@@ -1,0 +1,8 @@
+{
+ "id": "20261212-200900-64-va77680b-1",
+ "goal": "calls-and-messages",
+ "file": "Wuber/FX/Effects.lua",
+ "idea": "Track the shared driver frame's shown state so `driverOn()` skips redundant `driver:Show()` and `driver:Hide()` calls on every `OnUpdate` tick.",
+ "added_so_far": 0,
+ "retest": true
+}
