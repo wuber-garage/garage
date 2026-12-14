@@ -1,0 +1,7 @@
+{
+ "id": "20261214-150657-24",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Drive/Core.lua",
+ "idea": "Cache read-only game queries (IsInRaid, GetNumGroupMembers, C_Item.GetItemCount, C_Spell.GetSpellCooldown/DR.Ritual, and GetTime) within each synchronous DRIVE redraw pass (and the non-roster queries ",
+ "added_so_far": 0
+}
