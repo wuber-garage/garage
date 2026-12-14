@@ -1,0 +1,7 @@
+{
+ "id": "20261214-150607-23",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Core/Runtime.lua",
+ "idea": "Cache W.InCombat, W.InGroup, and W.InInstance across dispatches after login until invalidated by their state-change events, W.Try, or a replaced game function, saving repeated InCombatLockdown, IsInGr",
+ "added_so_far": 0
+}
