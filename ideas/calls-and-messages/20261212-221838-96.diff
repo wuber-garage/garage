@@ -1,6 +1,6 @@
 --- a/Wuber/FX/Effects.lua
 +++ b/Wuber/FX/Effects.lua
-@@ -576,8 +576,11 @@
+@@ -671,8 +671,11 @@
  			if u < 0.16 then
  				local spot = GLINTS[(cyc + floor(ph)) % #GLINTS + 1]
  				local k = sin(u / 0.16 * pi)
@@ -14,7 +14,7 @@
  				book.glint:ClearAllPoints()
  				book.glint:SetPoint("CENTER", book, "CENTER", spot[1] * size, spot[2] * size)
  				book.glint:SetAlpha(k)
-@@ -597,8 +600,11 @@
+@@ -692,8 +695,11 @@
  				local depth = sin(a)                 -- in front when positive
  				m:ClearAllPoints()
  				m:SetPoint("CENTER", book, "CENTER", cos(a) * size * 0.56, -0.08 * size + depth * size * 0.12 + sin(t * 3 + i) * size * 0.05)
