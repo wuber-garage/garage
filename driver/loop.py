@@ -52,6 +52,10 @@ class Stop(Exception):
     """The loop ends here, with a reason."""
 
 
+class NoGoal(Stop):
+    """No goal can take a try: only a new release (or the maintainer) changes that."""
+
+
 class Paused(Exception):
     """A pause or stop flag exists."""
 
@@ -312,8 +316,8 @@ def next_target(goals, state):
             continue
         if goal["state"] != "ready":
             if used:
-                raise Stop("%s used up, %s needs building" % (goal_name(used), goal_name(goal)))
-            raise Stop("the next goal (%s) is not ready: it waits for tools or the maintainer" % goal["id"])
+                raise NoGoal("%s used up, %s needs building" % (goal_name(used), goal_name(goal)))
+            raise NoGoal("the next goal (%s) is not ready: it waits for tools or the maintainer" % goal["id"])
         switch_goal(state, goal["id"])
         why = used_up(goal, state)
         if why and "move_on_after_rejects_in_a_row" not in goal["trial"]:
@@ -324,8 +328,8 @@ def next_target(goals, state):
             continue
         return goal, next(e for e in goal["files"] if not file_state(state, e["path"])["done"])
     if used:
-        raise Stop("%s used up and no ready goal is left" % goal_name(used))
-    raise Stop("every goal is done")
+        raise NoGoal("%s used up and no ready goal is left" % goal_name(used))
+    raise NoGoal("every goal is done")
 
 
 def next_targets(goals, state, count):
@@ -1452,6 +1456,14 @@ class Driver(retest.Retester):
         midnight = datetime.datetime.combine(now.date() + datetime.timedelta(days=1), datetime.time(0, 1))
         return max(60, int((midnight - now).total_seconds()))
 
+    @staticmethod
+    def reopen_goals(state, old_pin):
+        """A new release is new files: used-up goals are ready again, with fresh trial counters. The old counters are
+        kept under before_pins. goals.json's "done" and "skipped" goals stay as they are."""
+        old = {k: state.get(k) for k in COUNTERS + ("goal", "past_goals", "exhausted", "stopped")}
+        state.setdefault("before_pins", {})[old_pin[:7]] = old
+        state.update(tries=0, kept=0, rejects_in_a_row=0, files={}, past_goals={}, exhausted={}, stopped=None)
+
     def note_stop(self, why):
         """The reason the loop ended, for the status page."""
         state = self.load_state()
@@ -1468,6 +1480,13 @@ class Driver(retest.Retester):
             while True:
                 try:
                     self.one_try()
+                except NoGoal as e:
+                    if once or not self.cfg.get("wait_for_release"):
+                        raise
+                    self.log("%s: waiting for the next Wuber release" % e)
+                    self.note_stop("%s: waiting for the next Wuber release" % e)
+                    self.nap(1800)
+                    continue
                 except DayUsed as e:
                     if once:
                         raise

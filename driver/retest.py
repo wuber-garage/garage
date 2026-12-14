@@ -170,6 +170,7 @@ class Retester:
         with open(path, "wb") as fh:
             fh.write(text.encode("utf-8"))
         state["retest"], state["base_run"] = rt, None
+        self.reopen_goals(state, pin)
         self.save_state(state)
         self.git("add", "-A", "--", "goals.json", *(["winners", "before"] if moved else []))
         self.git("commit", "-m", "Pin: Wuber %s" % found["name"])

@@ -1,5 +1,7 @@
 # garage
 
+A new Wuber release re-tests everything saved and reopens used-up goals. With "wait_for_release" in the settings the loop waits for that release instead of ending when no goal is left.
+
 A practice garage for [Wuber](https://github.com/WuberAddon/wuber) (a World of Warcraft addon, GPL-3.0).
 
 A coding agent suggests one small change to one file of Wuber, for the goal being worked on (see below), and this
