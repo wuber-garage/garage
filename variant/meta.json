@@ -1,0 +1,7 @@
+{
+ "id": "20261214-143032-9",
+ "goal": "calls-and-messages",
+ "file": "Wuber/FX/Effects.lua",
+ "idea": "Track the shown state of the crown's motes and glint (and the glint's anchor offset and glow alpha) in `crownExtra` to skip redundant `Show`, `Hide`, `ClearAllPoints`, `SetPoint`, and `SetAlpha` calls",
+ "added_so_far": 0
+}
