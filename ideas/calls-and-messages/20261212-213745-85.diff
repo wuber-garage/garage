@@ -1,6 +1,6 @@
 --- a/Wuber/UI/Window.lua
 +++ b/Wuber/UI/Window.lua
-@@ -119,6 +119,11 @@
+@@ -187,6 +187,11 @@
  end
  UI.WantedScale = wantedScale
  
@@ -12,7 +12,7 @@
  local function applyScale()
  	local win = ui.win
  	if not win then return end
-@@ -127,6 +132,7 @@
+@@ -195,6 +200,7 @@
  	if math.abs((N(win:GetScale()) or 0) - s) > 0.0001 then win:SetScale(s) end
  	-- the Fold: does an unfolded window still fit at this size?
  	if UI.Fold and win:IsShown() then W.Safe("fold", UI.Fold.Apply) end
@@ -20,7 +20,7 @@
  end
  UI.ApplyScale = applyScale
  
-@@ -227,6 +233,7 @@
+@@ -295,6 +301,7 @@
  	if key == ui.pageKey then return end
  	ui.pageKey = key
  	W.Fire("PAGE", key)
@@ -28,7 +28,7 @@
  end
  
  -- (the tab ids are written as string keys: each is also the key of the label drawn with W.L[name], see addTab)
-@@ -258,6 +265,7 @@
+@@ -326,6 +333,7 @@
  
  -- The header buttons that show, right to left from 16 inside the window's right edge, 8 apart.
  function UI.HeadLayout()
@@ -36,7 +36,7 @@
  	local top = ui.top
  	if not top then return end
  	local x = -HEAD.edge
-@@ -323,12 +331,20 @@
+@@ -389,12 +397,20 @@
  -- The width the header buttons take at the right (see the top of this file).
  function UI.HeadRoom(where)
  	if not ui.win then return 0 end
@@ -59,7 +59,7 @@
  	local w, n = HEAD.edge, 0
  	for i = 1, (where == "x" and 1 or where == "plain" and 2 or 3) do
  		local b = headButtons()[i]
-@@ -339,6 +355,7 @@
+@@ -405,6 +421,7 @@
  			n = n + 1
  		end
  	end
@@ -67,8 +67,8 @@
  	return w
  end
  
-@@ -1057,6 +1074,8 @@
- 	W.Safe("minimap", MinimapMod.refreshMinimap)
+@@ -1172,6 +1189,8 @@
+ 	pcall(syncDriveTabMark)
  	local win = ui.win
  	if not (win and win:IsShown()) then return end
 +	local prevCaching = hrCaching
@@ -76,7 +76,7 @@
  	raise()
  	W.Safe("status bar", UI.UpdateStatusBar)
  	W.Safe("close", UI.SyncClose)
-@@ -1078,6 +1097,7 @@
+@@ -1193,6 +1212,7 @@
  	-- the share pills (flex, wrapped, cut): shown in a group, "Share after combat" in combat
  	if UI.Share and UI.Share.Sync then W.Safe("share", UI.Share.Sync) end
  	UI.SyncSecure()
@@ -84,7 +84,7 @@
  end
  
  ---------------------------------------------------------------------------
-@@ -1297,6 +1317,7 @@
+@@ -1446,6 +1466,7 @@
  -- (design 2, N) the window folds or unfolds: a page on its way is put in its place first (FOLD also comes when
  -- only the page changed in the unfolded window: that is the push itself and is left alone)
  W.Listen("FOLD", function(unfolded)

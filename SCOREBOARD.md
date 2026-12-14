@@ -1,9 +1,19 @@
 # Scoreboard
 
-Goal calls-and-messages: 80 tries, 1 kept.
+Goal calls-and-messages: 90 tries, 1 kept.
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-14 16:14 UTC | calls-and-messages | Wuber/UI/Minimap.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-14 16:14 UTC | calls-and-messages | Wuber/Drive/Places.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-14 16:14 UTC | calls-and-messages | Wuber/UI/Window.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-14 16:13 UTC | calls-and-messages | Wuber/UI/Driver/Rows.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-14 16:13 UTC | calls-and-messages | Wuber/UI/Toasts.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-14 16:13 UTC | calls-and-messages | Wuber/Core/Runtime.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-14 16:13 UTC | calls-and-messages | Wuber/UI/Driver/Console.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-14 16:13 UTC | calls-and-messages | Wuber/FX/Effects.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-14 16:13 UTC | calls-and-messages | Wuber/UI/Map/Map.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-14 16:12 UTC | calls-and-messages | Wuber/Core/Places.lua | rejected |  | none | none: the helper found nothing to change |
 | 2026-12-14 16:11 UTC | calls-and-messages | Wuber/Theme/Forms.lua | rejected | calls_driver 512240.5, 512240.5; calls_rider 393649.7, 390954.5; msg_bytes 448.0, 448.0 | Skip redundant `SetColor`, `SetTextColor`, `SetVertexColor`, `SetWidth`, and `GetText` calls in `T.Tag:SetTag` and `T.Tag:SetChosen` when the resolved colours,  | no session's calls lower by 1% and message bytes not lower by 5% (driver 512240.5 -> 512240.5, rider 393649.7 -> 390954.5) |
 | 2026-12-14 16:11 UTC | calls-and-messages | Wuber/UI/Driver/Draw.lua | rejected |  | Cache unchanged state on the console's fixed header widgets (`D.PaintFuel`, `drawStatus`, `drawSlot`, and `drawControls`) to skip redundant `ClearAllPoints`, `S | check.lua failed: FAIL UI/Driver/Draw.lua:0 2029 lines (a module's cap is 2000) test files: 1 H.* assignment(s) at file load (L6) lab: 51 files scanned check: 1 |
 | 2026-12-14 16:11 UTC | calls-and-messages | Wuber/UI/Driver/Rows.lua | rejected | calls_driver 471381.3, 471264.8; calls_rider 369203.1, 369125.4; msg_bytes 448.0, 448.0 | Skip redundant IsTruncated and T.TextWidth calls in fits() during D.PaintRow when a row has only one status form, when the first form already fit in a narrower  | no session's calls lower by 1% and message bytes not lower by 5% (driver 471381.3 -> 471264.8, rider 369203.1 -> 369125.4) |

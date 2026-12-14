@@ -1,5 +1,5 @@
 {
- "tries": 80,
+ "tries": 90,
  "kept": 1,
  "history": [
   {
@@ -9416,6 +9416,106 @@
     }
    },
    "when": "2026-12-14 16:11 UTC"
+  },
+  {
+   "id": "20261214-161259-87",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Core/Places.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-14 16:12 UTC"
+  },
+  {
+   "id": "20261214-161300-88",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Map/Map.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-14 16:13 UTC"
+  },
+  {
+   "id": "20261214-161307-90",
+   "goal": "calls-and-messages",
+   "file": "Wuber/FX/Effects.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-14 16:13 UTC"
+  },
+  {
+   "id": "20261214-161309-96",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Console.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-14 16:13 UTC"
+  },
+  {
+   "id": "20261214-161324-84",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Core/Runtime.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-14 16:13 UTC"
+  },
+  {
+   "id": "20261214-161329-91",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Toasts.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-14 16:13 UTC"
+  },
+  {
+   "id": "20261214-161341-83",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Rows.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-14 16:13 UTC"
+  },
+  {
+   "id": "20261214-161425-82",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Window.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-14 16:14 UTC"
+  },
+  {
+   "id": "20261214-161434-93",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Drive/Places.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-14 16:14 UTC"
+  },
+  {
+   "id": "20261214-161447-86",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Minimap.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-14 16:14 UTC"
   }
  ],
  "goal": "calls-and-messages",
