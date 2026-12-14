@@ -1,0 +1,7 @@
+{
+ "id": "20261214-155327-54",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Earnings.lua",
+ "idea": "Cache bar heights, visibility, colours, target-dash positions, and target-label state in `paintChart` (and hide `b.shine` once in `buildChart`) so unchanged chart updates skip ~335 widget setter calls",
+ "added_so_far": 0
+}
