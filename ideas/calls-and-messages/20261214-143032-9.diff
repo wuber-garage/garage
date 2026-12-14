@@ -1,0 +1,93 @@
+--- a/Wuber/FX/Effects.lua
++++ b/Wuber/FX/Effects.lua
+@@ -658,12 +658,18 @@
+ 	if book.glow then
+ 		local a = 0.42
+ 		if mode ~= "off" then a = 0.36 + 0.14 * sin(t * 2.1 + ph) end
+-		book.glow:SetAlpha(a)
++		if book.glowAlpha ~= a then
++			book.glowAlpha = a
++			book.glow:SetAlpha(a)
++		end
+ 	end
+ 	-- a glint flashing on a gem every few seconds
+ 	if book.glint then
+ 		if mode == "off" then
+-			book.glint:Hide()
++			if book.glintShown ~= false then
++				book.glint:Hide()
++				book.glintShown = false
++			end
+ 		else
+ 			local period = 2.6
+ 			local u = ((t + ph) % period) / period
+@@ -672,22 +678,34 @@
+ 				local spot = GLINTS[(cyc + floor(ph)) % #GLINTS + 1]
+ 				local k = sin(u / 0.16 * pi)
+ 				local s = size * (0.25 + 0.35 * k)
++				local gx, gy = spot[1] * size, spot[2] * size
+ 				book.glint:SetSize(s, s)
+-				book.glint:ClearAllPoints()
+-				book.glint:SetPoint("CENTER", book, "CENTER", spot[1] * size, spot[2] * size)
++				if book.glintX ~= gx or book.glintY ~= gy then
++					book.glint:ClearAllPoints()
++					book.glint:SetPoint("CENTER", book, "CENTER", gx, gy)
++					book.glintX, book.glintY = gx, gy
++				end
+ 				book.glint:SetAlpha(k)
+-				book.glint:Show()
+-			else
++				if not book.glintShown then
++					book.glint:Show()
++					book.glintShown = true
++				end
++			elseif book.glintShown ~= false then
+ 				book.glint:Hide()
++				book.glintShown = false
+ 			end
+ 		end
+ 	end
+ 	-- motes circling the crown (full effects only)
+ 	if book.motes then
+-		for i, m in ipairs(book.motes) do
+-			if mode ~= "full" then
+-				m:Hide()
+-			else
++		if mode ~= "full" then
++			if book.motesShown ~= false then
++				for _, m in ipairs(book.motes) do m:Hide() end
++				book.motesShown = false
++			end
++		else
++			local needShow = not book.motesShown
++			for i, m in ipairs(book.motes) do
+ 				local a = t * 1.4 + ph + i * 2.094
+ 				local depth = sin(a)                 -- in front when positive
+ 				m:ClearAllPoints()
+@@ -695,8 +713,9 @@
+ 				local s = size * (0.12 + 0.05 * depth)
+ 				m:SetSize(s, s)
+ 				m:SetAlpha(0.35 + 0.45 * (depth + 1) / 2)
+-				m:Show()
++				if needShow then m:Show() end
+ 			end
++			book.motesShown = true
+ 		end
+ 	end
+ end
+@@ -750,6 +769,7 @@
+ 		book.glow = glow
+ 		book.glint = addSprite(book, "star", "OVERLAY", 3, { 1, 0.95, 0.8 }, "ADD", true)
+ 		book.glint:Hide()
++		book.glintShown = false
+ 		book.motes = {}
+ 		for i = 1, 3 do
+ 			local col = gold and (i == 2 and { 1, 0.93, 0.70 } or C.gold) or (i == 2 and C.gold or C.magenta)
+@@ -757,6 +777,7 @@
+ 			m:Hide()
+ 			book.motes[i] = m
+ 		end
++		book.motesShown = false
+ 		book.extra = crownExtra
+ 		book.SetCrownSize = function(self, s)
+ 			s = W.Num(s) or self.size

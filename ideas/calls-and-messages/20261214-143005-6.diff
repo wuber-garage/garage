@@ -1,0 +1,41 @@
+--- a/Wuber/Core/Places.lua
++++ b/Wuber/Core/Places.lua
+@@ -326,19 +326,15 @@
+ -- else the place at the player's map position, else the zone (its place name if it is
+ -- one), else the map's name. Returns name (always a string), place (or nil).
+ function W.DestHere()
+-	local sub = str(call(GetSubZoneText))
+-	local p = sub and exact(sub)
+-	if p and p.kind ~= "zone" then return p.name, p end
+-	local mapID, x, y
+-	if W.MyPosition ~= myPosition then
+-		mapID, x, y = W.MyPosition()
+-		p = W.PlaceAt(mapID, x, y)
+-		if p then return p.name, p end
+-	else
++	local mapID, x, y, p
++	if W.MyPosition == myPosition then
+ 		local CM = C_Map
+ 		mapID = type(CM) == "table" and num(call(CM.GetBestMapForUnit, "player")) or nil
+ 		local spot = mapID and spotByMap[mapID] or nil
+ 		if type(spot) == "table" then return spot.name, spot end
++		local sub = str(call(GetSubZoneText))
++		p = sub and exact(sub)
++		if p and p.kind ~= "zone" then return p.name, p end
+ 		if spot then
+ 			local pos = call(CM.GetPlayerMapPosition, mapID, "player")
+ 			if pos ~= nil and W.Plain(pos) ~= nil then
+@@ -349,6 +345,13 @@
+ 				end
+ 			end
+ 		end
++	else
++		local sub = str(call(GetSubZoneText))
++		p = sub and exact(sub)
++		if p and p.kind ~= "zone" then return p.name, p end
++		mapID, x, y = W.MyPosition()
++		p = W.PlaceAt(mapID, x, y)
++		if p then return p.name, p end
+ 	end
+ 	local zone = str(call(GetRealZoneText)) or str(call(GetZoneText))
+ 	if zone then

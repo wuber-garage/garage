@@ -1,0 +1,20 @@
+--- a/Wuber/UI/Driver/Console.lua
++++ b/Wuber/UI/Driver/Console.lua
+@@ -241,14 +241,15 @@
+ 
+ -- The big button's slot while the console is really on screen, else nil.
+ function D.Slot()
+-	if not ui or not ui.console or not ui.console:IsVisible() then return nil end
++	if not ui or not ui.console then return nil end
+ 	local U = W.UI
+ 	local st = U and U.state
+-	if not st or not st.win or not st.win:IsShown() then return nil end
++	if not st or not st.win then return nil end
+ 	if st.tab ~= "Drive" or st.settingsOpen or st.moving or st.closing or st.splashing then return nil end
+ 	if D.sub or D.pageMoving then return nil end -- (design 2, N) nor while a page is on its way
+ 	-- an open price / place sheet lies over the slot: the secure button must not sit above it
+ 	if D.SheetOpen() then return nil end
++	if not ui.console:IsVisible() or not st.win:IsShown() then return nil end
+ 	return ui.console.slot
+ end
+ 

@@ -1,0 +1,32 @@
+--- a/Wuber/UI/Window.lua
++++ b/Wuber/UI/Window.lua
+@@ -345,7 +345,7 @@
+ -- game's own dialogs that lie over Wuber.
+ -- the round "back" chevrons of the pushed pages (UI.HeadPush's frames): Button children flagged wuberBackArrow (T.RoundButton with the "back" glyph), looked
+ -- for down to four levels (each page makes its own; none has a name to look up)
+-local function backButtons(list)
++local function backButtons(list, visibleOnly)
+ 	local function walk(f, depth)
+ 		if type(f) ~= "table" or type(f.GetChildren) ~= "function" then return end
+ 		for _, c in ipairs({ f:GetChildren() }) do
+@@ -356,7 +356,10 @@
+ 			end
+ 		end
+ 	end
+-	for i = 1, #pushed do walk(pushed[i], 1) end
++	for i = 1, #pushed do
++		local f = pushed[i]
++		if not visibleOnly or (f.IsVisible and f:IsVisible()) then walk(f, 1) end
++	end
+ 	return list
+ end
+ 
+@@ -438,7 +441,7 @@
+ 	if not (top and win and top.SetHitRectInsets) then return 0 end
+ 	local list = {}
+ 	for i = 1, #headControls do list[#list + 1] = headControls[i] end
+-	backButtons(list)
++	backButtons(list, true)
+ 	local wl, wt, wr, wb = N(win:GetLeft()), N(win:GetTop()), N(win:GetRight()), N(win:GetBottom())
+ 	local inset, rinset = 0, 0
+ 	for _, c in ipairs(list) do

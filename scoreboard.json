@@ -1,5 +1,5 @@
 {
- "tries": 3,
+ "tries": 16,
  "kept": 0,
  "history": [
   {
@@ -8041,6 +8041,292 @@
    "why": "rules: 57 added lines, at most 40 a try",
    "scores": {},
    "when": "2026-12-14 14:32 UTC"
+  },
+  {
+   "id": "20261214-142948-2",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Window.lua",
+   "idea": "Skip walking hidden pushed pages in backButtons when called from UI.HeadHit, eliminating thousands of GetChildren calls per minute on descendants that cannot be visible.",
+   "result": "reject",
+   "why": "screens SetSize calls rose from 42126 to 42184; screens SetText calls rose from 24236 to 24271; screens Show calls rose from 22965 to 22982",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 506998.9
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 388340.9
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-14 14:38 UTC"
+  },
+  {
+   "id": "20261214-142956-11",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Draw.lua",
+   "idea": "Cache queue card and divider layout/visibility state in `layCards` and `hideCards` (and set divider height once on creation) so unchanged refreshes skip redundant `GetFrameLevel`, `SetFrameLevel`, `Cl",
+   "result": "reject",
+   "why": "check.lua failed: FAIL UI/Driver/Draw.lua:0 2032 lines (a module's cap is 2000)\ntest files: 1 H.* assignment(s) at file load (L6)\nlab: 51 files scanned\ncheck: 175 files, 175 modules, 1 failures, 17 warnings (--warn lists them)",
+   "scores": {},
+   "when": "2026-12-14 14:38 UTC"
+  },
+  {
+   "id": "20261214-143005-6",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Core/Places.lua",
+   "idea": "In W.DestHere(), check whether C_Map.GetBestMapForUnit(\"player\") is a capital city map before calling GetSubZoneText(), skipping GetSubZoneText() on city maps.",
+   "result": "reject",
+   "why": "screens Hide calls rose from 6848 to 6861; screens SetSize calls rose from 41937 to 42000; screens SetText calls rose from 24165 to 24200",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 492696.7
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 382026.2
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-14 14:38 UTC"
+  },
+  {
+   "id": "20261214-143024-7",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Map/Map.lua",
+   "idea": "Skip idle hover updates and track hover tag/button visibility in Lua so the map tick avoids per-tick `GetTime`, `IsMouseOver`, `Hide`, and `IsShown` calls when no place is hovered.",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 512240.5 -> 509240, rider 393649.7 -> 390647.6)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 509240.0
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 390647.6
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-14 14:38 UTC"
+  },
+  {
+   "id": "20261214-143032-9",
+   "goal": "calls-and-messages",
+   "file": "Wuber/FX/Effects.lua",
+   "idea": "Track the shown state of the crown's motes and glint (and the glint's anchor offset and glow alpha) in `crownExtra` to skip redundant `Show`, `Hide`, `ClearAllPoints`, `SetPoint`, and `SetAlpha` calls",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 512240.5 -> 509748.2, rider 393649.7 -> 393649.7)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 509748.2
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 393649.7
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-14 14:38 UTC"
+  },
+  {
+   "id": "20261214-143042-1",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Theme/Tokens.lua",
+   "idea": "Skip SetWidth and T.Fit in T.Text's SetWidth wrapper when the requested numeric width matches the width already set on the font string.",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 512240.5 -> 507394.9, rider 393649.7 -> 390978.9)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 507394.9
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 390978.9
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-14 14:38 UTC"
+  },
+  {
+   "id": "20261214-143042-4",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Drive/Core.lua",
+   "idea": "Cache a known summoning spell in DR.Ritual until SPELLS_CHANGED or login and defer C_Spell.GetSpellName until needed, saving repeated C_Spell.GetSpellName, C_Spell.GetSpellInfo and issecretvalue calls",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 481548.1 -> 479808.5, rider 366671.1 -> 365818.7)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 481548.1,
+     "variant": 479808.5
+    },
+    "calls_rider": {
+     "untouched": 366671.1,
+     "variant": 365818.7
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-14 14:38 UTC"
+  },
+  {
+   "id": "20261214-143116-8",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Theme/Forms.lua",
+   "idea": "Stop `T.EdgeFade` from running its 0.2 s `OnUpdate` poll on `T.Scroll` frames (which already call `fd:Update()` on every scroll, resize, show, and content change) and skip redundant `SetHeight` and `S",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 512240.5 -> 508637.4, rider 393649.7 -> 392449.8)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 508637.4
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 392449.8
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-14 14:38 UTC"
+  },
+  {
+   "id": "20261214-143127-15",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Console.lua",
+   "idea": "Check the cheap Lua state guards in `D.Slot()` before calling `ui.console:IsVisible()` and `st.win:IsShown()`, skipping those game calls whenever the Drive tab is not active or a subscreen, sheet, or ",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 512240.5 -> 512180.6, rider 393649.7 -> 393414.7)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 512180.6
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 393414.7
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-14 14:38 UTC"
+  },
+  {
+   "id": "20261214-143149-14",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Build.lua",
+   "idea": "Skip redundant icon, color, text, T.Fit, sizing, anchoring, and show/hide calls in drawFirstShift, hideFirstShift, drawFirstShiftCard, and hideFirstShiftCard when the tick state, text, position, and v",
+   "result": "promising",
+   "why": "calls_driver 512240.5 -> 502019.2 a minute",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 502019.2
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 393649.7
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-14 14:38 UTC"
+  },
+  {
+   "id": "20261214-143150-3",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Core/Runtime.lua",
+   "idea": "Cache W.UnitName results for player, target, party1..4, and raid1..40 across dispatches until group, target, unit-name, world, or W.Try invalidation, saving repeated UnitName game calls.",
+   "result": "reject",
+   "why": "screens Hide calls rose from 6787 to 6861; screens SetSize calls rose from 41218 to 41832; screens SetText calls rose from 23906 to 24125",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 503380.9
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 381593.0
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-14 14:38 UTC"
+  },
+  {
+   "id": "20261214-143236-12",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Drive/Places.lua",
+   "idea": "Skip the helpers/captain pass in DR.WorkStations when no stations exist, skip looking up runnerPlace when there is only one station, and reuse already-fetched DR.PlaceOf results within the same call t",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 512240.5 -> 509132.5, rider 393649.7 -> 391175.7)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 509132.5
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 391175.7
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-14 14:38 UTC"
+  },
+  {
+   "id": "20261214-143255-16",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Drive/Log.lua",
+   "idea": "Use `now()` (`time()`) instead of `GetTime()` in `DR.LogTick()` to avoid ~359 `GetTime` game calls per minute.",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 512240.5 -> 512096.7, rider 393649.7 -> 393434.3)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 512096.7
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 393434.3
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-14 14:38 UTC"
   }
  ],
  "goal": "calls-and-messages",

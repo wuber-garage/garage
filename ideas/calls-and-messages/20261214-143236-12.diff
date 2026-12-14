@@ -1,0 +1,53 @@
+--- a/Wuber/Drive/Places.lua
++++ b/Wuber/Drive/Places.lua
+@@ -1006,10 +1006,11 @@
+ 		st.map = st.map or map
+ 		return st
+ 	end
+-	local isSummoner = {}
++	local isSummoner, placeOf = {}, {}
+ 	for _, k in ipairs(keys) do
+ 		if k == W.myKey or DR.units[k] then
+ 			local place, map = DR.PlaceOf(k)
++			placeOf[k] = place or false
+ 			if place then
+ 				local st = stationAt(place, map)
+ 				st.summoners[#st.summoners + 1] = k
+@@ -1017,23 +1018,29 @@
+ 			end
+ 		end
+ 	end
++	if #out == 0 then return out end
+ 	-- the helpers (any crew member, the runner too) where they stand
+ 	local others = { W.myKey }
+ 	for _, m in ipairs(DR.char().crew) do others[#others + 1] = W.Key(m.name) end
+ 	local cap = DR.char().captain
+ 	if cap ~= "" then others[#others + 1] = W.Key(cap) end
++	local capKey = #out > 1 and DR.CaptainKey() or nil
+ 	local runnerPlace
+ 	for _, k in ipairs(others) do
+-		if k and not isSummoner[k] and (k == W.myKey or DR.units[k]) then
++		if k and not isSummoner[k] and placeOf[k] == nil and (k == W.myKey or DR.units[k]) then
+ 			local place = DR.PlaceOf(k)
++			placeOf[k] = place or false
+ 			local st = place and byPlace[W.NormPlace(place)]
+-			if st then
+-				local dup = false
+-				for _, h in ipairs(st.helpers) do if h == k then dup = true end end
+-				if not dup then st.helpers[#st.helpers + 1] = k end
+-			end
+-		end
+-		if k and k == DR.CaptainKey() then runnerPlace = DR.PlaceOf(k) end
++			if st then st.helpers[#st.helpers + 1] = k end
++		end
++		if k and k == capKey and runnerPlace == nil then
++			local place = placeOf[k]
++			if place == nil then
++				place = DR.PlaceOf(k)
++				placeOf[k] = place or false
++			end
++			runnerPlace = place or nil
++		end
+ 	end
+ 	for _, st in ipairs(out) do
+ 		st.ready = #st.summoners >= 1 and #st.summoners + #st.helpers >= 3

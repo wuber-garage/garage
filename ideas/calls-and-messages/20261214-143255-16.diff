@@ -1,0 +1,22 @@
+--- a/Wuber/Drive/Log.lua
++++ b/Wuber/Drive/Log.lua
+@@ -422,7 +422,7 @@
+ 	return n
+ end
+ 
+-local lastMinute -- GetTime() of the last minute counted
++local lastMinute -- now() of the last minute counted
+ 
+ local function minute()
+ 	local l = log()
+@@ -443,8 +443,8 @@
+ 		lastMinute = nil
+ 		return
+ 	end
+-	local t = GetTime()
+-	if not lastMinute then
++	local t = now()
++	if not lastMinute or t < lastMinute then
+ 		lastMinute = t
+ 		return
+ 	end

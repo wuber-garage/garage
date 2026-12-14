@@ -1,0 +1,73 @@
+--- a/Wuber/Theme/Forms.lua
++++ b/Wuber/Theme/Forms.lua
+@@ -329,7 +329,8 @@
+ 	local holder = CreateFrame("Frame", nil, view)
+ 	holder:SetAllPoints(view)
+ 	local fd = { view = view, holder = holder, colour = opts.colour or "black", size = opts.size or 24,
+-		content = opts.content, source = opts.source, lift = tonumber(opts.lift) or 40, wait = 0 }
++		content = opts.content, source = opts.source, lift = tonumber(opts.lift) or 40, wait = 0,
++		topShown = false, botShown = false }
+ 	fd.top, fd.bottom = fadeTex(holder, true), fadeTex(holder, false)
+ 	if opts.bar ~= false then
+ 		fd.track = barTex(holder, "white", 0.08)
+@@ -371,25 +372,37 @@
+ 		if self.source then self.fOff, self.fMax = above, above + below end
+ 		paintBar(self, above, below, h)
+ 		local size = math.max(4, math.min(self.size, math.floor(h / 4)))
+-		self.top:SetHeight(size)
+-		self.bottom:SetHeight(size)
+-		self.top:SetShown(above > 1)
+-		self.bottom:SetShown(below > 1)
++		if self.fadeSize ~= size then
++			self.fadeSize = size
++			self.top:SetHeight(size)
++			self.bottom:SetHeight(size)
++		end
++		local showTop, showBot = above > 1, below > 1
++		if self.topShown ~= showTop then
++			self.topShown = showTop
++			self.top:SetShown(showTop)
++		end
++		if self.botShown ~= showBot then
++			self.botShown = showBot
++			self.bottom:SetShown(showBot)
++		end
+ 	end
+ 	fd:SetColour(fd.colour)
+ 	if type(T.OnTheme) == "function" then
+ 		T.OnTheme(fd, function(self) self:SetColour(self.colour) end)
+ 	end
+-	holder:SetScript("OnUpdate", function(_, elapsed)
+-		fd.wait = fd.wait - (tonumber(elapsed) or 0)
+-		if fd.wait > 0 then
+-			-- the bar follows the smooth scroll every frame (the fades 5 times a second)
+-			if fd.thumb then pcall(fd.Follow, fd) end
+-			return
+-		end
+-		fd.wait = 0.2
+-		pcall(fd.Update, fd)
+-	end)
++	if opts.poll ~= false then
++		holder:SetScript("OnUpdate", function(_, elapsed)
++			fd.wait = fd.wait - (tonumber(elapsed) or 0)
++			if fd.wait > 0 then
++				-- the bar follows the smooth scroll every frame (the fades 5 times a second)
++				if fd.thumb then pcall(fd.Follow, fd) end
++				return
++			end
++			fd.wait = 0.2
++			pcall(fd.Update, fd)
++		end)
++	end
+ 	view.edgeFade = fd
+ 	return fd
+ end
+@@ -564,7 +577,7 @@
+ 	s.content = c
+ 	s.offset, s.target, s.max = 0, 0, 0
+ 	local fd = T.EdgeFade(clip, { colour = opts and opts.colour, size = opts and opts.size, lift = opts and opts.lift, content = c,
+-		source = snapOn and function() return s.offset, s.max end or nil })
++		source = snapOn and function() return s.offset, s.max end or nil, poll = false })
+ 	s.edgeFade = fd -- (a snap list: the fade is also on s.clip, the frame that clips)
+ 	local rows, stops, maxStop, spare
+ 	local function fullH() return tonumber(Try(s, "GetHeight")) or 0 end
