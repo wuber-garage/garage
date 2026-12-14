@@ -1,5 +1,5 @@
 {
- "tries": 40,
+ "tries": 48,
  "kept": 1,
  "history": [
   {
@@ -8707,6 +8707,190 @@
    "why": "rules: banned word in an added line: _G",
    "scores": {},
    "when": "2026-12-14 15:22 UTC"
+  },
+  {
+   "id": "20261214-151911-35",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Build.lua",
+   "idea": "Cache text, color, crystal visibility, and widths in FuelGauge's SetShards and SetCrystal to skip redundant SetWidth, SetText, SetTextColor, SetShown, Hide, and textW game calls when unchanged.",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 502019.2 -> 501080.2, rider 393649.7 -> 392805.7)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 502019.2,
+     "variant": 501080.2
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 392805.7
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-14 15:27 UTC"
+  },
+  {
+   "id": "20261214-151913-34",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Earnings.lua",
+   "idea": "Stop `s.cueTick` from polling `moreCue` every 0.2 s while Earnings is open by hiding `s.cueTick` and invoking `moreCue` from `s.scroll`'s scroll callback (`onScroll` / `ScrollTo`) in addition to `s.up",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 512240.5 -> 512240.5, rider 393649.7 -> 393649.7)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 512240.5
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 393649.7
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-14 15:27 UTC"
+  },
+  {
+   "id": "20261214-151931-44",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Drive/Core.lua",
+   "idea": "Cache DR.InRaid() and DR.GroupSize() between GROUP_ROSTER_UPDATE events (invalidated on GROUP_ROSTER_UPDATE, PLAYER_ENTERING_WORLD, login, DR.Roster(), or function replacement), saving repeated IsInRa",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 481548.1 -> 481548.1, rider 366671.1 -> 366671.1)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 481548.1,
+     "variant": 481548.1
+    },
+    "calls_rider": {
+     "untouched": 366671.1,
+     "variant": 366671.1
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-14 15:27 UTC"
+  },
+  {
+   "id": "20261214-151957-42",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Window.lua",
+   "idea": "Skip redundant `UI.HeadHit()` recomputation (and its `backButtons` `GetChildren` walk, `cutOff`, and `HeadRoom` calls) during `UI.RefreshNow()` polling ticks when no pushed page is visible, no header ",
+   "result": "reject",
+   "why": "screens Hide calls rose from 6821 to 6855; screens SetSize calls rose from 41532 to 42144; screens SetText calls rose from 24015 to 24254",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 503995.9
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 386792.5
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-14 15:27 UTC"
+  },
+  {
+   "id": "20261214-152023-47",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Map/Map.lua",
+   "idea": "Pass the already-read canvas, shown map ID, and stitched state through the map tick into `Layout`, `UpdateHover`, and `M.PlaceUnderCursor` so each tick avoids duplicate `MapShown`, `ShownMapID`, `Stit",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 512240.5 -> 509840.1, rider 393649.7 -> 391249.7)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 509840.1
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 391249.7
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-14 15:27 UTC"
+  },
+  {
+   "id": "20261214-152131-41",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Theme/Tokens.lua",
+   "idea": "Cache whether a T.Text font string is anchored on both left and right edges (and its Box.pad horizontal inset), invalidating only when its anchor points change, to avoid repeated GetNumPoints and GetP",
+   "result": "reject",
+   "why": "driver memory held at the end (KB) rose from 74188 to 75170; rider memory held at the end (KB) rose from 83632 to 84779; screens Hide calls rose from 6845 to 6891",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 503379.7
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 389290.5
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-14 15:27 UTC"
+  },
+  {
+   "id": "20261214-152159-33",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Rows.lua",
+   "idea": "Cache each row's layout signature in layRow (and skip redundant roomRight widening and chip SetChip/SetTag updates) so unchanged refreshes skip SetWidth, T.FitWidth, T.TextWidth, and chip width reads.",
+   "result": "promising",
+   "why": "calls_driver 471381.3 -> 464273.5 a minute; calls_rider 369203.1 -> 365094.3 a minute",
+   "scores": {
+    "calls_driver": {
+     "untouched": 471381.3,
+     "variant": 464273.5
+    },
+    "calls_rider": {
+     "untouched": 369203.1,
+     "variant": 365094.3
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-14 15:27 UTC"
+  },
+  {
+   "id": "20261214-152237-48",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Theme/Forms.lua",
+   "idea": "Defer `T.Scroll:Snap()` (and its `collectRows` frame-tree walk of `GetChildren`, `GetRegions`, `IsShown`, `GetTop`, `GetBottom`, `GetText`, and `GetStringHeight`) while the scroll frame is hidden, run",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 512240.5 -> 512240.5, rider 393649.7 -> 393649.7)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 512240.5
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 393649.7
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-14 15:27 UTC"
   }
  ],
  "goal": "calls-and-messages",

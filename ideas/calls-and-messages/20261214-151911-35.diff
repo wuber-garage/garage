@@ -1,0 +1,60 @@
+--- a/Wuber/UI/Driver/Build.lua
++++ b/Wuber/UI/Driver/Build.lua
+@@ -69,19 +69,34 @@
+ 		self.shardText, self.shardColour, self.shardCount = words, colour, count
+ 		local picture = self.crystalOn == true and words ~= "" and count ~= nil
+ 		local text = picture and tostring(count) or words
+-		self.num:SetWidth(200) -- room first, so the text is fitted at its own size
+-		self.num:SetText(text)
+-		self.num:SetTextColor(T.RGB(colour))
+-		local tw = text == "" and 1 or math.ceil(textW(self.num) * 1.06) + 2
++		if self._textW == nil or self._text ~= text or self._pop ~= T.poppins then
++			self._text, self._pop = text, T.poppins
++			self.num:SetWidth(200) -- room first, so the text is fitted at its own size
++			self.num:SetText(text)
++			local numW = text == "" and 1 or math.ceil(textW(self.num) * 1.06) + 2
++			self._textW = numW
++			self.num:SetWidth(numW)
++		end
++		local r, gr, b, a = T.RGB(colour)
++		if self._r == nil or self._r ~= r or self._g ~= gr or self._b ~= b or self._a ~= a then
++			self._r, self._g, self._b, self._a = r, gr, b, a
++			self.num:SetTextColor(T.RGB(colour))
++		end
++		local tw = self._textW
+ 		self.textW = tw -- the number's (or the words') own room, without the picture
+ 		-- the picture right after the number, inside the gauge: the gauge grows by its room (a gap, the picture, a spare 3),
+ 		-- so every layout that reads g.w keeps it clear of the next thing
+ 		if picture then tw = tw + CRYSTAL_GAP + self.ch + 3 end
+ 		self.w = tw
+ 		self.picShown = picture
+-		if self.crystal then self.crystal:SetShown(picture) end
+-		self.num:SetWidth(text == "" and 1 or math.ceil(textW(self.num) * 1.06) + 2)
+-		self:SetWidth(tw)
++		if self.crystal and self._crystalShown ~= picture then
++			self._crystalShown = picture
++			self.crystal:SetShown(picture)
++		end
++		if self._w ~= tw then
++			self._w = tw
++			self:SetWidth(tw)
++		end
+ 	end
+ 	-- g:SetCrystal(on): the soul shard picture as the gauge's label, a plain texture made on first use. It does not need
+ 	-- W.FX and never turns. If it cannot be made (no texture), the gauge keeps its words. Call it before SetShards, which
+@@ -94,10 +109,14 @@
+ 				pcall(tex.SetSize, tex, self.ch, self.ch)
+ 				pcall(tex.SetPoint, tex, "RIGHT", self, "RIGHT", -3, 0)
+ 				self.crystal = tex
++				self._crystalShown = nil
+ 			end
+ 		end
+ 		self.crystalOn = on and self.crystal ~= nil
+-		if self.crystal and not self.crystalOn then self.crystal:Hide() end
++		if self.crystal and not self.crystalOn and self._crystalShown ~= false then
++			self._crystalShown = false
++			self.crystal:Hide()
++		end
+ 	end
+ 	g:EnableMouse(true)
+ 	-- the one tooltip of the gauge (never a second): the count in words as its title, the translated count words
