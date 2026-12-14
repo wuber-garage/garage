@@ -1,0 +1,7 @@
+{
+ "id": "20261214-150701-21",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Theme/Tokens.lua",
+ "idea": "Skip calling T.FitWidth (and its Box.probe game calls) in Box.fit and Box.check when the measured width is not needed (unplaced, frozen, pinned, or fixed-width single-line boxes, and non-truncated lab",
+ "added_so_far": 0
+}
