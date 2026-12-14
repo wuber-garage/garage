@@ -1,0 +1,8 @@
+{
+ "id": "20261212-194819-55-va77680b-1",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Window.lua",
+ "idea": "Cache each pushed page's discovered `wuberBackArrow` buttons on its `pushed` entry once found, eliminating repeated recursive `GetChildren` walks in `backButtons` on every `UI.HeadHit` and `UI.HeadAbo",
+ "added_so_far": 0,
+ "retest": true
+}
