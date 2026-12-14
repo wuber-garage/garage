@@ -1,0 +1,8 @@
+{
+ "id": "20261212-194723-58-va77680b-1",
+ "goal": "calls-and-messages",
+ "file": "Wuber/FX/Effects.lua",
+ "idea": "Remove redundant `ClearAllPoints()` calls before `SetPoint(\"CENTER\", book, \"CENTER\", ...)` on crown glint and mote textures in `crownExtra`, since they only ever have a single `\"CENTER\"` anchor.",
+ "added_so_far": 0,
+ "retest": true
+}
