@@ -1,0 +1,7 @@
+{
+ "id": "20261214-161411-95",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Build.lua",
+ "idea": "Cache the goal bar's shown state, layout inputs, and anchor position in `D.BuildGoalBar`, `D.PaintGoalBar`, and `drawGoalBar` to skip redundant `Hide`, `Show`, sizing, text, and anchor game calls on e",
+ "added_so_far": 36
+}
