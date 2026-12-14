@@ -1,0 +1,7 @@
+{
+ "id": "20261214-155314-57",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Drive/Log.lua",
+ "idea": "Cache `GetServerTime()` in `serverNow()` for up to 60 seconds using Lua's `time()` offset to save ~161 `GetServerTime` game calls per minute.",
+ "added_so_far": 0
+}
