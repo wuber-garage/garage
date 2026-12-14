@@ -1,0 +1,7 @@
+{
+ "id": "20261214-150738-28",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Theme/Forms.lua",
+ "idea": "Skip redundant `Resnap`, `ClearAllPoints`/`SetPoint`, `GetHeight`, and duplicate `fd:Update` calls in `T.Scroll` when the view height or content scroll offset has not changed.",
+ "added_so_far": 0
+}
