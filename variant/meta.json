@@ -1,0 +1,7 @@
+{
+ "id": "20261214-143042-1",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Theme/Tokens.lua",
+ "idea": "Skip SetWidth and T.Fit in T.Text's SetWidth wrapper when the requested numeric width matches the width already set on the font string.",
+ "added_so_far": 0
+}
