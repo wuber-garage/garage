@@ -1,6 +1,6 @@
 --- a/Wuber/Core/Runtime.lua
 +++ b/Wuber/Core/Runtime.lua
-@@ -445,12 +445,32 @@
+@@ -457,12 +457,32 @@
  	for i = 1, #list do W.Safe("after combat", list[i]) end
  end)
  

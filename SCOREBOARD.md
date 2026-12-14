@@ -1,9 +1,15 @@
 # Scoreboard
 
-Goal calls-and-messages: 16 tries, 1 kept.
+Goal calls-and-messages: 22 tries, 1 kept.
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-14 15:07 UTC | calls-and-messages | Wuber/UI/Map/Map.lua | rejected |  | Watch WuberFrame and WorldMapFrame changes with hooks so PlaceOnlyPill skips per-tick WindowCoversPillHome calls (IsShown, GetRight, GetEffectiveScale) while ne | rules: banned word in an added line: _G |
+| 2026-12-14 15:07 UTC | calls-and-messages | Wuber/Drive/Places.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-14 15:06 UTC | calls-and-messages | Wuber/UI/Minimap.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-14 15:04 UTC | calls-and-messages | Wuber/UI/Driver/State.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-14 15:04 UTC | calls-and-messages | Wuber/Core/Places.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-14 15:04 UTC | calls-and-messages | Wuber/Drive/Careful.lua | rejected |  | none | none: the helper found nothing to change |
 | 2026-12-14 15:02 UTC | calls-and-messages | Wuber/UI/Driver/Build.lua | kept | calls_driver 512240.5, 502019.2; calls_rider 393649.7, 393649.7; msg_bytes 448.0, 448.0 | Skip redundant icon, color, text, T.Fit, sizing, anchoring, and show/hide calls in drawFirstShift, hideFirstShift, drawFirstShiftCard, and hideFirstShiftCard wh | calls_driver 512240.5 -> 502019.2 a minute |
 | 2026-12-14 14:38 UTC | calls-and-messages | Wuber/Drive/Log.lua | rejected | calls_driver 512240.5, 512096.7; calls_rider 393649.7, 393434.3; msg_bytes 448.0, 448.0 | Use `now()` (`time()`) instead of `GetTime()` in `DR.LogTick()` to avoid ~359 `GetTime` game calls per minute. | no session's calls lower by 1% and message bytes not lower by 5% (driver 512240.5 -> 512096.7, rider 393649.7 -> 393434.3) |
 | 2026-12-14 14:38 UTC | calls-and-messages | Wuber/Drive/Places.lua | rejected | calls_driver 512240.5, 509132.5; calls_rider 393649.7, 391175.7; msg_bytes 448.0, 448.0 | Skip the helpers/captain pass in DR.WorkStations when no stations exist, skip looking up runnerPlace when there is only one station, and reuse already-fetched D | no session's calls lower by 1% and message bytes not lower by 5% (driver 512240.5 -> 509132.5, rider 393649.7 -> 391175.7) |

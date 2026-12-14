@@ -1,5 +1,5 @@
 {
- "tries": 16,
+ "tries": 22,
  "kept": 1,
  "history": [
   {
@@ -8350,6 +8350,66 @@
     }
    },
    "when": "2026-12-14 15:02 UTC"
+  },
+  {
+   "id": "20261214-150429-19",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Drive/Careful.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-14 15:04 UTC"
+  },
+  {
+   "id": "20261214-150444-26",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Core/Places.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-14 15:04 UTC"
+  },
+  {
+   "id": "20261214-150453-18",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/State.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-14 15:04 UTC"
+  },
+  {
+   "id": "20261214-150638-25",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Minimap.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-14 15:06 UTC"
+  },
+  {
+   "id": "20261214-150716-32",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Drive/Places.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-14 15:07 UTC"
+  },
+  {
+   "id": "20261214-150723-27",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Map/Map.lua",
+   "idea": "Watch WuberFrame and WorldMapFrame changes with hooks so PlaceOnlyPill skips per-tick WindowCoversPillHome calls (IsShown, GetRight, GetEffectiveScale) while neither frame has changed.",
+   "result": "reject",
+   "why": "rules: banned word in an added line: _G",
+   "scores": {},
+   "when": "2026-12-14 15:07 UTC"
   }
  ],
  "goal": "calls-and-messages",

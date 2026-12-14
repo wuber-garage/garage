@@ -1,6 +1,6 @@
 --- a/Wuber/FX/Effects.lua
 +++ b/Wuber/FX/Effects.lua
-@@ -577,9 +577,12 @@
+@@ -672,9 +672,12 @@
  				local spot = GLINTS[(cyc + floor(ph)) % #GLINTS + 1]
  				local k = sin(u / 0.16 * pi)
  				local s = size * (0.25 + 0.35 * k)
@@ -15,7 +15,7 @@
  				book.glint:SetAlpha(k)
  				book.glint:Show()
  			else
-@@ -595,7 +598,6 @@
+@@ -690,7 +693,6 @@
  			else
  				local a = t * 1.4 + ph + i * 2.094
  				local depth = sin(a)                 -- in front when positive
