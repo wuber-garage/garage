@@ -1,6 +1,6 @@
 --- a/Wuber/UI/Driver/Earnings.lua
 +++ b/Wuber/UI/Driver/Earnings.lua
-@@ -1236,11 +1236,7 @@
+@@ -1247,11 +1247,7 @@
  	hm.sub = T.Text(hm, "caption", "muted", "RIGHT", "regular")
  	hm.sub:SetPoint("TOPRIGHT", hm, "TOPRIGHT", -14, -16)
  	hm.sub:SetWidth(84)
@@ -13,7 +13,7 @@
  	local cw = math.floor((w - HM_LEFT - 14) / 24) -- 12 px columns on the 340 px card
  	hm.cw = cw
  	hm.cells, hm.days = {}, {}
-@@ -1435,7 +1431,8 @@
+@@ -1446,7 +1442,8 @@
  	local grid = D.HeatGrid(days, scope)
  	hm.grid = grid
  	hm.title:SetText(W.Lf("Best hours, last %s days", days))
