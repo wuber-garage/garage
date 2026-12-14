@@ -1,0 +1,7 @@
+{
+ "id": "20261214-142956-11",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Draw.lua",
+ "idea": "Cache queue card and divider layout/visibility state in `layCards` and `hideCards` (and set divider height once on creation) so unchanged refreshes skip redundant `GetFrameLevel`, `SetFrameLevel`, `Cl",
+ "added_so_far": 0
+}
