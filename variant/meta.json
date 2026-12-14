@@ -1,0 +1,7 @@
+{
+ "id": "20261214-150516-20",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Messages.lua",
+ "idea": "Skip the blocked list's periodic `blockedCue` work when its scroll state and row count have not changed, and cache each row's height and the cue's shown state and text to avoid repeated `GetFrameLevel",
+ "added_so_far": 0
+}
