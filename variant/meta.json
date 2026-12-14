@@ -1,0 +1,7 @@
+{
+ "id": "20261214-150445-22",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Window.lua",
+ "idea": "Cache each pushed page's discovered back-arrow buttons on the page frame in `backButtons`, eliminating repeated `GetChildren` tree walks in `UI.HeadHit` and `UI.HeadAbove`.",
+ "added_so_far": 0
+}
