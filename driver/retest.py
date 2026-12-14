@@ -9,6 +9,7 @@ winners of the old version are moved to before/<old commit>/. Re-tests are not t
 import difflib
 import json
 import os
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 from scorer import rules
@@ -235,6 +236,47 @@ class Retester:
         self.retest_publish(org, state, "re-test on %s: %d of %d" % (rt["release"], done, len(rt["items"])))
         return "retest"
 
+    def retest_tick(self, org, goals, state):
+        """The re-test beside new tries: reads the runs that have finished and fills the free places again, never
+        waiting for a run. Up to "retest_parallel" changes are measured at once and every kept change whose numbers
+        win has its suite running; an idea waits only while its own file's kept change is undecided."""
+        rt = state["retest"]
+        gmap = {g["id"]: g for g in goals["goals"] if g.get("trial") and g.get("diff_rules")}
+        done_before = sum(i["stage"] == "done" for i in rt["items"])
+        for item in [i for i in rt["items"] if i["stage"] in ("measure", "suite")]:
+            suite = item["stage"] == "suite"
+            if suite and not (item.get("suite_sha") and item.get("suite_pushed")):
+                self.retest_suite_push(org, state, item)
+                continue
+            branch = ("suite/" if suite else "variant/") + item["id"]
+            sha = item["suite_sha"] if suite else item["sha"]
+            done, score = self.score_now(org, branch, sha, item["id"])
+            if not done:
+                since = item.setdefault("since", time.time())
+                if time.time() - since < self.cfg.get("score_timeout_seconds", 3 * 3600):
+                    continue
+                score = None
+            item.pop("since", None)
+            if suite:
+                self.retest_suite_done(state, item, score)
+            else:
+                self.retest_measured(state, item, score)
+            self.save_state(state)
+        left = [i for i in rt["items"] if i["stage"] != "done"]
+        keepers = {i["file"] for i in left if i["type"] == "keeper"}
+        room = self.cfg.get("retest_parallel", self.cfg.get("batch", 4)) - sum(i["stage"] == "measure" for i in left)
+        todo = [i for i in left if i["stage"] == "todo" and (i["type"] == "keeper" or i["file"] not in keepers)]
+        if todo and room > 0:
+            self.retest_prepare(org, goals, gmap, state, todo[:room])
+        done = sum(i["stage"] == "done" for i in rt["items"])
+        if done == len(rt["items"]):
+            rt["active"], rt["finished"] = False, ideas.now()
+            self.save_state(state)
+            self.log("every saved change is re-tested on %s" % rt["release"])
+            self.retest_publish(org, state, "re-tested everything on %s" % rt["release"])
+        elif done != done_before:
+            self.retest_publish(org, state, "re-test on %s: %d of %d" % (rt["release"], done, len(rt["items"])))
+
     def retest_publish(self, org, state, message):
         """Pushes what changed; a batch that only moved keepers on to their suite changes no file."""
         self.save_state(state)
@@ -279,7 +321,7 @@ class Retester:
         if asks:
             self.halted = None
             self.check_pause()
-            workers = max(1, min(self.cfg.get("parallel_agents", 1), len(asks)))
+            workers = max(1, min(self.parallel(), len(asks)))
             self.log("re-test: asking for %d repairs" % len(asks))
             with ThreadPoolExecutor(max_workers=workers) as pool:
                 futures = [pool.submit(self.ask_agent, a[3]) for a in asks]
@@ -412,7 +454,14 @@ class Retester:
         self.log("re-test: %s still holds on %s" % (item["key"], rt["release"]))
 
     def retest_suite(self, org, state, item):
-        """The whole suite for one keeper whose numbers still win."""
+        """The whole suite for one keeper whose numbers still win (waits for it)."""
+        if not self.retest_suite_push(org, state, item):
+            return
+        score = self.wait_for_score(org, "suite/" + item["id"], item["suite_sha"], item["id"])
+        self.retest_suite_done(state, item, score)
+
+    def retest_suite_push(self, org, state, item):
+        """-> True when the suite run is on its way."""
         rt = state["retest"]
         if not item.get("suite_sha"):
             meta = {"id": item["id"], "goal": item["goal"], "file": item["file"], "idea": item["idea"][:200],
@@ -422,7 +471,7 @@ class Retester:
             sha = self.commit_files(files, "HEAD", "suite %s" % item["id"])
             if sha is None:
                 self.retire(state, item, "the scrub check refused it")
-                return
+                return False
             item.update(suite_sha=sha, suite_pushed=False)
             self.save_state(state)
         if not item["suite_pushed"]:
@@ -430,7 +479,10 @@ class Retester:
             item["suite_pushed"] = True
             self.save_state(state)
             self.log("re-test: running the suite for %s" % item["file"])
-        score = self.wait_for_score(org, "suite/" + item["id"], item["suite_sha"], item["id"])
+        return True
+
+    def retest_suite_done(self, state, item, score):
+        rt = state["retest"]
         if not score or score.get("sha") != item["suite_sha"] or not score.get("complete"):
             item.pop("suite_sha")
             item["broken"] += 1

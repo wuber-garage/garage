@@ -55,10 +55,10 @@ def test_memory_is_done_with_its_history_and_goal_2_is_ready():
     assert t["tries"] >= 200
 
 
-def test_goal_2_files_are_8_to_12_different_allowed_files_with_their_own_tests():
+def test_goal_2_files_are_8_to_24_different_allowed_files_with_their_own_tests():
     calls = by_id(real_goals(), "calls-and-messages")
     paths = [f["path"] for f in calls["files"]]
-    assert 8 <= len(paths) <= 12 and len(set(paths)) == len(paths)
+    assert 8 <= len(paths) <= 24 and len(set(paths)) == len(paths)
     for f in calls["files"]:
         assert f["own_tests"]["kind"] == "files" and f["own_tests"]["value"]
         assert os.path.join("tests") not in f["path"]
@@ -251,7 +251,7 @@ def test_the_loop_stops_only_when_no_ready_goal_is_left():
     loop.next_target(g, state)
     state["rejects_in_a_row"] = 50
     assert loop.next_target(g, state)[0]["id"] == "desync"
-    state["tries"] = 250
+    state["tries"] = by_id(g, "desync")["trial"]["tries"]
     with pytest.raises(loop.Stop, match=r"goal 3 \(desync\) used up and no ready goal is left"):
         loop.next_target(g, state)
 
@@ -294,7 +294,7 @@ def test_the_next_batch_starts_with_the_files_not_tried_yet():
         loop.record(state, goal, dict(PENDING, file=e["path"]), "reject", "no")
     _, second = loop.next_targets(g, state, 8)
     untried = [f["path"] for f in goal["files"] if f["path"] not in [e["path"] for e in first]]
-    assert [e["path"] for e in second][:len(untried)] == untried
+    assert [e["path"] for e in second][:len(untried)] == untried[:8]
     assert len({e["path"] for e in second}) == len(second)
 
 

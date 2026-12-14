@@ -42,6 +42,10 @@ def current_text(repo, source_tree, rel):
 HOT_HEAD = "Measured in the fake game (driver and rider sessions, per simulated minute), where this file calls the game most:"
 
 
+LEADS_HEAD = ("Leads for this file, from a performance report on a newer version of the addon (find the function by name: "
+              "line numbers there differ; a lead counts only where it keeps every rule above):")
+
+
 _EITHER = re.compile(r"<!-- tests exact -->\n(.*?)<!-- tests listed -->\n(.*?)<!-- end -->\n", re.S)
 
 
@@ -52,7 +56,7 @@ def page_for(text, listed=False):
     return _EITHER.sub(lambda m: m.group(2 if listed else 1), text)
 
 
-def build_prompt(repo, source_tree, rel, ideas=(), page="prompt.md", hot=(), hot_head=HOT_HEAD, listed=False):
+def build_prompt(repo, source_tree, rel, ideas=(), page="prompt.md", hot=(), hot_head=HOT_HEAD, listed=False, leads=()):
     """-> (prompt, the target file's text). page: the goal's instructions (a file of this repository);
     hot: lines naming the file's measured hot spots (goal 2) or failure kinds (goal 3), put before the file under
     hot_head; listed: the goal lists tests to update (page_for)."""
@@ -65,6 +69,8 @@ def build_prompt(repo, source_tree, rel, ideas=(), page="prompt.md", hot=(), hot
     measured = ""
     if hot:
         measured = "%s\n%s\n" % (hot_head, "".join("%s\n" % h for h in hot))
+    if leads:
+        measured += "%s\n%s\n" % (LEADS_HEAD, "".join("- %s\n" % h for h in leads))
     prompt = "%s\n\nTarget file: %s\n%s%s\nThe file as it is now:\n\n%s\n\nSuggest one change, in the answer format above.\n" % (
         text, rel, measured, "Already tried on this file (do not repeat):\n" + tried if tried else "", source)
     return prompt, source

@@ -332,13 +332,19 @@ def next_target(goals, state):
     raise NoGoal("every goal is done")
 
 
+def held_files(state):
+    """Files whose kept change is still being re-tested: a new try would be built on a file that may change back."""
+    rt = state.get("retest") or {}
+    return {i["file"] for i in rt.get("items", []) if i["type"] == "keeper" and i["stage"] != "done"} if rt.get("active") else set()
+
+
 def next_targets(goals, state, count):
     """(goal, up to count different files of it that are not used up), or Stop with the reason.
     One idea per file in a batch; the files with the fewest ideas so far go first, so a batch spreads over the list."""
     goal, _ = next_target(goals, state)
-    entries = []
+    entries, held = [], held_files(state)
     for entry in goal["files"]:
-        if not file_state(state, entry["path"])["done"] and entry["path"] not in [e["path"] for e in entries]:
+        if entry["path"] not in held and not file_state(state, entry["path"])["done"] and entry["path"] not in [e["path"] for e in entries]:
             entries.append(entry)
     order = {e["path"]: i for i, e in enumerate(entries)}
     entries.sort(key=lambda e: (len(file_state(state, e["path"])["ideas"]), order[e["path"]]))
@@ -449,6 +455,10 @@ class Driver(retest.Retester):
         self.bursts = 0               # back-offs so far
         self.halt_lock = threading.Lock()
         self.halted = None            # why no agent may be started any more this round
+        self.beside = None            # (org, goals, state) while a re-test runs beside new tries
+        self.beside_busy = False
+        self.beside_at = None         # when the re-test was last looked at
+        self.started = time.monotonic()
 
     # ---- small things
 
@@ -486,6 +496,14 @@ class Driver(retest.Retester):
         with open(path + ".new", "w", encoding="utf-8") as fh:
             json.dump(state, fh, indent=1)
         os.replace(path + ".new", path)
+
+    def parallel(self):
+        """How many agents at once. "parallel_ramp" {"to": n, "after_seconds": s} raises it once this run has gone on
+        that long (a quota or burst stop ends the run first, so the higher figure is only reached without one)."""
+        ramp = self.cfg.get("parallel_ramp")
+        if ramp and time.monotonic() - self.started >= ramp["after_seconds"]:
+            return ramp["to"]
+        return self.cfg.get("parallel_agents", PARALLEL)
 
     # ---- Wuber's CI
 
@@ -644,7 +662,8 @@ class Driver(retest.Retester):
             return prompting.build_prompt(self.repo, self.cfg["source_tree"], rel,
                                           file_state(state, rel)["ideas"] + waiting,
                                           page=(goal or {}).get("prompt", "prompt.md"), hot=hot, hot_head=head,
-                                          listed=moved.settings(goal or {}) is not None)
+                                          listed=moved.settings(goal or {}) is not None,
+                                          leads=entry.get("leads") or ())
         except prompting.Refused as e:
             raise Stop("refused to build the prompt: %s" % e)
 
@@ -718,6 +737,8 @@ class Driver(retest.Retester):
         paths = [(os.path.join(self.repo, "scorer", "measure.py"), "")]
         if goal and goal.get("scorer"):
             h.update(b"\0goal\0" + goal["id"].encode())
+            # the base run lists the hot spots of the goal's files: a longer list is measured again
+            h.update("\0".join(e["path"] for e in goal.get("files", [])).encode())
             name = goal["scorer"]
             paths += [(os.path.join(self.repo, "scorer", name + ".py"), name + ".py"),
                       (os.path.join(self.repo, "scorer", name + ".lua"), name + ".lua")]
@@ -770,35 +791,43 @@ class Driver(retest.Retester):
 
     def wait_for_score(self, org, branch, sha, name):
         """The score dict of the pushed commit, or None when there is none in time."""
-        repo = "%s/garage" % org
         poll = self.cfg.get("poll_seconds", 60)
         left = self.cfg.get("score_timeout_seconds", 3 * 3600)
         while left > 0:
-            code, out, _ = self.run(["gh", "run", "list", "-R", repo, "--workflow", "score.yml", "--branch",
-                                     branch, "--json", "databaseId,status,headSha"])
-            runs = []
-            if code == 0:
-                try:
-                    runs = [r for r in json.loads(out) if r.get("headSha") == sha]
-                except ValueError:
-                    pass
-            if runs and runs[0]["status"] == "completed":
-                root = os.path.join(self.cfg["state_dir"], "scores")
-                os.makedirs(root, exist_ok=True)
-                dest = tempfile.mkdtemp(dir=root, prefix=name + "-")
-                code, _, err = self.run(["gh", "run", "download", str(runs[0]["databaseId"]), "-R", repo,
-                                         "-n", "score", "-D", dest])
-                if code:
-                    self.log("no score file: %s" % err.strip()[-200:])
-                    return None
-                try:
-                    with open(os.path.join(dest, "score.json"), encoding="utf-8") as fh:
-                        return json.load(fh)
-                except (OSError, ValueError):
-                    return None
+            done, score = self.score_now(org, branch, sha, name)
+            if done:
+                return score
+            self.side_work()
             self.nap(poll)
             left -= poll
         return None
+
+    def score_now(self, org, branch, sha, name):
+        """One look, no waiting: (False, None) while the run is not finished, else (True, score or None)."""
+        repo = "%s/garage" % org
+        code, out, _ = self.run(["gh", "run", "list", "-R", repo, "--workflow", "score.yml", "--branch",
+                                 branch, "--json", "databaseId,status,headSha"])
+        runs = []
+        if code == 0:
+            try:
+                runs = [r for r in json.loads(out) if r.get("headSha") == sha]
+            except ValueError:
+                pass
+        if not runs or runs[0]["status"] != "completed":
+            return False, None
+        root = os.path.join(self.cfg["state_dir"], "scores")
+        os.makedirs(root, exist_ok=True)
+        dest = tempfile.mkdtemp(dir=root, prefix=name + "-")
+        code, _, err = self.run(["gh", "run", "download", str(runs[0]["databaseId"]), "-R", repo,
+                                 "-n", "score", "-D", dest])
+        if code:
+            self.log("no score file: %s" % err.strip()[-200:])
+            return True, None
+        try:
+            with open(os.path.join(dest, "score.json"), encoding="utf-8") as fh:
+                return True, json.load(fh)
+        except (OSError, ValueError):
+            return True, None
 
     def publish(self, org, state, message, winner=None, visible=False):
         """Writes the scoreboard (and a winner) into this folder, commits and pushes main. A winner of a visible goal is
@@ -915,7 +944,7 @@ class Driver(retest.Retester):
         pending = {"phase": "measure", "goal": goal["id"], "items": []}
         outcome, stop, unanswered = "skip", None, 0
         self.halted = None
-        workers = max(1, min(self.cfg.get("parallel_agents", PARALLEL), len(jobs)))
+        workers = max(1, min(self.parallel(), len(jobs)))
         self.log("asking for %d ideas, %d agents at once" % (len(jobs), workers))
         with ThreadPoolExecutor(max_workers=workers) as pool:
             asked = {pool.submit(self.ask_agent, job["prompt"]): job for job in jobs}
@@ -1200,7 +1229,7 @@ class Driver(retest.Retester):
         replies, stop = {}, None
         self.halted = None
         if asks:
-            workers = max(1, min(self.cfg.get("parallel_agents", PARALLEL), len(asks)))
+            workers = max(1, min(self.parallel(), len(asks)))
             self.log("ideas bank: asking Pi for %d repairs or stacks" % len(asks))
             with ThreadPoolExecutor(max_workers=workers) as pool:
                 asked = {pool.submit(self.ask_agent, j["prompt"]): n for n, j in enumerate(jobs) if j["prompt"]}
@@ -1374,10 +1403,44 @@ class Driver(retest.Retester):
                 with open(os.path.join(self.repo, "goals.json"), encoding="utf-8") as fh:
                     goals = json.load(fh)
                 self.use_pin(goals)
-            if (state.get("retest") or {}).get("active"):
-                return self.retest_round(org, goals, state)
+        retesting = bool((state.get("retest") or {}).get("active"))
+        beside = retesting and bool(self.cfg.get("retest_beside_tries"))
+        if retesting and not beside and not state["pending"]:
+            return self.retest_round(org, goals, state)
+        self.beside = (org, goals, state) if beside else None
+        if not beside:
+            return self.try_round(org, goals, state, retesting)
+        self.side_work()
+        try:
+            return self.try_round(org, goals, state, True)
+        except (DayUsed, NoGoal):
+            if (state.get("retest") or {}).get("active"):  # no new try possible: the re-test still goes on
+                return "retest"
+            raise
+
+    def side_work(self):
+        """Moves the re-test on, without waiting for any run, at most once a poll. Called while a new try waits."""
+        if not self.beside or self.beside_busy:
+            return
+        org, goals, state = self.beside
+        if not (state.get("retest") or {}).get("active"):
+            return
+        now = time.monotonic()
+        if self.beside_at is not None and now - self.beside_at < self.cfg.get("poll_seconds", 60):
+            return
+        self.beside_busy = True
+        try:
+            self.retest_tick(org, goals, state)
+        finally:
+            self.beside_busy = False
+            self.beside_at = time.monotonic()
+
+    def try_round(self, org, goals, state, retesting):
+        """The new-try half of one_try. retesting: no second chances (the bank is not yet re-tested)."""
         self.describe(state)
-        if not state["pending"] and not self.bank_round(org, goals, state):
+        if not state["pending"] and (retesting or not self.bank_round(org, goals, state)):
+            if retesting and self.all_held(goals, state):
+                return "retest"
             try:
                 nothing = self.write_batch(org, goals, state)
             except DayUsed:
@@ -1401,6 +1464,14 @@ class Driver(retest.Retester):
             if not best:
                 return "reject"
         return self.run_suite(org, goal, state)
+
+    def all_held(self, goals, state):
+        """True when every file a new try could take is waiting for its kept change's re-test."""
+        try:
+            goal, _ = next_target(goals, state)
+        finally:
+            self.flush_notes(state)
+        return not next_targets(goals, state, 1)[1]
 
     def describe(self, state):
         """A plain-English line for banked ideas that have none, for the status page. Asked of the coding agent; never

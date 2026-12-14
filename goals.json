@@ -33,7 +33,12 @@
             "kind": "files",
             "value": "winners/drive_places_test,winners/merged_drive_places_test,perf/places_scan_test,mutation/b19_public_chat_rules_guards_test",
             "note": "tools/tests-for.lua finds none (the file's Test: line names tests/drive/places_test.lua, which does not exist). These four test files name Drive.Places or DR.Mentions. The rehearsal runs them, records the count, and refuses the file if the slice runs 0 tests."
-          }
+          },
+          "leads": [
+            "DR.DestNames builds new tables and runs DR.Norm on every alias on every chat line: cache it by destination and destination words",
+            "nearWord scans all SINGLES for every new word and drops the whole cache at once: bucket SINGLES by length",
+            "DR.Mentions calls nearWord for multi-word aliases without first checking that the word's length can match"
+          ]
         },
         {
           "path": "Wuber/Theme/Tokens.lua",
@@ -44,7 +49,12 @@
             "kind": "files",
             "value": "theme/tokens_test,fx/gold_test,ui/settings/rows_test",
             "note": "tests-for also names run, harness and ../tools/check: left out (not test parts of this file). Count recorded in the rehearsal."
-          }
+          },
+          "leads": [
+            "the text wrapper's SetWidth calls setWidth and T.Fit even when the width is the one already set",
+            "the text wrapper's SetText calls the game's setText before it checks whether the text changed",
+            "T.Fit schedules a new W.After(0) closure per truncated label on every redraw: one shared queue and one timer"
+          ]
         },
         {
           "path": "Wuber/Theme/Forms.lua",
@@ -55,7 +65,12 @@
             "kind": "files",
             "value": "theme/forms_test",
             "note": "Count recorded in the rehearsal."
-          }
+          },
+          "leads": [
+            "collectRows and its helpers reach, stacked and addInside walk the whole frame tree on every SetContentHeight, with a new closure and table (pcall of GetChildren / GetRegions) for every frame: use module-level helpers",
+            "SetContentHeight runs Resnap even when the height and the view did not change: skip it then (rows that moved must still re-snap)",
+            "the EdgeFade OnUpdate stays attached for ever on every scroll frame, also when idle: attach it only while scrolling or dragging"
+          ]
         },
         {
           "path": "Wuber/Drive/Core.lua",
@@ -65,7 +80,10 @@
             "kind": "files",
             "value": "round13_c,round6_engine",
             "note": "Added 10 Dec so that 8 files can be worked on at once; passes on the pinned copy."
-          }
+          },
+          "leads": [
+            "DR.Changed fires DRIVE after 0.05 s for every passive chat lead or tick, and each fire redraws the whole console (a longer delay for passive kinds changes timing: only where players cannot see it)"
+          ]
         },
         {
           "path": "Wuber/Core/Places.lua",
@@ -85,7 +103,10 @@
             "kind": "files",
             "value": "ui/driver/rows_test,run1_i_redrop",
             "note": "Added 10 Dec so that 8 files can be worked on at once; passes on the pinned copy."
-          }
+          },
+          "leads": [
+            "layRow sets fonts, points and widths again on every refresh although the row's texts and width did not change: keep a signature per row and skip"
+          ]
         },
         {
           "path": "Wuber/Core/Runtime.lua",
@@ -136,6 +157,95 @@
             "value": "ui/phone_test,r25_a2_tips",
             "note": "Added 10 Dec so that 8 files can be worked on at once; passes on the pinned copy."
           }
+        },
+        {
+          "path": "Wuber/UI/Driver/Earnings.lua",
+          "own_tests": {
+            "kind": "files",
+            "value": "ui/driver/earnings_test",
+            "note": "8 tests pass on the pinned 2.6.5 copy (14 Dec 2026). Hot spot of the 2.7.0 performance report."
+          },
+          "leads": [
+            "sliceLift and sliceTopPad walk the whole content tree, all heatmap cells too, again during the settle because c:GetTop() is not there yet: do not walk until it is, and walk only the text widgets",
+            "s.cueTick polls moreCue 5 times a second while Earnings is open: call it from the scroll callback and s.update instead"
+          ]
+        },
+        {
+          "path": "Wuber/UI/Driver/Draw.lua",
+          "own_tests": {
+            "kind": "files",
+            "value": "ui/driver/draw_test",
+            "note": "12 tests pass on the pinned 2.6.5 copy (14 Dec 2026). Hot spot of the 2.7.0 performance report."
+          },
+          "leads": [
+            "D.PaintOpenHeader and drawQueue re-run SetFont, ClearAllPoints, SetPoint, SetWidth and T.Fit on every refresh when nothing changed"
+          ]
+        },
+        {
+          "path": "Wuber/UI/Driver/Build.lua",
+          "own_tests": {
+            "kind": "files",
+            "value": "theme/noglow_test,ui/driver/build_test",
+            "note": "7 tests pass on the pinned 2.6.5 copy (14 Dec 2026). Hot spot of the 2.7.0 performance report."
+          },
+          "leads": [
+            "drawFirstShift and the other draw functions re-run SetWidth, SetPoint and T.Fit on every refresh when text and card width are unchanged"
+          ]
+        },
+        {
+          "path": "Wuber/UI/Driver/Console.lua",
+          "own_tests": {
+            "kind": "files",
+            "value": "r52/gaps_ui_driver_console_test,front/console_words_test",
+            "note": "24 tests pass on the pinned 2.6.5 copy (14 Dec 2026). Hot spot of the 2.7.0 performance report."
+          },
+          "leads": [
+            "every DRIVE event redraws the whole console: skip the parts whose values did not change"
+          ]
+        },
+        {
+          "path": "Wuber/Drive/Log.lua",
+          "own_tests": {
+            "kind": "files",
+            "value": "net/rings_rider_test",
+            "note": "11 tests pass on the pinned 2.6.5 copy (14 Dec 2026). Hot spot of the 2.7.0 performance report."
+          },
+          "leads": [
+            "DR.LogTotals parses every stored ask and ride string on every console redraw: memoize it until something is logged"
+          ]
+        },
+        {
+          "path": "Wuber/UI/Driver/State.lua",
+          "own_tests": {
+            "kind": "files",
+            "value": "locale/k3_driver2_test",
+            "note": "4 tests pass on the pinned 2.6.5 copy (14 Dec 2026). Hot spot of the 2.7.0 performance report."
+          },
+          "leads": [
+            "TodayStart calls date('*t') on every redraw: keep the day's start until the next midnight"
+          ]
+        },
+        {
+          "path": "Wuber/Drive/Careful.lua",
+          "own_tests": {
+            "kind": "files",
+            "value": "v24/careful_test",
+            "note": "3 tests pass on the pinned 2.6.5 copy (14 Dec 2026). Hot spot of the 2.7.0 performance report."
+          },
+          "leads": [
+            "its unsure list in the saved data grows during a session: look for repeated work over it"
+          ]
+        },
+        {
+          "path": "Wuber/UI/Driver/Messages.lua",
+          "own_tests": {
+            "kind": "files",
+            "value": "ui/driver/messages_test",
+            "note": "8 tests pass on the pinned 2.6.5 copy (14 Dec 2026). Hot spot of the 2.7.0 performance report."
+          },
+          "leads": [
+            "the first open builds the preview text of every message template at once: build a preview only when its row is shown"
+          ]
         }
       ],
       "next_in_line_after_the_trial": [],
@@ -356,8 +466,8 @@
       "scorer": "calls",
       "prompt": "prompt-calls.md",
       "trial": {
-        "tries": 250,
-        "max_kept": 30,
+        "tries": 1000,
+        "max_kept": 60,
         "max_running_hours": 240,
         "max_model_calls": 3000,
         "per_file": {
@@ -378,7 +488,12 @@
             "kind": "files",
             "value": "theme/tokens_test,fx/gold_test,ui/settings/rows_test",
             "note": "25 tests pass on the pinned copy (10 Dec 2026)."
-          }
+          },
+          "leads": [
+            "the text wrapper's SetWidth calls setWidth and T.Fit even when the width is the one already set",
+            "the text wrapper's SetText calls the game's setText before it checks whether the text changed",
+            "T.Fit schedules a new W.After(0) closure per truncated label on every redraw: one shared queue and one timer"
+          ]
         },
         {
           "path": "Wuber/UI/Window.lua",
@@ -400,7 +515,10 @@
             "kind": "files",
             "value": "ui/driver/rows_test,run1_i_redrop",
             "note": "8 tests pass on the pinned copy (10 Dec 2026)."
-          }
+          },
+          "leads": [
+            "layRow sets fonts, points and widths again on every refresh although the row's texts and width did not change: keep a signature per row and skip"
+          ]
         },
         {
           "path": "Wuber/Core/Runtime.lua",
@@ -422,7 +540,10 @@
             "kind": "files",
             "value": "round13_c,round6_engine",
             "note": "54 tests pass on the pinned copy (10 Dec 2026)."
-          }
+          },
+          "leads": [
+            "DR.Changed fires DRIVE after 0.05 s for every passive chat lead or tick, and each fire redraws the whole console (a longer delay for passive kinds changes timing: only where players cannot see it)"
+          ]
         },
         {
           "path": "Wuber/UI/Minimap.lua",
@@ -466,7 +587,12 @@
             "kind": "files",
             "value": "theme/forms_test",
             "note": "7 tests pass on the pinned copy (10 Dec 2026)."
-          }
+          },
+          "leads": [
+            "collectRows and its helpers reach, stacked and addInside walk the whole frame tree on every SetContentHeight, with a new closure and table (pcall of GetChildren / GetRegions) for every frame: use module-level helpers",
+            "SetContentHeight runs Resnap even when the height and the view did not change: skip it then (rows that moved must still re-snap)",
+            "the EdgeFade OnUpdate stays attached for ever on every scroll frame, also when idle: attach it only while scrolling or dragging"
+          ]
         },
         {
           "path": "Wuber/FX/Effects.lua",
@@ -499,7 +625,101 @@
             "kind": "files",
             "value": "ui/driver/draw_test",
             "note": "11 tests pass on the pinned copy (10 Dec 2026)."
-          }
+          },
+          "leads": [
+            "D.PaintOpenHeader and drawQueue re-run SetFont, ClearAllPoints, SetPoint, SetWidth and T.Fit on every refresh when nothing changed"
+          ]
+        },
+        {
+          "path": "Wuber/Drive/Places.lua",
+          "own_tests": {
+            "kind": "files",
+            "value": "core/places_dest_test,d3/d3_r2_places_test",
+            "note": "2 tests pass on the pinned 2.6.5 copy (14 Dec 2026). Hot spot of the 2.7.0 performance report."
+          },
+          "leads": [
+            "DR.DestNames builds new tables and runs DR.Norm on every alias on every chat line: cache it by destination and destination words",
+            "nearWord scans all SINGLES for every new word and drops the whole cache at once: bucket SINGLES by length",
+            "DR.Mentions calls nearWord for multi-word aliases without first checking that the word's length can match"
+          ]
+        },
+        {
+          "path": "Wuber/UI/Driver/Earnings.lua",
+          "own_tests": {
+            "kind": "files",
+            "value": "ui/driver/earnings_test",
+            "note": "8 tests pass on the pinned 2.6.5 copy (14 Dec 2026). Hot spot of the 2.7.0 performance report."
+          },
+          "leads": [
+            "sliceLift and sliceTopPad walk the whole content tree, all heatmap cells too, again during the settle because c:GetTop() is not there yet: do not walk until it is, and walk only the text widgets",
+            "s.cueTick polls moreCue 5 times a second while Earnings is open: call it from the scroll callback and s.update instead"
+          ]
+        },
+        {
+          "path": "Wuber/UI/Driver/Build.lua",
+          "own_tests": {
+            "kind": "files",
+            "value": "theme/noglow_test,ui/driver/build_test",
+            "note": "7 tests pass on the pinned 2.6.5 copy (14 Dec 2026). Hot spot of the 2.7.0 performance report."
+          },
+          "leads": [
+            "drawFirstShift and the other draw functions re-run SetWidth, SetPoint and T.Fit on every refresh when text and card width are unchanged"
+          ]
+        },
+        {
+          "path": "Wuber/UI/Driver/Console.lua",
+          "own_tests": {
+            "kind": "files",
+            "value": "r52/gaps_ui_driver_console_test,front/console_words_test",
+            "note": "24 tests pass on the pinned 2.6.5 copy (14 Dec 2026). Hot spot of the 2.7.0 performance report."
+          },
+          "leads": [
+            "every DRIVE event redraws the whole console: skip the parts whose values did not change"
+          ]
+        },
+        {
+          "path": "Wuber/Drive/Log.lua",
+          "own_tests": {
+            "kind": "files",
+            "value": "net/rings_rider_test",
+            "note": "11 tests pass on the pinned 2.6.5 copy (14 Dec 2026). Hot spot of the 2.7.0 performance report."
+          },
+          "leads": [
+            "DR.LogTotals parses every stored ask and ride string on every console redraw: memoize it until something is logged"
+          ]
+        },
+        {
+          "path": "Wuber/UI/Driver/State.lua",
+          "own_tests": {
+            "kind": "files",
+            "value": "locale/k3_driver2_test",
+            "note": "4 tests pass on the pinned 2.6.5 copy (14 Dec 2026). Hot spot of the 2.7.0 performance report."
+          },
+          "leads": [
+            "TodayStart calls date('*t') on every redraw: keep the day's start until the next midnight"
+          ]
+        },
+        {
+          "path": "Wuber/Drive/Careful.lua",
+          "own_tests": {
+            "kind": "files",
+            "value": "v24/careful_test",
+            "note": "3 tests pass on the pinned 2.6.5 copy (14 Dec 2026). Hot spot of the 2.7.0 performance report."
+          },
+          "leads": [
+            "its unsure list in the saved data grows during a session: look for repeated work over it"
+          ]
+        },
+        {
+          "path": "Wuber/UI/Driver/Messages.lua",
+          "own_tests": {
+            "kind": "files",
+            "value": "ui/driver/messages_test",
+            "note": "8 tests pass on the pinned 2.6.5 copy (14 Dec 2026). Hot spot of the 2.7.0 performance report."
+          },
+          "leads": [
+            "the first open builds the preview text of every message template at once: build a preview only when its row is shown"
+          ]
         }
       ],
       "files_note": "Measured 10 Dec 2026 with scorer/calls.lua --sites on the pinned copy (10 simulated minutes each session, game calls a minute made by the file's own functions). Left out although busy: Core/Base.lua, Drive/Button.lua, Net/**, UI/Secure.lua (never files). The addon messages are sent from Core/Runtime.lua (W.Send) and Net/Transport.lua.",
