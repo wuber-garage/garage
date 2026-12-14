@@ -1,0 +1,7 @@
+{
+ "id": "20261214-160505-74",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Earnings.lua",
+ "idea": "Cache heatmap cell fill colours, outline visibility, title/subtitle text, empty/key visibility, hidden selection state, and info pill state/dimensions in `D.PaintHeatmap`, `D.HeatInfo`, and `glide` so",
+ "added_so_far": 0
+}
