@@ -1,0 +1,7 @@
+{
+ "id": "20261214-151911-35",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Build.lua",
+ "idea": "Cache text, color, crystal visibility, and widths in FuelGauge's SetShards and SetCrystal to skip redundant SetWidth, SetText, SetTextColor, SetShown, Hide, and textW game calls when unchanged.",
+ "added_so_far": 36
+}
