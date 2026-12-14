@@ -1,0 +1,7 @@
+{
+ "id": "20261214-143236-12",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Drive/Places.lua",
+ "idea": "Skip the helpers/captain pass in DR.WorkStations when no stations exist, skip looking up runnerPlace when there is only one station, and reuse already-fetched DR.PlaceOf results within the same call t",
+ "added_so_far": 0
+}
