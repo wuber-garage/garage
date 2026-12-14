@@ -1,0 +1,7 @@
+{
+ "id": "20261214-161409-92",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Draw.lua",
+ "idea": "Cache the blocked count and vertical anchor in `drawBusiness` (and reuse `v.scroll:GetHeight()`) to skip redundant `SetText`, `SetLabel`, `GetHeight`, `ClearAllPoints`, and `SetPoint` calls on unchang",
+ "added_so_far": 0
+}
