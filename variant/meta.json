@@ -1,0 +1,7 @@
+{
+ "id": "20261214-155321-58",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/State.lua",
+ "idea": "Check cheap Lua state (`which`, `D.sub`, `Provider`, `Char`, `D.Role`, `RaidMode`, `IsOpen`, and `advertOn`) in `D.AdvertTarget` before calling `v:IsVisible()`, `D.SheetOpen()`, and `inCombat()`, skip",
+ "added_so_far": 0
+}
