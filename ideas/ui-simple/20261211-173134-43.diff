@@ -1,6 +1,6 @@
 --- a/Wuber/UI/Settings/Rows.lua
 +++ b/Wuber/UI/Settings/Rows.lua
-@@ -71,7 +71,7 @@
+@@ -72,7 +72,7 @@
  -- (quick wins) what Wuber won't do, one quiet line under each of two switches in Driving (the author's picks of 22 Nov;
  -- the words live in this one table)
  local NOTES = W.LWords(function() return {
