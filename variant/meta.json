@@ -1,0 +1,8 @@
+{
+ "id": "20261212-230914-104-va77680b-1",
+ "goal": "calls-and-messages",
+ "file": "Wuber/FX/Effects.lua",
+ "idea": "Remove redundant `ClearAllPoints` calls on crown glint, crown mote, and burst particle textures that only ever use a single `\"CENTER\"` anchor, and cache the crown glint's `\"CENTER\"` offset so `crownEx",
+ "added_so_far": 0,
+ "retest": true
+}
