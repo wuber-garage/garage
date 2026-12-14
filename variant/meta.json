@@ -1,0 +1,7 @@
+{
+ "id": "20261214-155414-61",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Theme/Tokens.lua",
+ "idea": "Skip SetVertexColor calls in Slice:SetColor and Pill3:SetColor when the resolved RGBA colour matches the one already applied.",
+ "added_so_far": 0
+}
