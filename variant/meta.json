@@ -1,0 +1,7 @@
+{
+ "id": "20261214-155612-49",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Rows.lua",
+ "idea": "Skip redundant widget updates, layout, and truncation checks in D.PaintRow when a row's rendered inputs and dimensions have not changed since its last paint.",
+ "added_so_far": 0
+}
