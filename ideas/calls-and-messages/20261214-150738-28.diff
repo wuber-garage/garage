@@ -1,0 +1,90 @@
+--- a/Wuber/Theme/Forms.lua
++++ b/Wuber/Theme/Forms.lua
+@@ -566,7 +566,8 @@
+ 	local fd = T.EdgeFade(clip, { colour = opts and opts.colour, size = opts and opts.size, lift = opts and opts.lift, content = c,
+ 		source = snapOn and function() return s.offset, s.max end or nil })
+ 	s.edgeFade = fd -- (a snap list: the fade is also on s.clip, the frame that clips)
+-	local rows, stops, maxStop, spare
++	local rows, stops, maxStop, spare, snapView
++	local placed = 0
+ 	local function fullH() return tonumber(Try(s, "GetHeight")) or 0 end
+ 	-- the clip's bottom edge: spare px above the view's own bottom (0: the whole view)
+ 	local function setSpare(n)
+@@ -577,12 +578,15 @@
+ 		clip:SetPoint("TOPLEFT", s, "TOPLEFT", 0, 0)
+ 		clip:SetPoint("BOTTOMRIGHT", s, "BOTTOMRIGHT", 0, n)
+ 	end
+-	local function place(y)
++	local function place(y, quiet)
+ 		s.offset = y
+-		c:ClearAllPoints()
+-		c:SetPoint("TOPLEFT", s, "TOPLEFT", 0, y)
+-		c:SetPoint("RIGHT", s, "RIGHT", 0, 0)
+-		pcall(fd.Update, fd)
++		if placed ~= y then
++			c:ClearAllPoints()
++			c:SetPoint("TOPLEFT", s, "TOPLEFT", 0, y)
++			c:SetPoint("RIGHT", s, "RIGHT", 0, 0)
++			placed = y
++		end
++		if not quiet then pcall(fd.Update, fd) end
+ 	end
+ 	-- the stops: where the page may rest (the top of a row; 0 for the first), and the last one worth reaching (from there the
+ 	-- last row is whole)
+@@ -616,8 +620,8 @@
+ 		end
+ 		return h
+ 	end
+-	local function fitView(y)
+-		local full = fullH()
++	local function fitView(y, full)
++		full = full or fullH()
+ 		local h = heightAt(y, full)
+ 		setSpare(h and (full - h) or 0)
+ 	end
+@@ -625,12 +629,13 @@
+ 		if not (snapOn and rows and #rows > 0) then return end
+ 		local full = fullH()
+ 		if full <= 1 then return end
++		snapView = full
+ 		build(full)
+ 		local old = self.target
+ 		local y = stops[stopIndex(old)]
+ 		self.target = y
+-		if math.abs(self.offset - old) < 0.5 then place(y) end
+-		fitView(y)
++		if math.abs(self.offset - old) < 0.5 then place(y, true) end
++		fitView(y, full)
+ 		pcall(fd.Update, fd)
+ 	end
+ 	function s.SetRows(self, list)
+@@ -640,7 +645,7 @@
+ 		if rows then
+ 			self:Resnap()
+ 		elseif was then
+-			stops, maxStop = nil, nil
++			stops, maxStop, snapView = nil, nil, nil
+ 			setSpare(0)
+ 			local view = fullH()
+ 			self.max = math.max(0, (tonumber(Try(c, "GetHeight")) or 0) - view)
+@@ -670,9 +675,9 @@
+ 		h = math.max(1, tonumber(h) or 1)
+ 		c:SetHeight(h)
+ 		local view = fullH()
+-		if view <= 0 then view = tonumber(Try(self, "GetHeight")) or h end
++		if view <= 0 then view = h end
+ 		if rows then
+-			self:Resnap()
++			if view ~= snapView then self:Resnap() end
+ 			return
+ 		end
+ 		self.max = math.max(0, h - view)
+@@ -688,7 +693,7 @@
+ 		if self.target > self.max then
+ 			self:ScrollTo(self.max, true)
+ 		elseif self.offset > self.max then
+-			place(self.max)
++			place(self.max, true)
+ 		end
+ 		pcall(fd.Update, fd)
+ 	end

@@ -1,0 +1,101 @@
+--- a/Wuber/Core/Runtime.lua
++++ b/Wuber/Core/Runtime.lua
+@@ -76,14 +76,16 @@
+ -- Timers
+ ---------------------------------------------------------------------------
+ 
+--- Per-dispatch scratch cache for W.UnitName/InCombat/InGroup/InInstance; cleared on exit, W.Try, or nested OnEvent.
++-- Per-dispatch scratch cache for W.UnitName (and pre-login InCombat/InGroup/InInstance); after login,
++-- InCombat/InGroup/InInstance persist across dispatches until invalidated by their game events or W.Try.
+ -- unitCache is bounded to UNIT_CACHE_MAX (64) entries.
+ local UNIT_CACHE_MAX = 64
+ local unitCache, unitCacheN, cacheDepth = {}, 0, 0
+ local inCombatCache, inGroupCache, inInstanceCache
++local inCombatFn, inGroupFn, numGroupFn, inInstanceFn
+ local function clearCache()
+ 	if unitCacheN > 0 then for k in pairs(unitCache) do unitCache[k] = nil end; unitCacheN = 0 end
+-	inCombatCache, inGroupCache, inInstanceCache = nil, nil, nil
++	if not W.loggedIn then inCombatCache, inGroupCache, inInstanceCache = nil, nil, nil end
+ end
+ local function endCache()
+ 	cacheDepth = cacheDepth - 1
+@@ -121,6 +123,9 @@
+ local frame = CreateFrame("Frame")
+ local handlers = {}
+ W.frame = frame
++for _, ev in ipairs({ "PLAYER_REGEN_DISABLED", "GROUP_ROSTER_UPDATE", "GROUP_JOINED", "GROUP_LEFT", "ZONE_CHANGED_NEW_AREA" }) do
++	pcall(frame.RegisterEvent, frame, ev)
++end
+ 
+ function W.On(event, fn)
+ 	local list = handlers[event]
+@@ -138,6 +143,15 @@
+ 	CHAT_MSG_PARTY = 2, CHAT_MSG_PARTY_LEADER = 2, CHAT_MSG_RAID = 2, CHAT_MSG_RAID_LEADER = 2 }
+ 
+ frame:SetScript("OnEvent", function(_, event, ...)
++	if event == "PLAYER_REGEN_DISABLED" or event == "PLAYER_REGEN_ENABLED" then
++		inCombatCache = nil
++	elseif event == "GROUP_ROSTER_UPDATE" or event == "GROUP_JOINED" or event == "GROUP_LEFT" then
++		inGroupCache = nil
++	elseif event == "ZONE_CHANGED_NEW_AREA" then
++		inInstanceCache = nil
++	elseif event == "PLAYER_ENTERING_WORLD" then
++		inCombatCache, inGroupCache, inInstanceCache = nil, nil, nil
++	end
+ 	local list = handlers[event]
+ 	if not list then return end
+ 	if W.LabCrewWaiver == true and FROM[event] and not (event == "CHAT_MSG_ADDON" and ... == W.PREFIX)
+@@ -428,17 +442,21 @@
+ ---------------------------------------------------------------------------
+ 
+ function W.InCombat()
+-	if cacheDepth > 0 and inCombatCache ~= nil then return inCombatCache end
+-	local v = type(InCombatLockdown) == "function" and W.Plain(InCombatLockdown()) == true
+-	if cacheDepth > 0 then inCombatCache = v end
++	local fn = InCombatLockdown
++	local useCache = cacheDepth > 0 or W.loggedIn
++	if useCache and inCombatCache ~= nil and inCombatFn == fn then return inCombatCache end
++	local v = type(fn) == "function" and W.Plain(fn()) == true
++	if useCache then inCombatCache, inCombatFn = v, fn end
+ 	return v
+ end
+ 
+ function W.InGroup()
+-	if cacheDepth > 0 and inGroupCache ~= nil then return inGroupCache end
+-	local v = type(IsInGroup) == "function" and (W.Plain(IsInGroup()) == true)
+-		or type(IsInGroup) ~= "function" and ((W.Num(GetNumGroupMembers and GetNumGroupMembers()) or 0) > 0)
+-	if cacheDepth > 0 then inGroupCache = v end
++	local fn, numFn = IsInGroup, GetNumGroupMembers
++	local useCache = cacheDepth > 0 or W.loggedIn
++	if useCache and inGroupCache ~= nil and inGroupFn == fn and numGroupFn == numFn then return inGroupCache end
++	local v = type(fn) == "function" and (W.Plain(fn()) == true)
++		or type(fn) ~= "function" and ((W.Num(numFn and numFn()) or 0) > 0)
++	if useCache then inGroupCache, inGroupFn, numGroupFn = v, fn, numFn end
+ 	return v
+ end
+ 
+@@ -458,11 +476,13 @@
+ end)
+ 
+ function W.InInstance()
+-	if cacheDepth > 0 and inInstanceCache ~= nil then return inInstanceCache end
++	local fn = IsInInstance
++	local useCache = cacheDepth > 0 or W.loggedIn
++	if useCache and inInstanceCache ~= nil and inInstanceFn == fn then return inInstanceCache end
+ 	local ok, inside
+-	if type(IsInInstance) == "function" then ok, inside = pcall(IsInInstance) end
++	if type(fn) == "function" then ok, inside = pcall(fn) end
+ 	local v = ok and W.Plain(inside) == true or false
+-	if cacheDepth > 0 then inInstanceCache = v end
++	if useCache then inInstanceCache, inInstanceFn = v, fn end
+ 	return v
+ end
+ 
+@@ -524,6 +544,7 @@
+ 	local ok, result = pcall(fn, ...)
+ 	guard = nil
+ 	if cacheDepth > 0 then clearCache() end
++	inCombatCache, inGroupCache, inInstanceCache = nil, nil, nil
+ 	lastTry = { cap = cap, at = W.Now() }
+ 	if g.blocked then
+ 		block(cap, g.blocked)
