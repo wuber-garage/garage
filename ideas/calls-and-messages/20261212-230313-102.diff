@@ -1,6 +1,6 @@
 --- a/Wuber/FX/Effects.lua
 +++ b/Wuber/FX/Effects.lua
-@@ -555,6 +555,20 @@
+@@ -650,6 +650,20 @@
  -- Spots on the crown where a glint flashes (x, y as parts of the frame size)
  local GLINTS = { { 0.18, 0.08 }, { -0.2, -0.18 }, { 0.05, 0.3 }, { 0.26, -0.2 }, { -0.08, 0.02 } }
  
@@ -21,7 +21,7 @@
  local function crownExtra(book, t, steps)
  	local size = book.size or 32
  	local mode = FX.Mode()
-@@ -568,7 +582,7 @@
+@@ -663,7 +677,7 @@
  	-- a glint flashing on a gem every few seconds
  	if book.glint then
  		if mode == "off" then
@@ -30,7 +30,7 @@
  		else
  			local period = 2.6
  			local u = ((t + ph) % period) / period
-@@ -581,9 +595,9 @@
+@@ -676,9 +690,9 @@
  				book.glint:ClearAllPoints()
  				book.glint:SetPoint("CENTER", book, "CENTER", spot[1] * size, spot[2] * size)
  				book.glint:SetAlpha(k)
@@ -42,7 +42,7 @@
  			end
  		end
  	end
-@@ -591,7 +605,7 @@
+@@ -686,7 +700,7 @@
  	if book.motes then
  		for i, m in ipairs(book.motes) do
  			if mode ~= "full" then
@@ -51,7 +51,7 @@
  			else
  				local a = t * 1.4 + ph + i * 2.094
  				local depth = sin(a)                 -- in front when positive
-@@ -600,7 +614,7 @@
+@@ -695,7 +709,7 @@
  				local s = size * (0.12 + 0.05 * depth)
  				m:SetSize(s, s)
  				m:SetAlpha(0.35 + 0.45 * (depth + 1) / 2)
@@ -60,7 +60,7 @@
  			end
  		end
  	end
-@@ -655,11 +669,13 @@
+@@ -750,11 +764,13 @@
  		book.glow = glow
  		book.glint = addSprite(book, "star", "OVERLAY", 3, { 1, 0.95, 0.8 }, "ADD", true)
  		book.glint:Hide()
