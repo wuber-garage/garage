@@ -1,6 +1,6 @@
 --- a/Wuber/FX/Effects.lua
 +++ b/Wuber/FX/Effects.lua
-@@ -427,7 +427,19 @@
+@@ -521,7 +521,19 @@
  		end
  	end
  	applyFrame(book)
@@ -21,7 +21,7 @@
  end
  
  stepBook = function(book, steps, t)
-@@ -437,7 +449,7 @@
+@@ -531,7 +543,7 @@
  	end
  	local def = book.def
  	if book.nativeOn then
@@ -30,7 +30,7 @@
  		return
  	end
  	book.pos = book.pos + steps * (def.fps / FPS) * (book.rate or 1)
-@@ -452,7 +464,7 @@
+@@ -546,7 +558,7 @@
  		end
  	end
  	applyFrame(book)
@@ -39,7 +39,7 @@
  end
  
  local function newBook(parent, name, size, kind)
-@@ -666,6 +678,7 @@
+@@ -761,6 +773,7 @@
  		book.SetCrownSize = function(self, s)
  			s = W.Num(s) or self.size
  			self.size = s
