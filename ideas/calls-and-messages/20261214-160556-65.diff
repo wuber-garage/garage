@@ -1,0 +1,57 @@
+--- a/Wuber/UI/Driver/Rows.lua
++++ b/Wuber/UI/Driver/Rows.lua
+@@ -998,14 +998,15 @@
+ end
+ 
+ -- whether a label's text fits its width (the game's own answer, and the measure)
+-local function fits(fs, room)
++local function fits(fs, room, knownW)
+ 	room = room or N(fs:GetWidth()) or 0
+ 	if room <= 0 then return true end
++	if knownW and knownW > room + 1 then return false end
+ 	if type(fs.IsTruncated) == "function" then
+ 		local okc, cut = pcall(fs.IsTruncated, fs)
+ 		if okc and cut == true then return false end
+ 	end
+-	return T.TextWidth(fs) <= room + 1
++	return (knownW or T.TextWidth(fs)) <= room + 1
+ end
+ 
+ function D.PaintRaidRow(r, row, t)
+@@ -1205,20 +1206,23 @@
+ 	paintReplyBtn(r, c)
+ 	if D.PaintMarks then D.PaintMarks(r, c) end -- round 9: note and gift marks
+ 	local whatW, need = layRow(r, wdt, true, formHit and r._fitNeed or nil)
+-	if not (formHit and whatW == r._fitW) then
+-		local chosen = " · " .. forms[1]
++	local chosen = " · " .. forms[1]
++	if not (formHit and (whatW == r._fitW or (whatW > r._fitW and r._fitText == chosen))) then
+ 		if formHit and r._fitText ~= chosen then r.what:SetText(chosen) end
+-		local fit, picked = false, 1
+-		for i = 2, #forms do
+-			if fits(r.what, whatW) then fit = true; break end
+-			picked = i
+-			chosen = " · " .. forms[i]
+-			r.what:SetText(chosen)
+-		end
+-		local needHeard = inlineHeard and picked > inlineHeard
+-		local refit = needHeard or (not fit and not fits(r.what, whatW))
+-		if needHeard then paintHeard(r, heard) end
+-		if refit then layRow(r, wdt, true) end
++		local refit = false
++		if #forms > 1 then
++			local fit, picked = false, 1
++			for i = 2, #forms do
++				if fits(r.what, whatW, i == 2 and need or nil) then fit = true; break end
++				picked = i
++				chosen = " · " .. forms[i]
++				r.what:SetText(chosen)
++			end
++			local needHeard = inlineHeard and picked > inlineHeard
++			refit = needHeard or (not fit and not fits(r.what, whatW))
++			if needHeard then paintHeard(r, heard) end
++			if refit then layRow(r, wdt, true) end
++		end
+ 		r._fitForms, r._fitNeed, r._fitW, r._fitText = forms, need, whatW, chosen
+ 		r._fitPx, r._fitPop, r._fitRefit = r.what.wuberPx, T.poppins, refit
+ 	end

@@ -1,5 +1,5 @@
 {
- "tries": 74,
+ "tries": 80,
  "kept": 1,
  "history": [
   {
@@ -9291,6 +9291,131 @@
    "why": "none: the helper found nothing to change",
    "scores": {},
    "when": "2026-12-14 16:05 UTC"
+  },
+  {
+   "id": "20261214-160412-78",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/State.lua",
+   "idea": "Skip `GetTime` calls via `now()` in `D.TenMoreInfo`, `D.CheckPraise`, and `D.PraiseLine` when no timer or praise milestone is active.",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 512240.5 -> 512043.8, rider 393649.7 -> 393546.8)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 512043.8
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 393546.8
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-14 16:11 UTC"
+  },
+  {
+   "id": "20261214-160435-75",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Build.lua",
+   "idea": "Cache `wordWidth(label)` on each mode-bar button label keyed by its text, font state, and measurement functions to skip repeated `GetText` and `GetUnboundedStringWidth` game calls during `D.PlaceModeB",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 502019.2 -> 501268, rider 393649.7 -> 393649.7)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 502019.2,
+     "variant": 501268.0
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 393649.7
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-14 16:11 UTC"
+  },
+  {
+   "id": "20261214-160505-74",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Earnings.lua",
+   "idea": "Cache heatmap cell fill colours, outline visibility, title/subtitle text, empty/key visibility, hidden selection state, and info pill state/dimensions in `D.PaintHeatmap`, `D.HeatInfo`, and `glide` so",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 512240.5 -> 512240.5, rider 393649.7 -> 393649.7)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 512240.5
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 393649.7
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-14 16:11 UTC"
+  },
+  {
+   "id": "20261214-160556-65",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Rows.lua",
+   "idea": "Skip redundant IsTruncated and T.TextWidth calls in fits() during D.PaintRow when a row has only one status form, when the first form already fit in a narrower or equal width, or when layRow already m",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 471381.3 -> 471264.8, rider 369203.1 -> 369125.4)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 471381.3,
+     "variant": 471264.8
+    },
+    "calls_rider": {
+     "untouched": 369203.1,
+     "variant": 369125.4
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-14 16:11 UTC"
+  },
+  {
+   "id": "20261214-160633-72",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Draw.lua",
+   "idea": "Cache unchanged state on the console's fixed header widgets (`D.PaintFuel`, `drawStatus`, `drawSlot`, and `drawControls`) to skip redundant `ClearAllPoints`, `SetPoint`, `SetVertexColor`, `SetTextColo",
+   "result": "reject",
+   "why": "check.lua failed: FAIL UI/Driver/Draw.lua:0 2029 lines (a module's cap is 2000)\ntest files: 1 H.* assignment(s) at file load (L6)\nlab: 51 files scanned\ncheck: 175 files, 175 modules, 1 failures, 17 warnings (--warn lists them)",
+   "scores": {},
+   "when": "2026-12-14 16:11 UTC"
+  },
+  {
+   "id": "20261214-160748-69",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Theme/Forms.lua",
+   "idea": "Skip redundant `SetColor`, `SetTextColor`, `SetVertexColor`, `SetWidth`, and `GetText` calls in `T.Tag:SetTag` and `T.Tag:SetChosen` when the resolved colours, text, and width have not changed.",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 512240.5 -> 512240.5, rider 393649.7 -> 390954.5)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 512240.5
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 390954.5
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-14 16:11 UTC"
   }
  ],
  "goal": "calls-and-messages",

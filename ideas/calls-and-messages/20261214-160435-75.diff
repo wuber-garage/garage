@@ -1,0 +1,33 @@
+--- a/Wuber/UI/Driver/Build.lua
++++ b/Wuber/UI/Driver/Build.lua
+@@ -990,10 +990,26 @@
+ -- cut on every folded console), so a word is measured with 8 per cent over (the table is at most 7.7 under) and may touch the switch's halves' edges before the switch leaves the zone, and with the game's own width when it gives one.
+ local MODE = { h = 28, left = 16, gap = 8, pad = 12, minPad = 0, safety = 1.08 }
+ local function wordWidth(label)
+-	local w = (N(T.MeasureText(label:GetText(), "sub", "medium")) or 0) * MODE.safety
+-	local real = type(label.GetUnboundedStringWidth) == "function" and N(label:GetUnboundedStringWidth())
+-		or (type(label.GetStringWidth) == "function" and N(label:GetStringWidth())) or 0
+-	return math.max(w, real)
++	local getText = label.GetText
++	local text = label.wuberText
++	if text == nil or getText ~= label._modeGetText then
++		text = getText(label)
++	end
++	local unb, strW, measure = label.GetUnboundedStringWidth, label.GetStringWidth, T.MeasureText
++	local pop, px, wt = T.poppins, label.wuberPx, label.wuberWeight
++	if label._modeW ~= nil and label._modeText == text and label._modeGetText == getText
++		and label._modeUnb == unb and label._modeStrW == strW and label._modeMeasure == measure
++		and label._modePop == pop and label._modePx == px and label._modeWt == wt then
++		return label._modeW
++	end
++	local w = (N(measure(text, "sub", "medium")) or 0) * MODE.safety
++	local real = type(unb) == "function" and N(unb(label))
++		or (type(strW) == "function" and N(strW(label))) or 0
++	local res = math.max(w, real)
++	label._modeW, label._modeText, label._modeGetText = res, text, getText
++	label._modeUnb, label._modeStrW, label._modeMeasure = unb, strW, measure
++	label._modePop, label._modePx, label._modeWt = pop, px, wt
++	return res
+ end
+ function D.PlaceModeBar(v)
+ 	local seg = v and v.modeBar

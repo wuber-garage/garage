@@ -1,9 +1,15 @@
 # Scoreboard
 
-Goal calls-and-messages: 74 tries, 1 kept.
+Goal calls-and-messages: 80 tries, 1 kept.
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-14 16:11 UTC | calls-and-messages | Wuber/Theme/Forms.lua | rejected | calls_driver 512240.5, 512240.5; calls_rider 393649.7, 390954.5; msg_bytes 448.0, 448.0 | Skip redundant `SetColor`, `SetTextColor`, `SetVertexColor`, `SetWidth`, and `GetText` calls in `T.Tag:SetTag` and `T.Tag:SetChosen` when the resolved colours,  | no session's calls lower by 1% and message bytes not lower by 5% (driver 512240.5 -> 512240.5, rider 393649.7 -> 390954.5) |
+| 2026-12-14 16:11 UTC | calls-and-messages | Wuber/UI/Driver/Draw.lua | rejected |  | Cache unchanged state on the console's fixed header widgets (`D.PaintFuel`, `drawStatus`, `drawSlot`, and `drawControls`) to skip redundant `ClearAllPoints`, `S | check.lua failed: FAIL UI/Driver/Draw.lua:0 2029 lines (a module's cap is 2000) test files: 1 H.* assignment(s) at file load (L6) lab: 51 files scanned check: 1 |
+| 2026-12-14 16:11 UTC | calls-and-messages | Wuber/UI/Driver/Rows.lua | rejected | calls_driver 471381.3, 471264.8; calls_rider 369203.1, 369125.4; msg_bytes 448.0, 448.0 | Skip redundant IsTruncated and T.TextWidth calls in fits() during D.PaintRow when a row has only one status form, when the first form already fit in a narrower  | no session's calls lower by 1% and message bytes not lower by 5% (driver 471381.3 -> 471264.8, rider 369203.1 -> 369125.4) |
+| 2026-12-14 16:11 UTC | calls-and-messages | Wuber/UI/Driver/Earnings.lua | rejected | calls_driver 512240.5, 512240.5; calls_rider 393649.7, 393649.7; msg_bytes 448.0, 448.0 | Cache heatmap cell fill colours, outline visibility, title/subtitle text, empty/key visibility, hidden selection state, and info pill state/dimensions in `D.Pai | no session's calls lower by 1% and message bytes not lower by 5% (driver 512240.5 -> 512240.5, rider 393649.7 -> 393649.7) |
+| 2026-12-14 16:11 UTC | calls-and-messages | Wuber/UI/Driver/Build.lua | rejected | calls_driver 502019.2, 501268.0; calls_rider 393649.7, 393649.7; msg_bytes 448.0, 448.0 | Cache `wordWidth(label)` on each mode-bar button label keyed by its text, font state, and measurement functions to skip repeated `GetText` and `GetUnboundedStri | no session's calls lower by 1% and message bytes not lower by 5% (driver 502019.2 -> 501268, rider 393649.7 -> 393649.7) |
+| 2026-12-14 16:11 UTC | calls-and-messages | Wuber/UI/Driver/State.lua | rejected | calls_driver 512240.5, 512043.8; calls_rider 393649.7, 393546.8; msg_bytes 448.0, 448.0 | Skip `GetTime` calls via `now()` in `D.TenMoreInfo`, `D.CheckPraise`, and `D.PraiseLine` when no timer or praise milestone is active. | no session's calls lower by 1% and message bytes not lower by 5% (driver 512240.5 -> 512043.8, rider 393649.7 -> 393546.8) |
 | 2026-12-14 16:05 UTC | calls-and-messages | Wuber/UI/Minimap.lua | rejected |  | none | none: the helper found nothing to change |
 | 2026-12-14 16:05 UTC | calls-and-messages | Wuber/Drive/Places.lua | rejected |  | none | none: the helper found nothing to change |
 | 2026-12-14 16:04 UTC | calls-and-messages | Wuber/UI/Toasts.lua | rejected |  | none | none: the helper found nothing to change |

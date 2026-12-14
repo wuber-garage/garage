@@ -1,0 +1,45 @@
+--- a/Wuber/UI/Driver/State.lua
++++ b/Wuber/UI/Driver/State.lua
+@@ -820,11 +820,11 @@
+ 		D.ClearTenMore()
+ 		return nil
+ 	end
+-	t = t or now()
+ 	if stayState.tenDone then
+ 		return { mode = "done", rides = stayState.tenDone.rides, copper = stayState.tenDone.copper }
+ 	end
+ 	if stayState.tenEnd then
++		t = t or now()
+ 		if t < stayState.tenEnd then
+ 			return { mode = "counting", left = math.max(0, math.ceil(stayState.tenEnd - t)) }
+ 		end
+@@ -926,13 +926,13 @@
+ 		streakUi.praiseAt = nil
+ 		return nil
+ 	end
+-	t = N(t) or now()
+ 	local n = type(DR.TonightRides) == "function" and (N(DR.TonightRides()) or 0) or 0
+ 	local text = praiseTextFor(n)
+ 	if not text then return nil end
+ 	local today = type(DR.ServerDay) == "function" and DR.ServerDay() or 0
+ 	local mark = tostring(today) .. ":" .. tostring(n)
+ 	if streakUi.praised[mark] then return nil end
++	t = N(t) or now()
+ 	if streakUi.lastPraiseAt and (t - streakUi.lastPraiseAt) < PRAISE_COOLDOWN then return nil end
+ 	streakUi.praised[mark] = true
+ 	streakUi.lastPraiseAt = t
+@@ -947,9 +947,11 @@
+ 		streakUi.praiseAt = nil
+ 		return nil
+ 	end
+-	t = N(t) or now()
+-	if streakUi.praiseN and streakUi.praiseAt and (t - streakUi.praiseAt) <= PRAISE_SHOW then
+-		return praiseTextFor(streakUi.praiseN)
++	if streakUi.praiseN and streakUi.praiseAt then
++		t = N(t) or now()
++		if (t - streakUi.praiseAt) <= PRAISE_SHOW then
++			return praiseTextFor(streakUi.praiseN)
++		end
+ 	end
+ 	streakUi.praiseN = nil
+ 	streakUi.praiseAt = nil
