@@ -1,0 +1,7 @@
+{
+ "id": "20261214-160435-75",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Build.lua",
+ "idea": "Cache `wordWidth(label)` on each mode-bar button label keyed by its text, font state, and measurement functions to skip repeated `GetText` and `GetUnboundedStringWidth` game calls during `D.PlaceModeB",
+ "added_so_far": 36
+}
