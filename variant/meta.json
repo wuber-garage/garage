@@ -1,0 +1,7 @@
+{
+ "id": "20261214-160748-69",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Theme/Forms.lua",
+ "idea": "Skip redundant `SetColor`, `SetTextColor`, `SetVertexColor`, `SetWidth`, and `GetText` calls in `T.Tag:SetTag` and `T.Tag:SetChosen` when the resolved colours, text, and width have not changed.",
+ "added_so_far": 0
+}
