@@ -1,58 +1,122 @@
 --- a/Wuber/UI/Driver/Rows.lua
 +++ b/Wuber/UI/Driver/Rows.lua
-@@ -718,7 +718,7 @@
- 		r.pass:SetWidth(passW)
- 	end
+@@ -577,8 +577,8 @@
+ 
+ -- room for the right-hand text before it is set, so T.Fit measures it at its base size, not
+ -- at the width the last (shorter) text left behind
+-local function roomRight(r)
+-	local wdt = N(r:GetWidth()) or 300
++local function roomRight(r, wdt)
++	wdt = wdt or N(r:GetWidth()) or 300
+ 	r.right:SetWidth(math.max(68, wdt * 0.5))
+ 	return wdt
  end
--D.LayRow = layRow
-+D.LayRow = function(r) r._pk = nil; return layRow(r) end
+@@ -732,7 +732,7 @@
+ 	end
+ 	return whatW, need
+ end
+-D.LayRow = function(r, wdt) return (layRow(r, wdt)) end
++D.LayRow = function(r, wdt) r._pk = nil; return (layRow(r, wdt)) end
  
  -- (look 2.6) "owes 50s" (D.Describe's right-hand words for a rider who landed and has not paid) as a small tag with a
  -- low gold fill and gold words, at the state words' size, made on first use: only on a row in the console's queue
-@@ -788,7 +788,7 @@
+@@ -751,26 +751,26 @@
+ end
+ 
+ -- (#766) lazy coupon chip ("Coupon available" teal / "Coupon redeemed" gold)
+-local function paintCoupon(r, c)
+-	local tag = nil
+-	if type(c) == "table" and not S(c.helperOf) and not c.iouOnly then
+-		if c.coupon == "available" or c.coupon == "redeemed" then
+-			tag = c.coupon
+-		elseif S(c.name) and type(DR.CouponEntry) == "function" and type(DR.CouponDecide) == "function" then
+-			local rec = dr("CouponEntry", c.name)
+-			if type(rec) == "table" then
+-				local reqId = dr("CouponReqId", c)
+-				local d = dr("CouponDecide", rec, {
+-					surface = "queue",
+-					service = "summon",
+-					reqId = reqId,
+-					raid = dr("RaidMode") == true,
+-					helper = S(c.helperOf) ~= nil,
+-				})
+-				tag = type(d) == "table" and d.tag or nil
+-			end
+-		end
+-	end
++local function couponTag(c)
++	if type(c) ~= "table" or S(c.helperOf) or c.iouOnly then return nil end
++	if c.coupon == "available" or c.coupon == "redeemed" then return c.coupon end
++	if S(c.name) and type(DR.CouponEntry) == "function" and type(DR.CouponDecide) == "function" then
++		local rec = dr("CouponEntry", c.name)
++		if type(rec) == "table" then
++			local d = dr("CouponDecide", rec, {
++				surface = "queue",
++				service = "summon",
++				reqId = dr("CouponReqId", c),
++				raid = dr("RaidMode") == true,
++				helper = false,
++			})
++			return type(d) == "table" and d.tag or nil
++		end
++	end
++	return nil
++end
++
++local function paintCoupon(r, tag)
+ 	if not tag then
+ 		if r.coupon then setChipShown(r.coupon, false) end
+ 		return
+@@ -836,7 +836,7 @@
  	r.again:SetChip(W.Lf("%s ride with you", W.UI.Ordinal(nth)), "muted")
- 	r.again:Show()
+ 	setChipShown(r.again, true)
  end
 -D.PaintAgain = paintAgain
 +D.PaintAgain = function(r, c) r._pk = nil; return paintAgain(r, c) end
  
  -- the passphrase on the second line (made on first use: idle rows keep their 2.2 widgets)
  local function paintPass(r, words)
-@@ -951,7 +951,7 @@
+@@ -1009,7 +1009,7 @@
  end
  
  function D.PaintRaidRow(r, row, t)
--	r.c, r.raidRow = row, true
-+	r.c, r.raidRow, r._pk = row, true, nil
+-	r.c, r.raidRow, r._fitForms = row, true, nil
++	r.c, r.raidRow, r._fitForms, r._pk = row, true, nil, nil
  	paintOwes(r, nil)
+ 	paintCoupon(r, nil)
  	paintAgain(r, nil)
- 	paintGetApp(r, nil)
-@@ -1092,25 +1092,49 @@
+@@ -1164,8 +1164,6 @@
  	local colour = D.STATE[c.state] or "white"
  	if S(c.helperOf) then colour = "off" end
  	local name = short(c.name)
 -	r.name:SetText(name)
 -	r.name:SetTextColor(T.RGB(colour == "off" and "muted" or "white"))
- 	local via = c.state == "lead" and S(c.heardVia) or nil
- 	local src = via and W.Lf("heard by %s", short(S(dr("WhoIs", via)) or via)) or SOURCE_TEXT[c.source or ""]
- 	local forms = c.state == "lead" and leadForms(c, what, src) or SUMMON.forms[what] or { what } -- (2.4) the summon's forms
+ 	local via
+ 	if c.state ~= "done" and not S(c.helperOf) then via = S(c.heardVia) end
+ 	local heard = via and W.Lf("heard by %s", short(S(dr("WhoIs", via)) or via)) or nil
+@@ -1183,24 +1181,52 @@
+ 			forms = base
+ 		end
+ 	end
 +	local owes = r.flat and c.state == "arrived" and rc == "gold" and S(right) ~= nil and right ~= "" -- (look 2.6) the tag
 +	local owesText = owes and right or nil
 +	if owes then right = "" end -- the Options button keeps the right end
 +	right = right or ""
 +	local rcCol, discCol = rc == "white" and "muted" or (rc or "muted"), (c.state == "joined") and "accent" or colour
 +	local isApp, station = c.source == "wuber", S(c.station) and #D.Stations() >= 2 and S(c.station) or nil
-+	local isAdv, pass = adv(), D.Passphrase(c)
++	local isAdv, pass, coupon = adv(), D.Passphrase(c), couponTag(c)
 +	local againN = isAdv and (D.RideCount(c.name) or 0) or 0
 +	local alpha = (c.state == "lead" and c.busy) and 0.5 or 1
 +	local wdt, hNow = N(r:GetWidth()) or 300, N(r:GetHeight()) or ROW_H
 +	local rw = right == "" and 0 or (T.poppins ~= false and r.right.wuberPx and (math.ceil(T.MeasureText(right, r.right.wuberPx, r.right.wuberWeight)) + 1) or nil)
 +	local key = name .. "\1" .. colour .. "\1" .. discCol .. "\1" .. rcCol .. "\1" .. (owesText or "")
 +		.. "\1" .. (S(T.PioneerLook(S(c.name))) or "") .. "\1" .. (isApp and "1" or "") .. "\1" .. (station or "")
++		.. "\1" .. (coupon and (coupon == "redeemed" and "r" or "a") or "")
 +		.. "\1" .. againN .. "\1" .. (againN >= 1 and c.state == "lead" and "1" or "")
 +		.. "\1" .. (isAdv and (S(dr("GetAppState", c, true)) or "") or "") .. "\1" .. (pass or "")
 +		.. "\1" .. (dr("ReplyStatus", c) == "sent" and "1" or "") .. "\1" .. (S(dr("ManualReplyState", c)) or "")
 +		.. "\1" .. alpha .. "\1" .. (r.flat and "1" or "") .. "\1" .. (T.poppins ~= false and "1" or "")
++		.. "\1" .. (r.what.wuberPx or "") .. "\1" .. (inlineHeard or "") .. "\1" .. (heard or "")
 +		.. "\1" .. (#forms == 1 and forms[1] or table.concat(forms, "\2"))
 +	if r._pk == key and r._pw == wdt and math.abs(hNow - (r._ph or -1)) < 0.01
 +		and (r._pr == right or (rw ~= nil and r._prw == rw)) then
@@ -64,23 +128,29 @@
 +	end
 +	r.name:SetText(name)
 +	r.name:SetTextColor(T.RGB(colour == "off" and "muted" or "white"))
- 	r.what:SetText(" · " .. forms[1])
- 	roomRight(r)
+ 	local formHit = not r._fitRefit and r._fitPx == r.what.wuberPx and r._fitPop == T.poppins
+ 		and r._fitText ~= nil and r.what.wuberText == r._fitText and sameForms(r._fitForms, forms)
+ 	if not formHit then r.what:SetText(" · " .. forms[1]) end
+ 	paintHeard(r, nil)
+-	local wdt = roomRight(r)
 -	local owes = r.flat and c.state == "arrived" and rc == "gold" and S(right) ~= nil and right ~= "" -- (look 2.6) the tag
 -	paintOwes(r, owes and right or nil)
 -	if owes then right = "" end -- the Options button keeps the right end
 -	r.right:SetText(right or "")
 -	r.right:SetTextColor(T.RGB(rc == "white" and "muted" or (rc or "muted")))
 -	paintDisc(r, name, (c.state == "joined") and "accent" or colour)
++	roomRight(r, wdt)
 +	paintOwes(r, owesText)
 +	r.right:SetText(right)
 +	r.right:SetTextColor(T.RGB(rcCol))
 +	paintDisc(r, name, discCol)
  	paintPioneer(r, c.name)
--	setShown(r.app, c.source == "wuber")
+-	setChipShown(r.app, c.source == "wuber")
 -	paintStation(r, S(c.station) and #D.Stations() >= 2 and S(c.station) or nil)
-+	setShown(r.app, isApp)
+-	paintCoupon(r, c)
++	setChipShown(r.app, isApp)
 +	paintStation(r, station)
++	paintCoupon(r, coupon)
  	paintAgain(r, c)
  	paintGetApp(r, c)
 -	paintPass(r, D.Passphrase(c))
@@ -88,9 +158,9 @@
  	paintReply(r, c)
  	paintReplyBtn(r, c)
  	if D.PaintMarks then D.PaintMarks(r, c) end -- round 9: note and gift marks
-@@ -1123,8 +1147,9 @@
- 	-- out again for that form, which sends the button to the row's second line when the words need the room (layRow)
- 	if not fits(r.what) then layRow(r) end
+@@ -1223,8 +1249,9 @@
+ 		r._fitPx, r._fitPop, r._fitRefit = r.what.wuberPx, T.poppins, refit
+ 	end
  	rowArcane(r, c)
 -	r:SetAlpha((c.state == "lead" and c.busy) and 0.5 or 1)
 +	r:SetAlpha(alpha)
