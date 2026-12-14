@@ -1,0 +1,7 @@
+{
+ "id": "20261214-151913-34",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Earnings.lua",
+ "idea": "Stop `s.cueTick` from polling `moreCue` every 0.2 s while Earnings is open by hiding `s.cueTick` and invoking `moreCue` from `s.scroll`'s scroll callback (`onScroll` / `ScrollTo`) in addition to `s.up",
+ "added_so_far": 0
+}
