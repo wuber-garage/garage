@@ -1,9 +1,11 @@
 --- a/Wuber/Theme/Forms.lua
 +++ b/Wuber/Theme/Forms.lua
-@@ -567,6 +567,7 @@
+@@ -566,7 +566,8 @@
+ 	local fd = T.EdgeFade(clip, { colour = opts and opts.colour, size = opts and opts.size, lift = opts and opts.lift, content = c,
  		source = snapOn and function() return s.offset, s.max end or nil })
  	s.edgeFade = fd -- (a snap list: the fade is also on s.clip, the frame that clips)
- 	local rows, stops, maxStop, spare, fullSeen
+-	local rows, stops, maxStop, spare
++	local rows, stops, maxStop, spare, fullSeen
 +	local placed = 0
  	local function fullH() return tonumber(Try(s, "GetHeight")) or 0 end
  	-- the clip's bottom edge: spare px above the view's own bottom (0: the whole view)
@@ -29,7 +31,7 @@
  	end
  	-- the stops: where the page may rest (the top of a row; 0 for the first), and the last one worth reaching (from there the
  	-- last row is whole)
-@@ -616,34 +620,46 @@
+@@ -616,33 +620,46 @@
  		end
  		return h
  	end
@@ -55,7 +57,7 @@
 -		local full = fullH()
 +		full = full or fullH()
  		if full <= 1 then return end
- 		fullSeen = full
++		fullSeen = full
  		build(full)
  		local old = self.target
  		local y = stops[stopIndex(old)]
@@ -79,14 +81,15 @@
 +				self:Resnap(full)
 +			end
  		elseif was then
- 			stops, maxStop, fullSeen = nil, nil, nil
+-			stops, maxStop = nil, nil
++			stops, maxStop, fullSeen = nil, nil, nil
  			setSpare(0)
 -			local view = fullH()
 +			local view = full or fullH()
  			self.max = math.max(0, (tonumber(Try(c, "GetHeight")) or 0) - view)
  			if self.target > self.max then self:ScrollTo(self.max, true) end
  			pcall(fd.Update, fd)
-@@ -664,18 +680,20 @@
+@@ -663,24 +680,30 @@
  		return out
  	end
  	function s.Snap(self)
@@ -113,3 +116,23 @@
  		self.max = math.max(0, h - view)
  		if self.target > self.max then self:ScrollTo(self.max, true) end
  		pcall(fd.Update, fd)
+ 	end
+ 	function s.Refit(self)
+-		if rows then self:Resnap() return end
++		if rows then
++			local full = fullH()
++			if full ~= fullSeen then self:Resnap(full) end
++			return
++		end
+ 		local view = fullH()
+ 		if view <= 1 then return end
+ 		local h = tonumber(Try(c, "GetHeight")) or 0
+@@ -688,7 +711,7 @@
+ 		if self.target > self.max then
+ 			self:ScrollTo(self.max, true)
+ 		elseif self.offset > self.max then
+-			place(self.max)
++			place(self.max, true)
+ 		end
+ 		pcall(fd.Update, fd)
+ 	end

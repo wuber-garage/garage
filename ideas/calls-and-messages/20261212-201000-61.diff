@@ -1,6 +1,6 @@
 --- a/Wuber/UI/Window.lua
 +++ b/Wuber/UI/Window.lua
-@@ -252,8 +252,10 @@
+@@ -320,8 +320,10 @@
  local TAB_GLYPH = { ["Ride"] = "ride", ["Trips"] = "clock", ["Drive"] = "wheel", ["Clickers"] = "click" }
  local pushed = {}
  
@@ -13,7 +13,7 @@
  end
  
  -- The header buttons that show, right to left from 16 inside the window's right edge, 8 apart.
-@@ -262,12 +264,12 @@
+@@ -330,12 +332,12 @@
  	if not top then return end
  	local x = -HEAD.edge
  	for i = 1, 3 do
@@ -29,7 +29,7 @@
  		end
  	end
  end
-@@ -323,17 +325,19 @@
+@@ -389,17 +391,19 @@
  -- The width the header buttons take at the right (see the top of this file).
  function UI.HeadRoom(where)
  	if not ui.win then return 0 end
@@ -57,7 +57,7 @@
  			if where == "most" and i == 3 then bw = math.max(bw, HEAD.foldW) end
  			w = w + bw + (n > 0 and HEAD.gap or 0)
  			n = n + 1
-@@ -847,6 +851,7 @@
+@@ -941,6 +945,7 @@
  	top:RegisterForDrag("LeftButton")
  	ui.top = top
  	local close = T.RoundButton(top, "close", HEAD.btn, "card")
@@ -65,7 +65,7 @@
  	close:SetFrameLevel(win:GetFrameLevel() + HEAD.level)
  	close:SetPoint("RIGHT", top, "RIGHT", -HEAD.edge, 0)
  	ui.close = close
-@@ -894,6 +899,7 @@
+@@ -988,6 +993,7 @@
  	ui.tabbar = bar
  	-- Settings: everything that isn't riding or driving
  	local gear = T.RoundButton(top, "gear", HEAD.btn, "card")

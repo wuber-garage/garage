@@ -1,6 +1,6 @@
 --- a/Wuber/FX/Effects.lua
 +++ b/Wuber/FX/Effects.lua
-@@ -567,9 +567,8 @@
+@@ -662,9 +662,8 @@
  	end
  	-- a glint flashing on a gem every few seconds
  	if book.glint then
@@ -12,7 +12,7 @@
  			local period = 2.6
  			local u = ((t + ph) % period) / period
  			local cyc = floor((t + ph) / period)
-@@ -581,18 +580,26 @@
+@@ -676,18 +675,26 @@
  				book.glint:ClearAllPoints()
  				book.glint:SetPoint("CENTER", book, "CENTER", spot[1] * size, spot[2] * size)
  				book.glint:SetAlpha(k)
@@ -46,7 +46,7 @@
  				local a = t * 1.4 + ph + i * 2.094
  				local depth = sin(a)                 -- in front when positive
  				m:ClearAllPoints()
-@@ -600,8 +607,9 @@
+@@ -695,8 +702,9 @@
  				local s = size * (0.12 + 0.05 * depth)
  				m:SetSize(s, s)
  				m:SetAlpha(0.35 + 0.45 * (depth + 1) / 2)
@@ -57,7 +57,7 @@
  		end
  	end
  end
-@@ -655,6 +663,7 @@
+@@ -750,6 +758,7 @@
  		book.glow = glow
  		book.glint = addSprite(book, "star", "OVERLAY", 3, { 1, 0.95, 0.8 }, "ADD", true)
  		book.glint:Hide()
@@ -65,7 +65,7 @@
  		book.motes = {}
  		for i = 1, 3 do
  			local col = gold and (i == 2 and { 1, 0.93, 0.70 } or C.gold) or (i == 2 and C.gold or C.magenta)
-@@ -662,6 +671,7 @@
+@@ -757,6 +766,7 @@
  			m:Hide()
  			book.motes[i] = m
  		end

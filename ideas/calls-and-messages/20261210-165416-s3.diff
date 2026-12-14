@@ -1,6 +1,6 @@
 --- a/Wuber/UI/Window.lua
 +++ b/Wuber/UI/Window.lua
-@@ -119,6 +119,11 @@
+@@ -187,6 +187,11 @@
  end
  UI.WantedScale = wantedScale
  
@@ -12,7 +12,7 @@
  local function applyScale()
  	local win = ui.win
  	if not win then return end
-@@ -127,6 +132,7 @@
+@@ -195,6 +200,7 @@
  	if math.abs((N(win:GetScale()) or 0) - s) > 0.0001 then win:SetScale(s) end
  	-- the Fold: does an unfolded window still fit at this size?
  	if UI.Fold and win:IsShown() then W.Safe("fold", UI.Fold.Apply) end
@@ -20,7 +20,7 @@
  end
  UI.ApplyScale = applyScale
  
-@@ -226,7 +232,11 @@
+@@ -294,7 +300,11 @@
  	local key = F and call(F.Page) or nil
  	if key == ui.pageKey then return end
  	ui.pageKey = key
@@ -32,7 +32,7 @@
  end
  
  -- (the tab ids are written as string keys: each is also the key of the label drawn with W.L[name], see addTab)
-@@ -258,6 +268,7 @@
+@@ -326,6 +336,7 @@
  
  -- The header buttons that show, right to left from 16 inside the window's right edge, 8 apart.
  function UI.HeadLayout()
@@ -40,7 +40,7 @@
  	local top = ui.top
  	if not top then return end
  	local x = -HEAD.edge
-@@ -321,23 +332,32 @@
+@@ -389,23 +400,32 @@
  -- The width the header buttons take at the right (see the top of this file).
  function UI.HeadRoom(where)
  	if not ui.win then return 0 end
@@ -90,7 +90,7 @@
  end
  
  -- (#36) The drag strip (ui.top) lies in the same rank as the tab body that holds the pages: a page control in the header
-@@ -348,9 +368,9 @@
+@@ -416,9 +436,9 @@
  local headControls = {}
  local headRight = {} -- (#288) registered controls the strip ends before (its hit rect is cut from the right)
  -- true when a clipping ancestor of frame cuts the point (x, y) off (the game does not draw or hit it there)
@@ -102,7 +102,7 @@
  		if p.DoesClipChildren and p:DoesClipChildren() then
  			local l, r, t, b = N(p:GetLeft()), N(p:GetRight()), N(p:GetTop()), N(p:GetBottom())
  			if not (l and r and t and b) or x < l or x > r or y > t or y < b then return true end
-@@ -371,17 +391,21 @@
+@@ -439,17 +459,21 @@
  	local list = {}
  	for i = 1, #headControls do list[#list + 1] = headControls[i] end
  	backButtons(list)
@@ -127,7 +127,7 @@
  					if headRight[c] then rinset = math.max(rinset, wr - l + HEAD.hitGap)
  					else inset = math.max(inset, r - wl + HEAD.hitGap) end
  				end
-@@ -389,9 +413,14 @@
+@@ -457,9 +481,14 @@
  		end
  	end
  	-- the strip keeps at least HEAD.dragMin to the left of the round buttons: it can always start a drag
@@ -145,7 +145,7 @@
  	if top.wuberHitLeft ~= inset or top.wuberHitRight ~= rinset then
  		top.wuberHitLeft, top.wuberHitRight = inset, rinset
  		top:SetHitRectInsets(inset, rinset, 0, 0)
-@@ -845,6 +874,8 @@
+@@ -941,6 +970,8 @@
  	top:RegisterForDrag("LeftButton")
  	ui.top = top
  	local close = T.RoundButton(top, "close", HEAD.btn, "card")
@@ -154,7 +154,7 @@
  	close:SetFrameLevel(win:GetFrameLevel() + HEAD.level)
  	close:SetPoint("RIGHT", top, "RIGHT", -HEAD.edge, 0)
  	ui.close = close
-@@ -892,6 +923,8 @@
+@@ -988,6 +1019,8 @@
  	ui.tabbar = bar
  	-- Settings: everything that isn't riding or driving
  	local gear = T.RoundButton(top, "gear", HEAD.btn, "card")
@@ -163,8 +163,8 @@
  	gear:SetFrameLevel(win:GetFrameLevel() + HEAD.level)
  	gear:SetPoint("RIGHT", close, "LEFT", -HEAD.gap, 0)
  	safeScript(gear, "OnClick", function()
-@@ -1055,6 +1088,9 @@
- 	W.Safe("minimap", MinimapMod.refreshMinimap)
+@@ -1172,6 +1205,9 @@
+ 	pcall(syncDriveTabMark)
  	local win = ui.win
  	if not (win and win:IsShown()) then return end
 +	local prevCaching = headRoomCaching
@@ -173,7 +173,7 @@
  	raise()
  	W.Safe("status bar", UI.UpdateStatusBar)
  	W.Safe("close", UI.SyncClose)
-@@ -1076,6 +1112,8 @@
+@@ -1193,6 +1229,8 @@
  	-- the share pills (flex, wrapped, cut): shown in a group, "Share after combat" in combat
  	if UI.Share and UI.Share.Sync then W.Safe("share", UI.Share.Sync) end
  	UI.SyncSecure()
@@ -182,7 +182,7 @@
  end
  
  ---------------------------------------------------------------------------
-@@ -1295,6 +1333,7 @@
+@@ -1446,6 +1484,7 @@
  -- (design 2, N) the window folds or unfolds: a page on its way is put in its place first (FOLD also comes when
  -- only the page changed in the unfolded window: that is the push itself and is left alone)
  W.Listen("FOLD", function(unfolded)
