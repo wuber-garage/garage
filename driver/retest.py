@@ -250,8 +250,12 @@ class Retester:
                 continue
             branch = ("suite/" if suite else "variant/") + item["id"]
             sha = item["suite_sha"] if suite else item["sha"]
+            self.github_down = False
             done, score = self.score_now(org, branch, sha, item["id"])
             if not done:
+                if self.github_down:  # GitHub cannot be asked: the run's time limit starts again
+                    item.pop("since", None)
+                    continue
                 since = item.setdefault("since", time.time())
                 if time.time() - since < self.cfg.get("score_timeout_seconds", 3 * 3600):
                     continue
@@ -305,7 +309,10 @@ class Retester:
                 bases[key] = dict(mine, since=time.time(), broken=(run or {}).get("broken", 0))
                 self.save_state(state)
                 continue
+            self.github_down = False
             done, score = self.score_now(org, "base/" + run["id"], run["sha"], run["id"])
+            if not done and self.github_down:
+                run["since"] = time.time()
             if not done and time.time() - run["since"] < self.cfg.get("score_timeout_seconds", 3 * 3600):
                 continue
             if self.save_base(key, run, score):

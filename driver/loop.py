@@ -23,6 +23,7 @@ import sys
 import tempfile
 import threading
 import time
+import traceback
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from scorer import calls, desync, moved, rules, words
@@ -56,6 +57,14 @@ class NoGoal(Stop):
     """No goal can take a try: only a new release (or the maintainer) changes that."""
 
 
+class CapReached(Stop):
+    """A trial's limit is reached and the goal has no "move on": the next trial starts."""
+
+    def __init__(self, why, goal_id):
+        super().__init__(why)
+        self.goal_id = goal_id
+
+
 class Paused(Exception):
     """A pause or stop flag exists."""
 
@@ -85,6 +94,10 @@ def sh(cmd, cwd=None, stdin=None, env=None, timeout=600):
     return p.returncode, p.stdout, p.stderr
 
 
+NETWORK_ERROR = re.compile(r"timed out|timeout|dial tcp|no such host|connection|connectex|rate limit|HTTP 5\d\d|"
+                           r"\bEOF\b|TLS handshake|network is", re.I)
+
+
 def lower_priority():
     if os.name == "nt":
         k = ctypes.windll.kernel32
@@ -93,6 +106,22 @@ def lower_priority():
         k.SetPriorityClass(k.GetCurrentProcess(), 0x4000)  # below normal
     else:
         os.nice(5)
+
+
+def cap_cpu(percent):
+    """Windows only: a hard CPU cap (percent of the whole PC) on this process and everything it starts."""
+    if os.name != "nt" or not percent:
+        return False
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    k.CreateJobObjectW.restype = ctypes.c_void_p
+    k.GetCurrentProcess.restype = ctypes.c_void_p
+    k.SetInformationJobObject.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p, ctypes.c_uint32]
+    k.AssignProcessToJobObject.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+    job = k.CreateJobObjectW(None, None)
+    rate = (ctypes.c_uint32 * 2)(0x1 | 0x4, int(percent * 100))  # enabled, hard cap
+    if not job or not k.SetInformationJobObject(job, 15, ctypes.byref(rate), ctypes.sizeof(rate)):
+        return False
+    return bool(k.AssignProcessToJobObject(job, k.GetCurrentProcess()))
 
 
 def load_config(path):
@@ -321,7 +350,7 @@ def next_target(goals, state):
         switch_goal(state, goal["id"])
         why = used_up(goal, state)
         if why and "move_on_after_rejects_in_a_row" not in goal["trial"]:
-            raise Stop(why)
+            raise CapReached(why, goal["id"])
         if why:
             exhaust(state, goal, why)
             used = goal
@@ -459,6 +488,150 @@ class Driver(retest.Retester):
         self.beside_busy = False
         self.beside_at = None         # when the re-test was last looked at
         self.started = time.monotonic()
+        self.fails = 0                # halts in a row: the wait grows with them
+        self.pi_down = None           # the flag name while Pi cannot answer (sign-in, quota)
+        self.github_down = False      # the last look at a run got no answer from GitHub
+
+    # ---- waiting instead of stopping
+
+    def backoff(self, n):
+        first = self.cfg.get("retry_first_seconds", 60)
+        return min(first * 2 ** min(max(n - 1, 0), 16), self.cfg.get("retry_max_seconds", 1800))
+
+    def note_waiting(self, why, seconds):
+        """One line for the status page (waiting.json: apart from state.json, whose owner is mid-round)."""
+        now = datetime.datetime.now(datetime.timezone.utc)
+        self.write_waiting({"why": str(why)[:400], "since": now.isoformat(timespec="seconds"),
+                            "next_try": (now + datetime.timedelta(seconds=seconds)).isoformat(timespec="seconds")})
+
+    def clear_waiting(self):
+        if os.path.exists(os.path.join(self.cfg["state_dir"], "waiting.json")):
+            self.write_waiting({})
+
+    def write_waiting(self, data):
+        try:
+            os.makedirs(self.cfg["state_dir"], exist_ok=True)
+            path = os.path.join(self.cfg["state_dir"], "waiting.json")
+            with open(path + ".new", "w", encoding="utf-8") as fh:
+                json.dump(data, fh)
+            os.replace(path + ".new", path)
+        except OSError as e:  # the status line never stops the loop
+            self.log("cannot write waiting.json: %s" % e)
+
+    def wait_out(self, why):
+        """Something that used to end the loop: wait (longer each time, at most retry_max_seconds), then go on."""
+        self.fails += 1
+        wait = self.backoff(self.fails)
+        self.log("waiting %d s, then going on: %s" % (wait, why))
+        self.note_waiting(why, wait)
+        self.nap(wait)
+        self.unlock_git()
+
+    def park_pending(self):
+        """A given-up change that would fail the same way every time is set aside (kept in state.json, not lost)."""
+        state = self.load_state()
+        if state.get("pending"):
+            state["parked"] = (state.get("parked") or [])[-19:] + [state["pending"]]
+            state["pending"] = None
+            self.save_state(state)
+
+    def unlock_git(self):
+        """A git index.lock left by a crash or a PC restart would block every commit: moved aside, never deleted."""
+        lock = os.path.join(self.repo, ".git", "index.lock")
+        try:
+            if time.time() - os.path.getmtime(lock) > 600:
+                self.move_aside(lock)
+        except OSError:
+            pass
+
+    def move_aside(self, path):
+        folder = os.path.join(os.path.dirname(path), "_to_delete")
+        os.makedirs(folder, exist_ok=True)
+        os.replace(path, os.path.join(folder, "%s.%d" % (os.path.basename(path), time.time_ns())))
+
+    def flags_folder(self):
+        return self.cfg.get("flags_dir") or os.path.dirname(self.cfg.get("org_file") or self.cfg["state_dir"])
+
+    PI_FLAGS = ("garage-relogin.flag", "garage-quota.flag")
+
+    def clear_pi_flags(self):
+        """Pi answers again: its flags move aside."""
+        self.pi_down = None
+        for name in self.PI_FLAGS:
+            path = os.path.join(self.flags_folder(), name)
+            if os.path.exists(path):
+                try:
+                    self.move_aside(path)
+                    self.log("Pi answers again: %s moved aside" % name)
+                except OSError as e:
+                    self.log("cannot move %s aside: %s" % (name, e))
+
+    def probe_pi(self):
+        """One tiny question to the pilot agent. -> True when it answers."""
+        root = os.path.join(self.cfg["state_dir"], "agent")
+        os.makedirs(root, exist_ok=True)
+        work = tempfile.mkdtemp(dir=root, prefix="p-")
+        prompt_file = os.path.join(work, "prompt.md")
+        prompt = "Answer with the one word OK.\n"
+        with open(prompt_file, "w", encoding="utf-8") as fh:
+            fh.write(prompt)
+        for agent in self.cfg["agents"]:
+            exe = shutil.which(agent["command"][0])
+            if not exe:
+                continue
+            cmd = [exe] + [a.replace("{prompt_file}", prompt_file) for a in agent["command"][1:]]
+            code, out, _ = self.run(cmd, cwd=work, stdin=prompt if agent.get("stdin") else None,
+                                    timeout=agent.get("timeout_seconds", 900))
+            if code == 0 and out.strip():
+                return True
+        return False
+
+    def wait_for_pi(self):
+        """While Pi cannot answer (sign-in expired, allowance used up): no ideas are asked for (no tries are burnt),
+        a tiny question is tried with growing waits, and the re-test's finished runs are still read."""
+        n = 0
+        while self.pi_down:
+            n += 1
+            wait = self.backoff(n)
+            why = ("Pi needs signing in again (run pi, then /login): the garage goes on by itself"
+                   if self.pi_down == "garage-relogin.flag" else "Pi's usage limit: waiting for it to reset")
+            self.note_waiting(why, wait)
+            self.nap(wait)
+            try:
+                self.side_work()
+            except Paused:
+                raise
+            except Exception as e:
+                self.log("re-test while waiting for Pi: %s" % e)
+            if self.probe_pi():
+                self.clear_pi_flags()
+        self.halted = None
+
+    # ---- the next trial
+
+    def next_trial(self, state=None, capped=None):
+        """The trial's limits are reached and no goal is left: fresh counters for the used-up ready goals (the old ones
+        are kept under before_trials; each file's ideas and added lines stay). -> True when something reopened."""
+        state = self.load_state() if state is None else state
+        with open(os.path.join(self.repo, "goals.json"), encoding="utf-8") as fh:
+            ready = {g["id"] for g in json.load(fh)["goals"] if g["state"] == "ready"}
+        again = ready & (set(state.get("exhausted") or {}) | {capped})
+        if not again:
+            return False
+        old = {k: state.get(k) for k in COUNTERS + ("goal", "past_goals", "exhausted")}
+        state["before_trials"] = (state.get("before_trials") or [])[-9:] + [json.loads(json.dumps(old))]
+        for gid in again:
+            state.get("exhausted", {}).pop(gid, None)
+            c = state if state.get("goal") == gid else (state.get("past_goals") or {}).get(gid)
+            if c is None:
+                continue
+            c.update(tries=0, kept=0, rejects_in_a_row=0)
+            for f in c.get("files", {}).values():
+                f.update(kept=0, rejects_in_a_row=0, done=False)
+        state["trial_number"] = state.get("trial_number", 1) + 1
+        self.save_state(state)
+        self.log("trial %d starts: %s" % (state["trial_number"], ", ".join(sorted(again))))
+        return True
 
     # ---- small things
 
@@ -527,8 +700,10 @@ class Driver(retest.Retester):
             self.check_pause()
             why = self.wuber_busy()
             if not why:
+                self.clear_waiting()
                 return
             self.log("backing off %d s: %s" % (wait, why))
+            self.note_waiting(why, wait)
             self.nap(wait)
             wait = min(wait * 2, self.cfg.get("backoff_max_seconds", 900))
 
@@ -564,7 +739,7 @@ class Driver(retest.Retester):
 
     def stop_with_flag(self, name, message):
         """Leaves a flag file for the maintainer (added to, never overwritten) and ends the loop."""
-        folder = self.cfg.get("flags_dir") or os.path.dirname(self.cfg["org_file"])
+        folder = self.cfg.get("flags_dir") or os.path.dirname(self.cfg.get("org_file", ""))
         os.makedirs(folder, exist_ok=True)
         path = os.path.join(folder, name)
         with open(path, "a", encoding="utf-8", errors="replace") as fh:
@@ -582,6 +757,7 @@ class Driver(retest.Retester):
             try:
                 self.stop_with_flag(name, message)
             except Stop as e:
+                self.pi_down = name if name in self.PI_FLAGS else self.pi_down
                 self.halted = str(e)
                 raise
 
@@ -638,6 +814,8 @@ class Driver(retest.Retester):
             cmd = [exe] + [a.replace("{prompt_file}", prompt_file) for a in agent["command"][1:]]
             code, out, err = self.run_agent(agent, cmd, prompt, work)
             if code == 0 and out.strip():
+                if not self.halted:
+                    self.clear_pi_flags()
                 return out
             self.log("agent %s failed (%d): %s" % (agent["name"], code, err.strip()[-200:]))
         raise NoAnswer("no coding agent gave an answer")
@@ -808,11 +986,23 @@ class Driver(retest.Retester):
         """The score dict of the pushed commit, or None when there is none in time."""
         poll = self.cfg.get("poll_seconds", 60)
         left = self.cfg.get("score_timeout_seconds", 3 * 3600)
+        down = 0
         while left > 0:
+            self.github_down = False
             done, score = self.score_now(org, branch, sha, name)
+            unreachable = self.github_down
+            if down and not unreachable:
+                down = 0
+                self.clear_waiting()
             if done:
                 return score
             self.side_work()
+            if unreachable:  # the wait for the run does not count while GitHub cannot be asked
+                down += 1
+                wait = min(poll * 2 ** min(down - 1, 16), self.cfg.get("retry_max_seconds", 1800))
+                self.note_waiting("GitHub is not answering (the run of %s)" % branch, wait)
+                self.nap(wait)
+                continue
             self.nap(poll)
             left -= poll
         return None
@@ -823,6 +1013,8 @@ class Driver(retest.Retester):
         code, out, _ = self.run(["gh", "run", "list", "-R", repo, "--workflow", "score.yml", "--branch",
                                  branch, "--json", "databaseId,status,headSha"])
         runs = []
+        if code:
+            self.github_down = True
         if code == 0:
             try:
                 runs = [r for r in json.loads(out) if r.get("headSha") == sha]
@@ -837,6 +1029,9 @@ class Driver(retest.Retester):
                                  "-n", "score", "-D", dest])
         if code:
             self.log("no score file: %s" % err.strip()[-200:])
+            if NETWORK_ERROR.search(err):
+                self.github_down = True
+                return False, None
             return True, None
         try:
             with open(os.path.join(dest, "score.json"), encoding="utf-8") as fh:
@@ -957,7 +1152,7 @@ class Driver(retest.Retester):
             job["number"] = state["tries_today"]
         self.save_state(state)
         pending = {"phase": "measure", "goal": goal["id"], "items": []}
-        outcome, stop, unanswered = "skip", None, 0
+        outcome, stop, unanswered, lost = "skip", None, 0, 0
         self.halted = None
         workers = max(1, min(self.parallel(), len(jobs)))
         self.log("asking for %d ideas, %d agents at once" % (len(jobs), workers))
@@ -977,6 +1172,7 @@ class Driver(retest.Retester):
                     continue
                 except (Stop, Paused) as e:
                     stop = stop or e
+                    lost += 1
                     continue
                 item, text = self.make_variant(goal, job["entry"], state, job["source"], reply, job["number"])
                 item["added_so_far"] = file_state(state, rel)["added"]
@@ -996,6 +1192,11 @@ class Driver(retest.Retester):
                 pending["items"].append(item)
                 state["pending"] = pending
                 self.save_state(state)
+        if unanswered == len(jobs):
+            lost = len(jobs)
+        if lost:  # a try nobody answered is not used up: an outage does not eat the day's tries
+            state["tries_today"] -= lost
+            self.save_state(state)
         if stop:
             raise stop
         if unanswered == len(jobs):
@@ -1084,7 +1285,7 @@ class Driver(retest.Retester):
                      "variant/" + item["file"]: self.variant_text(item["sha"], item["file"])}
             sha = self.commit_files(files, "HEAD", "suite %s" % item["id"])
             if sha is None:
-                raise Stop("the scrub check refused the suite commit")
+                raise Skip("the scrub check refused the suite commit")
             item.update(suite_sha=sha, suite_branch="suite/" + item["id"], suite_pushed=False)
             self.save_state(state)
         if not item.get("suite_pushed"):
@@ -1256,6 +1457,8 @@ class Driver(retest.Retester):
                     except (Stop, Paused) as e:
                         stop = stop or e
         if stop:
+            state["bank_today"] -= len(jobs)
+            self.save_state(state)
             raise stop
         pending = {"phase": "measure", "goal": goal["id"], "items": [], "bank": True}
         stamp = time.strftime("%Y%m%d-%H%M%S", time.gmtime())
@@ -1428,8 +1631,10 @@ class Driver(retest.Retester):
         self.side_work()
         try:
             return self.try_round(org, goals, state, True)
-        except (DayUsed, NoGoal):
+        except (DayUsed, NoGoal, CapReached) as e:
             if (state.get("retest") or {}).get("active"):  # no new try possible: the re-test still goes on
+                if not isinstance(e, DayUsed):
+                    self.next_trial(state, getattr(e, "goal_id", None))
                 return "retest"
             raise
 
@@ -1562,23 +1767,53 @@ class Driver(retest.Retester):
             if state.get("stopped"):
                 state["stopped"] = None
                 self.save_state(state)
+        if not once:  # a restart while Pi was down: ask it first
+            for name in self.PI_FLAGS:
+                if os.path.exists(os.path.join(self.flags_folder(), name)):
+                    self.pi_down = name
         try:
             while True:
                 try:
+                    self.check_pause()
+                    if not once:
+                        self.wait_for_pi()
+                        self.clear_waiting()
                     self.one_try()
-                except NoGoal as e:
-                    if once or not self.cfg.get("wait_for_release"):
-                        raise
-                    self.log("%s: waiting for the next Wuber release" % e)
-                    self.note_stop("%s: waiting for the next Wuber release" % e)
-                    self.nap(1800)
-                    continue
+                    self.fails = 0
+                except Paused:
+                    raise
                 except DayUsed as e:
                     if once:
                         raise
                     wait = self.until_tomorrow()
                     self.log("%s: waiting %d min for tomorrow" % (e, wait // 60))
+                    self.note_waiting("%s: waiting for tomorrow" % e, min(wait, 1800))
                     self.nap(min(wait, 1800))  # wakes now and then: a new release does not wait for tomorrow
+                    continue
+                except Exception as e:
+                    if once:
+                        raise
+                    try:
+                        if isinstance(e, (NoGoal, CapReached)) and self.next_trial(capped=getattr(e, "goal_id", None)):
+                            self.nap(self.cfg.get("pause_between_tries_seconds", 60))
+                            continue
+                        if isinstance(e, NoGoal) and self.cfg.get("wait_for_release"):
+                            why = "%s: waiting for the next Wuber release" % e
+                            self.log(why)
+                            self.note_stop(why)
+                            self.note_waiting(why, 1800)
+                            self.nap(1800)
+                            continue
+                        if isinstance(e, Skip):
+                            self.park_pending()
+                        elif not isinstance(e, Stop):
+                            self.log(traceback.format_exc())
+                        self.wait_out(e if isinstance(e, Stop) else "%s: %s" % (type(e).__name__, e))
+                    except Paused:
+                        raise
+                    except Exception as again:  # even the waiting's own bookkeeping never ends the loop
+                        self.log("while waiting: %s" % again)
+                        self.nap(self.backoff(self.fails + 1))
                     continue
                 if once:
                     return 0
@@ -1619,6 +1854,10 @@ def main(argv=None):
     lower_priority()
     try:
         cfg = load_config(a.config)
+        if sys.stdout is None or os.path.basename(sys.executable).lower().startswith("pythonw"):  # the log: a file
+            os.makedirs(cfg["state_dir"], exist_ok=True)
+            sys.stdout = sys.stderr = open(os.path.join(cfg["state_dir"], "loop.log"), "a", buffering=1,
+                                           encoding="utf-8", errors="replace")
         d = Driver(cfg)
         if a.what == "run":
             import msvcrt
@@ -1628,6 +1867,8 @@ def main(argv=None):
             except OSError:
                 print("stopped: the garage is already running (one copy only)")
                 return 1
+            if cap_cpu(cfg.get("cpu_cap_percent")):
+                d.log("CPU cap: %s%% of this PC" % cfg["cpu_cap_percent"])
             return d.loop(a.once)
         if a.what == "init":
             d.init()

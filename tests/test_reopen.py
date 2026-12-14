@@ -10,11 +10,11 @@ def test_a_new_pin_reopens_used_up_goals_and_keeps_the_old_counters():
     assert "desync" in state["before_pins"]["cfd4318"]["exhausted"]
 
 
-def test_no_ready_goal_waits_for_a_release_only_when_asked(tmp_path):
+def test_no_ready_goal_waits_and_never_stops(tmp_path):
     class Waited(Exception):
         pass
 
-    def run(wait):
+    for wait in (False, True):
         d = loop.Driver({"state_dir": str(tmp_path), "pause_flags": [], "wait_for_release": wait},
                         log=lambda m: None)
 
@@ -25,12 +25,9 @@ def test_no_ready_goal_waits_for_a_release_only_when_asked(tmp_path):
             raise Waited
 
         d.one_try, d.nap = one_try, nap
-        return d.loop()
-
-    assert run(False) == 0
-    try:
-        run(True)
-    except Waited:
-        pass
-    else:
-        raise AssertionError("did not wait")
+        try:
+            d.loop()
+        except Waited:
+            pass
+        else:
+            raise AssertionError("did not wait")

@@ -321,7 +321,7 @@ def test_the_stop_reason_is_saved_for_the_status_page(tmp_path):
     def stop():
         raise loop.Stop("goal 2 (calls-and-messages) used up, goal 3 (desync) needs building")
     d.one_try = stop
-    d.loop()
+    d.loop(once=True)
     assert d.load_state()["stopped"]["why"].endswith("needs building")
     d.one_try = lambda: None
     d.loop(once=True)
