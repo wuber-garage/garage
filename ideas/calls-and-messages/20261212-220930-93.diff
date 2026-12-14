@@ -1,6 +1,6 @@
 --- a/Wuber/FX/Effects.lua
 +++ b/Wuber/FX/Effects.lua
-@@ -252,9 +252,14 @@
+@@ -345,9 +345,14 @@
  local acc = 0
  local stepList = {} -- the flipbooks to step this frame (a copy of `live`, reused)
  

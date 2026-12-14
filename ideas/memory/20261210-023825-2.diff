@@ -1,16 +1,16 @@
 --- a/Wuber/Drive/Places.lua
 +++ b/Wuber/Drive/Places.lua
-@@ -652,6 +652,7 @@
+@@ -687,6 +687,7 @@
  Mod.SELL = SELL
  Mod.SELLISH = SELLISH
  local JOINED = { "^lf(s?u?m+o?n?s?)$", "^wtb(s?u?m+o?n?s?)$" }
 +local PUB_WORDS = {} -- reused word list for DR.PublicWant (capped at 200 entries; reset if exceeded)
- 
- -- What a public chat line asks for: "match" (names my destination, or with several stations an open
- -- one a crew Warlock summons from), "elsewhere", "noplace", "unclear" (two places, listed only), or
-@@ -675,17 +676,20 @@
- 		kw = tostring(kw):lower()
- 		if #kw >= 3 and kw ~= "inv" and kw ~= "invite" and kw ~= "invites" then mineKw[kw] = true end
+ local TRAIN_WORDS = { train = true, trainer = true, trainers = true, training = true }
+ local TRAIN_VERB = { train = true, training = true, learn = true, learning = true }
+ local TRAIN_PORTAL = { portal = true, portals = true, port = true, ports = true, teleport = true, tele = true }
+@@ -742,17 +743,20 @@
+ 			mineKw[kw] = true
+ 		end
  	end
 +	if #PUB_WORDS > 200 then PUB_WORDS = {} end
  	-- (AU24-03) "whisper"/"ready" are seller words only when the line does not ask to buy
@@ -29,6 +29,6 @@
 -	for w in norm:gmatch("%S+") do words[#words + 1] = w end
 +	for i = nwords + 1, #PUB_WORDS do PUB_WORDS[i] = nil end
 +	local words = PUB_WORDS
+ 	if isTrainingAsk(words) then return nil end
  	for i, w in ipairs(words) do
  		if SELL[w] and not (buyer and SOFT_SELL[w]) then return nil end
- 		local isPort = (w == "port" or w == "ports")

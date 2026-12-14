@@ -1,5 +1,5 @@
 {
- "tries": 32,
+ "tries": 40,
  "kept": 1,
  "history": [
   {
@@ -8627,6 +8627,86 @@
     }
    },
    "when": "2026-12-14 15:12 UTC"
+  },
+  {
+   "id": "20261214-151737-40",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Messages.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-14 15:17 UTC"
+  },
+  {
+   "id": "20261214-151745-39",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Drive/Careful.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-14 15:17 UTC"
+  },
+  {
+   "id": "20261214-151826-37",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Drive/Log.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-14 15:18 UTC"
+  },
+  {
+   "id": "20261214-151827-43",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Core/Runtime.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-14 15:18 UTC"
+  },
+  {
+   "id": "20261214-151832-46",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Core/Places.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-14 15:18 UTC"
+  },
+  {
+   "id": "20261214-151852-36",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Console.lua",
+   "idea": "none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-14 15:18 UTC"
+  },
+  {
+   "id": "20261214-151902-38",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/State.lua",
+   "idea": "Track each frame's shown state in `setShown` (kept in sync via `hooksecurefunc` or method wrappers on `Show`, `Hide`, and `SetShown`) so redundant `Show` and `Hide` calls are skipped.",
+   "result": "reject",
+   "why": "rules: banned word in an added line: _G",
+   "scores": {},
+   "when": "2026-12-14 15:19 UTC"
+  },
+  {
+   "id": "20261214-152224-45",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Minimap.lua",
+   "idea": "Skip redundant placeMinimap and settlePlace geometry checks on DRIVE events when DR.Button.onPlace is already hooked and neither drive button changed visibility.",
+   "result": "reject",
+   "why": "rules: banned word in an added line: _G",
+   "scores": {},
+   "when": "2026-12-14 15:22 UTC"
   }
  ],
  "goal": "calls-and-messages",

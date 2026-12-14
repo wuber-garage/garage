@@ -1,9 +1,17 @@
 # Scoreboard
 
-Goal calls-and-messages: 32 tries, 1 kept.
+Goal calls-and-messages: 40 tries, 1 kept.
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-14 15:22 UTC | calls-and-messages | Wuber/UI/Minimap.lua | rejected |  | Skip redundant placeMinimap and settlePlace geometry checks on DRIVE events when DR.Button.onPlace is already hooked and neither drive button changed visibility | rules: banned word in an added line: _G |
+| 2026-12-14 15:19 UTC | calls-and-messages | Wuber/UI/Driver/State.lua | rejected |  | Track each frame's shown state in `setShown` (kept in sync via `hooksecurefunc` or method wrappers on `Show`, `Hide`, and `SetShown`) so redundant `Show` and `H | rules: banned word in an added line: _G |
+| 2026-12-14 15:18 UTC | calls-and-messages | Wuber/UI/Driver/Console.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-14 15:18 UTC | calls-and-messages | Wuber/Core/Places.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-14 15:18 UTC | calls-and-messages | Wuber/Core/Runtime.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-14 15:18 UTC | calls-and-messages | Wuber/Drive/Log.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-14 15:17 UTC | calls-and-messages | Wuber/Drive/Careful.lua | rejected |  | none | none: the helper found nothing to change |
+| 2026-12-14 15:17 UTC | calls-and-messages | Wuber/UI/Driver/Messages.lua | rejected |  | none | none: the helper found nothing to change |
 | 2026-12-14 15:12 UTC | calls-and-messages | Wuber/Theme/Forms.lua | rejected | calls_driver 512240.5, 509422.6; calls_rider 393649.7, 393649.7; msg_bytes 448.0, 448.0 | Skip redundant `Resnap`, `ClearAllPoints`/`SetPoint`, `GetHeight`, and duplicate `fd:Update` calls in `T.Scroll` when the view height or content scroll offset h | no session's calls lower by 1% and message bytes not lower by 5% (driver 512240.5 -> 509422.6, rider 393649.7 -> 393649.7) |
 | 2026-12-14 15:12 UTC | calls-and-messages | Wuber/UI/Toasts.lua | rejected | calls_driver 512240.5, 512240.5; calls_rider 393649.7, 393649.7; msg_bytes 448.0, 448.0 | Skip the per-word probe measurement loop in `toastWiden` when the full toast text already fits within the toast's text room (reusing `GetUnboundedStringWidth` a | no session's calls lower by 1% and message bytes not lower by 5% (driver 512240.5 -> 512240.5, rider 393649.7 -> 393649.7) |
 | 2026-12-14 15:12 UTC | calls-and-messages | Wuber/Theme/Tokens.lua | rejected | calls_driver 512240.5, 510822.0; calls_rider 393649.7, 391941.7; msg_bytes 448.0, 448.0 | Skip calling T.FitWidth (and its Box.probe game calls) in Box.fit and Box.check when the measured width is not needed (unplaced, frozen, pinned, or fixed-width  | no session's calls lower by 1% and message bytes not lower by 5% (driver 512240.5 -> 510822, rider 393649.7 -> 391941.7) |
