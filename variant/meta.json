@@ -1,0 +1,7 @@
+{
+ "id": "20261214-150608-29",
+ "goal": "calls-and-messages",
+ "file": "Wuber/FX/Effects.lua",
+ "idea": "Omit redundant `ClearAllPoints` calls before `SetPoint(\"CENTER\", ...)` on the crown's glint and motes (and burst particles), which only ever use a single `\"CENTER\"` anchor point.",
+ "added_so_far": 0
+}
