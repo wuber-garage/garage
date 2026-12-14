@@ -1,6 +1,6 @@
 {
- "tries": 137,
- "kept": 13,
+ "tries": 0,
+ "kept": 0,
  "history": [
   {
    "id": "20261210-014646-1",
@@ -7981,29 +7981,39 @@
     }
    },
    "when": "2026-12-13 00:23 UTC"
+  },
+  {
+   "id": "20261212-223243-100-r1",
+   "goal": "calls-and-messages",
+   "file": "Wuber/FX/Effects.lua",
+   "idea": "repair of 20261212-223243-100: none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-13 00:24 UTC"
+  },
+  {
+   "id": "20261212-235936-108-r1",
+   "goal": "calls-and-messages",
+   "file": "Wuber/FX/Effects.lua",
+   "idea": "repair of 20261212-235936-108: none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-13 00:24 UTC"
+  },
+  {
+   "id": "20261213-002441-s2",
+   "goal": "calls-and-messages",
+   "file": "Wuber/FX/Effects.lua",
+   "idea": "stack of 20261212-155024-52 + 20261212-213615-87 + 20261212-230313-102: none",
+   "result": "reject",
+   "why": "none: the helper found nothing to change",
+   "scores": {},
+   "when": "2026-12-13 00:24 UTC"
   }
  ],
  "goal": "calls-and-messages",
- "past_goals": {
-  "memory": {
-   "tries": 13,
-   "kept": 2
-  },
-  "desync": {
-   "tries": 36,
-   "kept": 1
-  },
-  "ui-simple": {
-   "tries": 111,
-   "kept": 0
-  }
- },
- "exhausted": {
-  "desync": {
-   "why": "every file of goal desync is used up",
-   "tries": 36,
-   "kept": 0,
-   "when": "2026-12-11 08:44 UTC"
-  }
- }
+ "past_goals": {},
+ "exhausted": {}
 }

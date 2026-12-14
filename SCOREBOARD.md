@@ -1,9 +1,12 @@
 # Scoreboard
 
-Goal calls-and-messages: 137 tries, 13 kept. Goal memory before it: 13 tries, 2 kept. Goal desync before it: 36 tries, 1 kept. Goal ui-simple before it: 111 tries, 0 kept.
+Goal calls-and-messages: 0 tries, 0 kept.
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-13 00:24 UTC | calls-and-messages | Wuber/FX/Effects.lua | rejected |  | stack of 20261212-155024-52 + 20261212-213615-87 + 20261212-230313-102: none | none: the helper found nothing to change |
+| 2026-12-13 00:24 UTC | calls-and-messages | Wuber/FX/Effects.lua | rejected |  | repair of 20261212-235936-108: none | none: the helper found nothing to change |
+| 2026-12-13 00:24 UTC | calls-and-messages | Wuber/FX/Effects.lua | rejected |  | repair of 20261212-223243-100: none | none: the helper found nothing to change |
 | 2026-12-13 00:23 UTC | calls-and-messages | Wuber/FX/Effects.lua | rejected | calls_driver 517869.2, 512583.5; calls_rider 355132.4, 355132.4; msg_bytes 298.8, 298.8 | Throttle `crownExtra` to update every 4 animation steps (5 Hz) during `OnUpdate` ticks while still updating immediately on refresh or resize, halving its `SetAl | suite part 1: what players see differs |
 | 2026-12-13 00:02 UTC | calls-and-messages | Wuber/FX/Effects.lua | promising | calls_driver 517869.2, 512583.5; calls_rider 355132.4, 355132.4; msg_bytes 298.8, 298.8 | Throttle `crownExtra` to update every 4 animation steps (5 Hz) during `OnUpdate` ticks while still updating immediately on refresh or resize, halving its `SetAl | calls_driver 517869.2 -> 512583.5 a minute |
 | 2026-12-12 23:57 UTC | calls-and-messages | Wuber/FX/Effects.lua | rejected | calls_driver 517869.2, 516186.3; calls_rider 355132.4, 355132.4; msg_bytes 298.8, 298.8 | Cache the last applied alpha on crown glow, glint, and mote textures so `crownExtra` skips `SetAlpha` calls when alpha has not changed by at least 0.05 (and ski | no session's calls lower by 1% and message bytes not lower by 5% (driver 517869.2 -> 516186.3, rider 355132.4 -> 355132.4) |
