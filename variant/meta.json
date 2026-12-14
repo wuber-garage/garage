@@ -1,0 +1,7 @@
+{
+ "id": "20261214-161404-81",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Theme/Tokens.lua",
+ "idea": "Skip the game's `SetText` call in `T.Text`'s `SetText` wrapper when the stringified text already matches `self.wuberText`.",
+ "added_so_far": 0
+}
