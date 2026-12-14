@@ -1,0 +1,8 @@
+{
+ "id": "20261212-235401-107-va77680b-1",
+ "goal": "calls-and-messages",
+ "file": "Wuber/FX/Effects.lua",
+ "idea": "Cache the last applied alpha on crown glow, glint, and mote textures so `crownExtra` skips `SetAlpha` calls when alpha has not changed by at least 0.05 (and skips redundant exact updates when effects ",
+ "added_so_far": 0,
+ "retest": true
+}
