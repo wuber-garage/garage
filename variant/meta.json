@@ -1,0 +1,7 @@
+{
+ "id": "20261214-151957-42",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Window.lua",
+ "idea": "Skip redundant `UI.HeadHit()` recomputation (and its `backButtons` `GetChildren` walk, `cutOff`, and `HeadRoom` calls) during `UI.RefreshNow()` polling ticks when no pushed page is visible, no header ",
+ "added_so_far": 0
+}
