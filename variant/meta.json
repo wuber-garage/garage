@@ -1,0 +1,7 @@
+{
+ "id": "20261214-143024-7",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Map/Map.lua",
+ "idea": "Skip idle hover updates and track hover tag/button visibility in Lua so the map tick avoids per-tick `GetTime`, `IsMouseOver`, `Hide`, and `IsShown` calls when no place is hovered.",
+ "added_so_far": 0
+}
