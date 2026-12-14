@@ -266,8 +266,9 @@ class Retester:
         keepers = {i["file"] for i in left if i["type"] == "keeper"}
         room = self.cfg.get("retest_parallel", self.cfg.get("batch", 4)) - sum(i["stage"] == "measure" for i in left)
         todo = [i for i in left if i["stage"] == "todo" and (i["type"] == "keeper" or i["file"] not in keepers)]
-        if todo and room > 0:
-            self.retest_prepare(org, goals, gmap, state, todo[:room])
+        ready = self.retest_bases(org, goals, gmap, state, todo, room) if room > 0 else []
+        if ready:
+            self.retest_prepare(org, goals, gmap, state, ready)
         done = sum(i["stage"] == "done" for i in rt["items"])
         if done == len(rt["items"]):
             rt["active"], rt["finished"] = False, ideas.now()
@@ -276,6 +277,46 @@ class Retester:
             self.retest_publish(org, state, "re-tested everything on %s" % rt["release"])
         elif done != done_before:
             self.retest_publish(org, state, "re-test on %s: %d of %d" % (rt["release"], done, len(rt["items"])))
+
+    def retest_bases(self, org, goals, gmap, state, todo, room):
+        """-> up to room items whose untouched tree is measured. A missing measurement is started (or read, once its
+        run has finished) without waiting: its items come round again at a later tick."""
+        bases = state["retest"].setdefault("bases", {})
+        ready, looked = [], set()
+        for item in todo:
+            if len(ready) >= room:
+                break
+            goal = gmap.get(item["goal"])
+            if not goal:  # retest_prepare retires it
+                ready.append(item)
+                continue
+            key = self.base_key(goals, item["file"], goal)
+            if os.path.exists(self.base_path(key)):
+                bases.pop(key, None)
+                ready.append(item)
+                continue
+            if key in looked:
+                continue
+            looked.add(key)
+            run = bases.get(key)
+            if not run or "id" not in run:
+                old = state.get("base_run")
+                mine = old if old and old["key"] == key else self.start_base(org, goal, item["file"], key)
+                bases[key] = dict(mine, since=time.time(), broken=(run or {}).get("broken", 0))
+                self.save_state(state)
+                continue
+            done, score = self.score_now(org, "base/" + run["id"], run["sha"], run["id"])
+            if not done and time.time() - run["since"] < self.cfg.get("score_timeout_seconds", 3 * 3600):
+                continue
+            if self.save_base(key, run, score):
+                bases.pop(key)
+            else:
+                broken = run["broken"] + 1
+                bases[key] = {"broken": broken}
+                if broken >= BROKEN_LIMIT:
+                    raise self.stop_error("%d base measurements in a row gave no result" % broken)
+            self.save_state(state)
+        return ready
 
     def retest_publish(self, org, state, message):
         """Pushes what changed; a batch that only moved keepers on to their suite changes no file."""

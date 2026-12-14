@@ -748,40 +748,55 @@ class Driver(retest.Retester):
                     h.update(b"\0" + label.encode() + b"\0" + fh.read().replace(b"\r\n", b"\n"))
         return h.hexdigest()[:16]
 
+    def base_path(self, key):
+        return os.path.join(self.cfg["state_dir"], "base", key + ".json")
+
+    def start_base(self, org, goal, rel, key):
+        """Pushes the measurement of the untouched tree (branch base/<name>). -> the run."""
+        name = "%s-%s" % (key, time.strftime("%Y%m%d-%H%M%S", time.gmtime()))
+        item = {"id": name, "goal": goal["id"], "file": rel, "idea": "measure the untouched file"}
+        sha = self.commit_files({"variant/meta.json": self.meta(item)}, "HEAD", "base %s" % name)
+        if sha is None:
+            raise Stop("the scrub check refused the base measurement's commit")
+        self.push(org, "%s:refs/heads/base/%s" % (sha, name))
+        self.log("measuring the untouched tree: base/%s" % name)
+        return {"key": key, "id": name, "sha": sha}
+
+    def save_base(self, key, run, score):
+        """-> True when the run gave a measurement (now cached)."""
+        if decide(score, run) == "broken" or not score.get("base"):
+            self.log("the base measurement gave no result")
+            return False
+        path = self.base_path(key)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path + ".new", "w", encoding="utf-8") as fh:
+            json.dump(score["base"], fh)
+        os.replace(path + ".new", path)
+        return True
+
     def ensure_base(self, org, goals, goal, rel, state):
-        """-> (key, measurement). Measures on a runner (branch base/<name>) only when the cache has none."""
+        """-> (key, measurement). Measures on a runner only when the cache has none, and waits for it."""
         key = self.base_key(goals, rel, goal)
-        path = os.path.join(self.cfg["state_dir"], "base", key + ".json")
         while True:
             try:
-                with open(path, encoding="utf-8") as fh:
+                with open(self.base_path(key), encoding="utf-8") as fh:
                     return key, json.load(fh)
             except (OSError, ValueError):
                 pass
             run = state.get("base_run")
-            if not run or run["key"] != key:
-                name = "%s-%s" % (key, time.strftime("%Y%m%d-%H%M%S", time.gmtime()))
-                item = {"id": name, "goal": goal["id"], "file": rel, "idea": "measure the untouched file"}
-                sha = self.commit_files({"variant/meta.json": self.meta(item)}, "HEAD", "base %s" % name)
-                if sha is None:
-                    raise Stop("the scrub check refused the base measurement's commit")
-                self.push(org, "%s:refs/heads/base/%s" % (sha, name))
-                run = state["base_run"] = {"key": key, "id": name, "sha": sha}
+            if not run or run["key"] != key:  # the re-test beside us may be measuring the same tree already
+                run = ((state.get("retest") or {}).get("bases") or {}).get(key) or self.start_base(org, goal, rel, key)
+                state["base_run"] = run
                 self.save_state(state)
-                self.log("measuring the untouched tree: base/%s" % name)
             score = self.wait_for_score(org, "base/" + run["id"], run["sha"], run["id"])
             state["base_run"] = None
-            if decide(score, run) != "broken" and score.get("base"):
-                os.makedirs(os.path.dirname(path), exist_ok=True)
-                with open(path + ".new", "w", encoding="utf-8") as fh:
-                    json.dump(score["base"], fh)
-                os.replace(path + ".new", path)
+            if self.save_base(key, run, score):
                 state["broken_in_a_row"] = 0
                 self.save_state(state)
                 continue
+            (state.get("retest") or {}).get("bases", {}).pop(key, None)
             state["broken_in_a_row"] += 1
             self.save_state(state)
-            self.log("the base measurement gave no result")
             if state["broken_in_a_row"] >= 3:
                 state["broken_in_a_row"] = 0
                 self.save_state(state)

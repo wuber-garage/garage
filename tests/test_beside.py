@@ -11,6 +11,8 @@ def world(tmp_path, ideas=5, **cfg):
     w.d.score_now = lambda org, branch, sha, name: (True, w.score(org, branch, sha, name))
     w.tried = []
     w.d.write_batch = lambda *a: w.tried.append(1) or "skip"
+    put(tmp_path / "cache" / "key", "{}")
+    w.d.base_key, w.d.base_path = (lambda *a, **k: "key"), (lambda key: str(tmp_path / "cache" / key))
     w.d.bank_round = lambda *a: (_ for _ in ()).throw(AssertionError("a second chance during the re-test"))
     return w
 
@@ -68,3 +70,26 @@ def test_leads_reach_the_prompt(tmp_path):
     put(tmp_path / "src" / FILE, "local a\n")
     text, _ = prompting.build_prompt(str(tmp_path / "repo"), str(tmp_path / "src"), FILE, leads=["cache DestNames"])
     assert "- cache DestNames" in text and prompting.LEADS_HEAD in text
+
+
+def test_a_missing_base_measurement_is_not_waited_for(tmp_path):
+    w = world(tmp_path)
+    started = []
+    w.d.start_base = lambda org, goal, rel, key: started.append(key) or {"key": key, "id": "b", "sha": "s"}
+    w.d.base_key = lambda *a, **k: "key"
+    w.d.base_path = lambda key: str(tmp_path / "none" / key)
+    w.d.score_now = lambda *a: (False, None)
+    w.d.one_try()
+    w.d.one_try()
+    assert started == ["key"] and w.tried == [1, 1] and not [b for b in w.pushed if b.startswith("variant/")]
+
+
+def test_a_finished_base_measurement_lets_its_items_go(tmp_path):
+    w = world(tmp_path)
+    w.d.start_base = lambda org, goal, rel, key: {"key": key, "id": "b", "sha": "s"}
+    w.d.base_key = lambda *a, **k: "key"
+    w.d.base_path = lambda key: str(tmp_path / "later" / key)
+    w.d.score_now = lambda *a: (True, {"id": "b", "sha": "s", "complete": True, "base": {"runs": []}})
+    w.d.one_try()  # starts the measurement
+    w.d.one_try()  # reads it and pushes the re-tests
+    assert len([b for b in w.pushed if b.startswith("variant/")]) == 2
