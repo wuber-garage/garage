@@ -1,93 +1,109 @@
 --- a/Wuber/UI/Driver/Rows.lua
 +++ b/Wuber/UI/Driver/Rows.lua
-@@ -736,9 +736,11 @@
+@@ -746,7 +746,7 @@
+ 		r.owes = T.Tag(r, words, { fill = "gold", text = "gold", size = "sub", weight = "medium", h = 18, pad = 7 })
+ 		r.owes.fill:SetColor("gold", 0.18)
+ 	end
+-	r.owes:SetTag(words)
++	if r._owesText ~= words then r._owesText = words; r.owes:SetTag(words) end
+ 	setChipShown(r.owes, true)
+ end
+ 
+@@ -776,10 +776,13 @@
+ 		return
+ 	end
+ 	if not r.coupon then r.coupon = T.Chip(r, "", "teal") end
+-	if tag == "redeemed" then
+-		r.coupon:SetChip(W.L["Coupon redeemed"], "gold")
+-	else
+-		r.coupon:SetChip(W.L["Coupon available"], "teal")
++	if r._couponTag ~= tag then
++		r._couponTag = tag
++		if tag == "redeemed" then
++			r.coupon:SetChip(W.L["Coupon redeemed"], "gold")
++		else
++			r.coupon:SetChip(W.L["Coupon available"], "teal")
++		end
+ 	end
+ 	setChipShown(r.coupon, true)
+ end
+@@ -787,7 +790,8 @@
  -- the station chip (2+ stations only)
  local function paintStation(r, place)
  	if place then
 -		r.station:SetChip(W.Clean(W.PlaceLabel(place), 14), "glow")
--		r.station:Show()
--	else
 +		local label = W.Clean(W.PlaceLabel(place), 14)
 +		if r._stationText ~= label then r._stationText = label; r.station:SetChip(label, "glow") end
-+		if r._stationShown ~= true then r._stationShown = true; r.station:Show() end
-+	elseif r._stationShown ~= false then
-+		r._stationShown = false
- 		r.station:Hide()
- 	end
- end
-@@ -766,24 +768,16 @@
+ 		setChipShown(r.station, true)
+ 	else
+ 		setChipShown(r.station, false)
+@@ -817,23 +821,15 @@
  
  -- the "3rd ride with you" chip (none for a first ride, or a raid row); a lead's row says "2 rides with you"
  local function paintAgain(r, c)
 -	if not adv() then
--		r.again:Hide()
-+	local before = adv() and c and D.RideCount(c.name) or 0
-+	if before < 1 then
-+		if r._againShown ~= false then r._againShown = false; r.again:Hide() end
- 		return
- 	end
--	local before = c and D.RideCount(c.name) or 0
--	if before < 1 then
--		r.again:Hide()
+-		setChipShown(r.again, false)
 -		return
 -	end
+-	local before = c and D.RideCount(c.name) or 0
++	local before = adv() and c and D.RideCount(c.name) or 0
+ 	if before < 1 then
+ 		setChipShown(r.again, false)
+ 		return
+ 	end
  	-- (playtest) a lead is a whisper, not a ride yet: it shows the rides so far ("1 ride with you"), never "2nd"
 -	if c.state == "lead" then
 -		r.again:SetChip(W.Plural(before, "%d ride with you", "%d rides with you"), "muted")
--		r.again:Show()
+-		setChipShown(r.again, true)
 -		return
 -	end
 -	local nth = before + 1
 -	r.again:SetChip(W.Lf("%s ride with you", W.UI.Ordinal(nth)), "muted")
--	r.again:Show()
 +	local text = c.state == "lead" and W.Plural(before, "%d ride with you", "%d rides with you")
 +		or W.Lf("%s ride with you", W.UI.Ordinal(before + 1))
 +	if r._againText ~= text then r._againText = text; r.again:SetChip(text, "muted") end
-+	if r._againShown ~= true then r._againShown = true; r.again:Show() end
+ 	setChipShown(r.again, true)
  end
  D.PaintAgain = paintAgain
+@@ -847,14 +843,14 @@
+ 	if not r.pass then
+ 		r.pass = T.Text(r, "caption", "glow", "LEFT", "medium")
+ 	end
+-	r.pass:SetText("· " .. words)
++	if r._passText ~= words then r._passText = words; r.pass:SetText("· " .. words) end
+ 	setChipShown(r.pass, true)
+ end
  
-@@ -887,20 +881,20 @@
+ local function paintHeard(r, words)
+ 	if words then
+ 		if not r.heard then r.heard = T.Chip(r, "", "muted") end
+-		r.heard:SetChip(words, "muted")
++		if r._heardText ~= words then r._heardText = words; r.heard:SetChip(words, "muted") end
+ 	end
+ 	if r.heard then setChipShown(r.heard, words ~= nil) end
+ end
+@@ -864,7 +860,8 @@
+ 	local on = c and dr("ReplyStatus", c) == "sent"
+ 	if on then
+ 		if not r.reply then r.reply = T.Chip(r, "", "glow") end
+-		r.reply:SetChip(W.L["whispered"], "glow")
++		local text = W.L["whispered"]
++		if r._replyText ~= text then r._replyText = text; r.reply:SetChip(text, "glow") end
+ 	end
+ 	if r.reply then setChipShown(r.reply, on == true) end
+ end
+@@ -977,15 +974,31 @@
+ 	setChipShown(b, true)
+ end
  
- local function paintGetApp(r, c)
- 	if not adv() then
--		if r.getapp then r.getapp:Hide() end
-+		if r.getapp and r.getapp._shown ~= false then r.getapp._shown = false; r.getapp:Hide() end
- 		return
- 	end
- 	local state = c and dr("GetAppState", c, true) or nil -- read only: painting writes no saved data
- 	local on = state == "ok" or state == "queued"
- 	if not on then
--		if r.getapp then r.getapp:Hide() end
-+		if r.getapp and r.getapp._shown ~= false then r.getapp._shown = false; r.getapp:Hide() end
- 		return
- 	end
- 	if not r.getapp then r.getapp = getAppPill(r) end
- 	local b, queued = r.getapp, state == "queued"
- 	local text = queued and W.L["Next click sends"] or W.L["Invite to Wuber"]
--	if b.queued ~= queued or b.label:GetText() ~= text then
--		b.queued = queued
-+	if b.queued ~= queued or b._text ~= text then
-+		b.queued, b._text = queued, text
- 		local colour = queued and "accent" or "glow"
- 		b.fill:SetShown(not queued)
- 		b.solid:SetShown(queued)
-@@ -913,18 +907,34 @@
- 		b:SetWidth(math.floor(width + 27))
- 		T.RefreshTip(b)
- 	end
--	b:Show()
-+	if b._shown ~= true then b._shown = true; b:Show() end
-+end
-+
 +local function setTextColor(fs, col)
 +	local cr, cg, cb = T.RGB(col)
 +	if fs._cR ~= cr or fs._cG ~= cg or fs._cB ~= cb then
 +		fs._cR, fs._cG, fs._cB = cr, cg, cb
 +		fs:SetTextColor(cr, cg, cb)
 +	end
- end
- 
++end
++
  -- the ring and initial in a state's colour
  local function paintDisc(r, name, colour)
  	-- the first whole UTF-8 character (a lead byte and its continuation bytes); only ASCII is upper-cased
@@ -112,7 +128,7 @@
  end
  
  -- the Pioneer badge on the initial's top-left (made only for a listed rider)
-@@ -955,15 +965,15 @@
+@@ -1017,12 +1030,12 @@
  	if D.RowArcane then D.RowArcane(r, nil) end -- (arcane fx) a raid row has no summoning circle
  	local what, right, rc = D.DescribeRaid(row, t)
  	local name = short(row.name)
@@ -121,18 +137,14 @@
 +	if r._nameTxt ~= name then r._nameTxt = name; r.name:SetText(name) end
 +	setTextColor(r.name, "white")
  	r.what:SetText(" · " .. what)
- 	roomRight(r)
+ 	local wdt = roomRight(r)
  	r.right:SetText(right or "")
 -	r.right:SetTextColor(T.RGB("muted"))
 +	setTextColor(r.right, "muted")
  	paintDisc(r, name, rc)
  	paintPioneer(r, row.name)
--	r.app:Hide()
-+	if r._appShown ~= false then r._appShown = false; r.app:Hide() end
- 	paintStation(r, nil)
- 	paintPass(r, nil)
- 	paintReply(r, nil)
-@@ -1089,8 +1099,8 @@
+ 	setChipShown(r.app, false)
+@@ -1164,8 +1177,8 @@
  	local colour = D.STATE[c.state] or "white"
  	if S(c.helperOf) then colour = "off" end
  	local name = short(c.name)
@@ -140,10 +152,10 @@
 -	r.name:SetTextColor(T.RGB(colour == "off" and "muted" or "white"))
 +	if r._nameTxt ~= name then r._nameTxt = name; r.name:SetText(name) end
 +	setTextColor(r.name, colour == "off" and "muted" or "white")
- 	local via = c.state == "lead" and S(c.heardVia) or nil
- 	local src = via and W.Lf("heard by %s", short(S(dr("WhoIs", via)) or via)) or SOURCE_TEXT[c.source or ""]
- 	local forms = c.state == "lead" and leadForms(c, what, src) or SUMMON.forms[what] or { what } -- (2.4) the summon's forms
-@@ -1100,10 +1110,11 @@
+ 	local via
+ 	if c.state ~= "done" and not S(c.helperOf) then via = S(c.heardVia) end
+ 	local heard = via and W.Lf("heard by %s", short(S(dr("WhoIs", via)) or via)) or nil
+@@ -1192,7 +1205,7 @@
  	paintOwes(r, owes and right or nil)
  	if owes then right = "" end -- the Options button keeps the right end
  	r.right:SetText(right or "")
@@ -151,9 +163,4 @@
 +	setTextColor(r.right, rc == "white" and "muted" or (rc or "muted"))
  	paintDisc(r, name, (c.state == "joined") and "accent" or colour)
  	paintPioneer(r, c.name)
--	setShown(r.app, c.source == "wuber")
-+	local appOn = c.source == "wuber"
-+	if r._appShown ~= appOn then r._appShown = appOn; setShown(r.app, appOn) end
- 	paintStation(r, S(c.station) and #D.Stations() >= 2 and S(c.station) or nil)
- 	paintAgain(r, c)
- 	paintGetApp(r, c)
+ 	setChipShown(r.app, c.source == "wuber")
