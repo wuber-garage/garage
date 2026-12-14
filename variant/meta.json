@@ -1,0 +1,7 @@
+{
+ "id": "20261214-143042-4",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Drive/Core.lua",
+ "idea": "Cache a known summoning spell in DR.Ritual until SPELLS_CHANGED or login and defer C_Spell.GetSpellName until needed, saving repeated C_Spell.GetSpellName, C_Spell.GetSpellInfo and issecretvalue calls",
+ "added_so_far": 0
+}
