@@ -1,6 +1,6 @@
 --- a/Wuber/UI/Driver/Customers.lua
 +++ b/Wuber/UI/Driver/Customers.lua
-@@ -92,7 +92,7 @@
+@@ -237,7 +237,7 @@
  			parts[#parts + 1] = W.L["no tip"]
  		end
  	end
