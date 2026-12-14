@@ -1,0 +1,7 @@
+{
+ "id": "20261214-150519-17",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Rows.lua",
+ "idea": "Skip redundant SetTextColor, SetVertexColor, and SetAlpha calls in D.PaintRow, D.PaintRaidRow, and paintDisc when the target RGB/alpha values have not changed.",
+ "added_so_far": 0
+}
