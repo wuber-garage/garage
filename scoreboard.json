@@ -1,6 +1,6 @@
 {
- "tries": 94,
- "kept": 1,
+ "tries": 0,
+ "kept": 0,
  "history": [
   {
    "id": "20261210-014646-1",
@@ -9597,7 +9597,19 @@
    "when": "2026-12-14 16:20 UTC"
   }
  ],
- "goal": "calls-and-messages",
- "past_goals": {},
- "exhausted": {}
+ "goal": "desync",
+ "past_goals": {
+  "calls-and-messages": {
+   "tries": 94,
+   "kept": 1
+  }
+ },
+ "exhausted": {
+  "calls-and-messages": {
+   "why": "59 rejects in a row",
+   "tries": 94,
+   "kept": 1,
+   "when": "2026-12-14 16:20 UTC"
+  }
+ }
 }

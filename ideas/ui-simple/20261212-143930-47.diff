@@ -1,6 +1,6 @@
 --- a/Wuber/UI/Driver/Customers.lua
 +++ b/Wuber/UI/Driver/Customers.lua
-@@ -529,7 +529,7 @@
+@@ -814,7 +814,7 @@
  	s.facts:SetWidth(320)
  	T.Lines(s.facts, 2) -- (#81) the tip words may take a second line; the note box sits one line lower
  	s.field = T.Field(b, 320, 92, { multi = true, max = 200, size = "sub",
@@ -9,7 +9,7 @@
  	s.cap = capNote(s.field)
  	s.field:SetPoint("TOPLEFT", b, "TOPLEFT", 20, -40)
  	-- the game counts an end byte, so NOTE_MAX + 1 takes the book's 200 bytes (an accented letter is two)
-@@ -610,7 +610,7 @@
+@@ -923,7 +923,7 @@
  	p.facts:SetWidth(SIDE_W)
  	T.Lines(p.facts, 2) -- (playtest) the tip words may take a second line
  	p.field = T.Field(c, SIDE_W, 110, { multi = true, max = 200, size = "sub",

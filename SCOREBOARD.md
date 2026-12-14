@@ -1,6 +1,6 @@
 # Scoreboard
 
-Goal calls-and-messages: 94 tries, 1 kept.
+Goal desync: 0 tries, 0 kept. Goal calls-and-messages before it: 94 tries, 1 kept.
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
