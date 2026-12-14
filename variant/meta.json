@@ -1,0 +1,7 @@
+{
+ "id": "20261214-151931-44",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Drive/Core.lua",
+ "idea": "Cache DR.InRaid() and DR.GroupSize() between GROUP_ROSTER_UPDATE events (invalidated on GROUP_ROSTER_UPDATE, PLAYER_ENTERING_WORLD, login, DR.Roster(), or function replacement), saving repeated IsInRa",
+ "added_so_far": 0
+}
