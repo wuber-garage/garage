@@ -1,0 +1,7 @@
+{
+ "id": "20261214-155346-64",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Drive/Core.lua",
+ "idea": "Keep the player's cached class in DR.Class() across DR.Changed(), DRIVE redraws, and DR.Tick() instead of clearing classCache every redraw and tick, saving repeated UnitClass(\"player\") calls.",
+ "added_so_far": 0
+}
