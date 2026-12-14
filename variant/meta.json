@@ -1,0 +1,7 @@
+{
+ "id": "20261214-155437-62",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Window.lua",
+ "idea": "Skip redundant `IsShown()` on the close button, skip `ui.win:GetWidth()` for fixed `where` modes, and reuse the fixed creation widths of the close and gear buttons in `UI.HeadRoom` and `UI.HeadLayout`",
+ "added_so_far": 0
+}
