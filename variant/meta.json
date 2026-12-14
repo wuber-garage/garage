@@ -1,0 +1,7 @@
+{
+ "id": "20261214-143005-6",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Core/Places.lua",
+ "idea": "In W.DestHere(), check whether C_Map.GetBestMapForUnit(\"player\") is a capital city map before calling GetSubZoneText(), skipping GetSubZoneText() on city maps.",
+ "added_so_far": 0
+}
