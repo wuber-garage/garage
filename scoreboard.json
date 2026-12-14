@@ -1,5 +1,5 @@
 {
- "tries": 0,
+ "tries": 3,
  "kept": 0,
  "history": [
   {
@@ -8011,6 +8011,36 @@
    "why": "none: the helper found nothing to change",
    "scores": {},
    "when": "2026-12-13 00:24 UTC"
+  },
+  {
+   "id": "20261214-143158-10",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Toasts.lua",
+   "idea": "Read UIParent's scale and size once per placement check instead of up to 4 times each, and short-circuit UI.ClearOfHud when the candidate box is already clear of the chat and HUD frames so non-overlap",
+   "result": "reject",
+   "why": "rules: banned word in an added line: _G",
+   "scores": {},
+   "when": "2026-12-14 14:31 UTC"
+  },
+  {
+   "id": "20261214-143212-5",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Minimap.lua",
+   "idea": "In dodgeAngle and boxOf, drop the duplicate InCombatLockdown call, check drive-button visibility before reading UIParent/Minimap geometry, and use GetRect when available instead of four separate edge ",
+   "result": "reject",
+   "why": "rules: banned word in an added line: _G",
+   "scores": {},
+   "when": "2026-12-14 14:32 UTC"
+  },
+  {
+   "id": "20261214-143235-13",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Earnings.lua",
+   "idea": "Skip applyStrip's stamp and walk when content:GetTop() is nil, and collect only the page's text widgets' vertical spans once per stamp miss instead of recursively calling GetRegions/GetChildren/GetObj",
+   "result": "reject",
+   "why": "rules: 57 added lines, at most 40 a try",
+   "scores": {},
+   "when": "2026-12-14 14:32 UTC"
   }
  ],
  "goal": "calls-and-messages",

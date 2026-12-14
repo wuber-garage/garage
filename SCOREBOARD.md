@@ -1,9 +1,12 @@
 # Scoreboard
 
-Goal calls-and-messages: 0 tries, 0 kept.
+Goal calls-and-messages: 3 tries, 0 kept.
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-14 14:32 UTC | calls-and-messages | Wuber/UI/Driver/Earnings.lua | rejected |  | Skip applyStrip's stamp and walk when content:GetTop() is nil, and collect only the page's text widgets' vertical spans once per stamp miss instead of recursive | rules: 57 added lines, at most 40 a try |
+| 2026-12-14 14:32 UTC | calls-and-messages | Wuber/UI/Minimap.lua | rejected |  | In dodgeAngle and boxOf, drop the duplicate InCombatLockdown call, check drive-button visibility before reading UIParent/Minimap geometry, and use GetRect when  | rules: banned word in an added line: _G |
+| 2026-12-14 14:31 UTC | calls-and-messages | Wuber/UI/Toasts.lua | rejected |  | Read UIParent's scale and size once per placement check instead of up to 4 times each, and short-circuit UI.ClearOfHud when the candidate box is already clear o | rules: banned word in an added line: _G |
 | 2026-12-13 00:24 UTC | calls-and-messages | Wuber/FX/Effects.lua | rejected |  | stack of 20261212-155024-52 + 20261212-213615-87 + 20261212-230313-102: none | none: the helper found nothing to change |
 | 2026-12-13 00:24 UTC | calls-and-messages | Wuber/FX/Effects.lua | rejected |  | repair of 20261212-235936-108: none | none: the helper found nothing to change |
 | 2026-12-13 00:24 UTC | calls-and-messages | Wuber/FX/Effects.lua | rejected |  | repair of 20261212-223243-100: none | none: the helper found nothing to change |
