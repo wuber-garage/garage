@@ -1,0 +1,7 @@
+{
+ "id": "20261214-150647-31",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Draw.lua",
+ "idea": "Hoist `v.scroll:GetHeight()` out of the row loop and cache layout, text, and visibility state in `drawQueue` (updated in `hideSell`) to skip redundant `GetHeight`, `ClearAllPoints`, `SetPoint`, `Show`",
+ "added_so_far": 0
+}
