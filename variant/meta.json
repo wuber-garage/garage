@@ -1,0 +1,7 @@
+{
+ "id": "20261214-150715-30",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Toasts.lua",
+ "idea": "Skip the per-word probe measurement loop in `toastWiden` when the full toast text already fits within the toast's text room (reusing `GetUnboundedStringWidth` across `toastWiden` and `toastTextLines`)",
+ "added_so_far": 0
+}
