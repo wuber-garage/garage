@@ -1,6 +1,6 @@
 --- a/Wuber/Core/Runtime.lua
 +++ b/Wuber/Core/Runtime.lua
-@@ -415,10 +415,23 @@
+@@ -427,10 +427,23 @@
  -- Combat and groups
  ---------------------------------------------------------------------------
  
@@ -26,7 +26,7 @@
  	return v
  end
  
-@@ -439,7 +452,11 @@
+@@ -451,7 +464,11 @@
  	end
  	afterCombat[#afterCombat + 1] = fn
  end
@@ -38,12 +38,14 @@
  	local list = afterCombat
  	afterCombat = {}
  	for i = 1, #list do W.Safe("after combat", list[i]) end
-@@ -695,10 +712,12 @@
+@@ -707,12 +724,14 @@
  
  -- The player's name can be unknown at login: asked again once the world is loaded.
  W.On("PLAYER_ENTERING_WORLD", function()
 +	inCombat = nil
  	if not W.myName or W.myName == "?" then learnName() end
+ 	-- (login and every loading screen: the character's side, server id and realm type for the saved file; Core.Base)
+ 	W.Safe("char facts", W.SaveCharFacts)
  end)
  
  W.On("PLAYER_LOGIN", function()

@@ -1,6 +1,6 @@
 --- a/Wuber/FX/Effects.lua
 +++ b/Wuber/FX/Effects.lua
-@@ -556,6 +556,16 @@
+@@ -651,6 +651,16 @@
  local GLINTS = { { 0.18, 0.08 }, { -0.2, -0.18 }, { 0.05, 0.3 }, { 0.26, -0.2 }, { -0.08, 0.02 } }
  
  local function crownExtra(book, t, steps)
@@ -17,7 +17,7 @@
  	local size = book.size or 32
  	local mode = FX.Mode()
  	local ph = book.phase or 0
-@@ -666,6 +676,7 @@
+@@ -761,6 +771,7 @@
  		book.SetCrownSize = function(self, s)
  			s = W.Num(s) or self.size
  			self.size = s

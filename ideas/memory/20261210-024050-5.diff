@@ -1,6 +1,6 @@
 --- a/Wuber/Drive/Places.lua
 +++ b/Wuber/Drive/Places.lua
-@@ -987,13 +987,22 @@
+@@ -1061,13 +1061,22 @@
  -- Two or more open stations: riders are routed (else 2.0 exactly).
  function DR.MultiStation()
  	if DR.Mode and DR.Mode() == "raid" then return false end

@@ -1,6 +1,6 @@
 --- a/Wuber/FX/Effects.lua
 +++ b/Wuber/FX/Effects.lua
-@@ -246,6 +246,7 @@
+@@ -339,6 +339,7 @@
  ---------------------------------------------------------------------------
  
  local driver
@@ -8,7 +8,7 @@
  local live, liveCount = {}, 0   -- flipbooks animating now
  local waiting = {}               -- flipbooks that want to animate (over the cap): shown static
  local playing = {}               -- screen effects running
-@@ -254,7 +255,10 @@
+@@ -347,7 +348,10 @@
  
  local function driverOn()
  	if not driver then return end
@@ -20,7 +20,7 @@
  end
  
  local stepBook, applyFrame, updateEffect, releaseEffect, loadSprites
-@@ -302,6 +306,7 @@
+@@ -395,6 +399,7 @@
  	if driver then return driver end
  	driver = CreateFrame("Frame", nil, UIParent)
  	driver:Hide()
@@ -28,7 +28,7 @@
  	driver:SetScript("OnUpdate", function(self, elapsed)
  		local ok, err = pcall(onUpdate, self, elapsed)
  		if not ok then W.Error("fx driver", err) end
-@@ -563,12 +568,19 @@
+@@ -658,12 +663,19 @@
  	if book.glow then
  		local a = 0.42
  		if mode ~= "off" then a = 0.36 + 0.14 * sin(t * 2.1 + ph) end
@@ -50,7 +50,7 @@
  		else
  			local period = 2.6
  			local u = ((t + ph) % period) / period
-@@ -577,13 +589,20 @@
+@@ -672,13 +684,20 @@
  				local spot = GLINTS[(cyc + floor(ph)) % #GLINTS + 1]
  				local k = sin(u / 0.16 * pi)
  				local s = size * (0.25 + 0.35 * k)
@@ -78,7 +78,7 @@
  			end
  		end
  	end
-@@ -591,16 +610,21 @@
+@@ -686,16 +705,21 @@
  	if book.motes then
  		for i, m in ipairs(book.motes) do
  			if mode ~= "full" then
@@ -103,7 +103,7 @@
  			end
  		end
  	end
-@@ -655,11 +679,13 @@
+@@ -750,11 +774,13 @@
  		book.glow = glow
  		book.glint = addSprite(book, "star", "OVERLAY", 3, { 1, 0.95, 0.8 }, "ADD", true)
  		book.glint:Hide()

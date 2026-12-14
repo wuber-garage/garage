@@ -1,6 +1,6 @@
 --- a/Wuber/UI/Window.lua
 +++ b/Wuber/UI/Window.lua
-@@ -278,17 +278,31 @@
+@@ -346,17 +346,31 @@
  -- the round "back" chevrons of the pushed pages (UI.HeadPush's frames): Button children flagged wuberBackArrow (T.RoundButton with the "back" glyph), looked
  -- for down to four levels (each page makes its own; none has a name to look up)
  local function backButtons(list)
@@ -36,7 +36,7 @@
  	return list
  end
  
-@@ -403,11 +417,21 @@
+@@ -471,11 +485,21 @@
  -- it is visible (Settings and Help count by themselves: ui.settingsOpen). No argument: looks again (a pushed
  -- page came or went) and says whether any is up.
  function UI.HeadPush(frame)

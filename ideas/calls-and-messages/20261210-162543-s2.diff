@@ -1,6 +1,6 @@
 --- a/Wuber/UI/Window.lua
 +++ b/Wuber/UI/Window.lua
-@@ -260,6 +260,7 @@
+@@ -328,6 +328,7 @@
  function UI.HeadLayout()
  	local top = ui.top
  	if not top then return end
@@ -8,7 +8,7 @@
  	local x = -HEAD.edge
  	for i = 1, 3 do
  		local b = headButtons()[i]
-@@ -277,18 +278,31 @@
+@@ -345,18 +346,31 @@
  -- game's own dialogs that lie over Wuber.
  -- the round "back" chevrons of the pushed pages (UI.HeadPush's frames): Button children flagged wuberBackArrow (T.RoundButton with the "back" glyph), looked
  -- for down to four levels (each page makes its own; none has a name to look up)
@@ -51,7 +51,7 @@
  	return list
  end
  
-@@ -364,13 +378,14 @@
+@@ -432,13 +446,14 @@
  	if side == "right" then headRight[frame] = true end
  	for i = 1, #headControls do if headControls[i] == frame then return end end
  	headControls[#headControls + 1] = frame
@@ -67,7 +67,7 @@
  	local wl, wt, wr, wb = N(win:GetLeft()), N(win:GetTop()), N(win:GetRight()), N(win:GetBottom())
  	local inset, rinset = 0, 0
  	for _, c in ipairs(list) do
-@@ -403,7 +418,10 @@
+@@ -471,7 +486,10 @@
  -- it is visible (Settings and Help count by themselves: ui.settingsOpen). No argument: looks again (a pushed
  -- page came or went) and says whether any is up.
  function UI.HeadPush(frame)
@@ -79,7 +79,7 @@
  	local any = ui.settingsOpen == true
  	if not any then
  		for i = 1, #pushed do
-@@ -417,6 +435,22 @@
+@@ -485,6 +503,22 @@
  		UI.HeadLayout()
  	end
  	return any
@@ -102,7 +102,7 @@
  end
  
  -- (design 2, C) the chosen tab has a violet glyph and a violet word, the others are grey; no pill. Only colours
-@@ -635,6 +669,7 @@
+@@ -703,6 +737,7 @@
  		end
  	end
  	ui.tab = name
@@ -110,7 +110,7 @@
  	if old ~= name then A.StopPage() end -- a page still on its way is put in its place first
  	syncBar()
  	for _, tab in ipairs(ui.tabs) do
-@@ -693,6 +728,7 @@
+@@ -761,6 +796,7 @@
  		return
  	end
  	ui.screen = name
@@ -118,7 +118,7 @@
  	hideOverlays()
  	syncBar(instant)
  	if old then
-@@ -984,6 +1020,7 @@
+@@ -1080,6 +1116,7 @@
  		pcall(syncTabs)
  		pcall(paintTabs) -- the lit tab at open, whatever changed while shut
  		ui.dirty = true
@@ -126,7 +126,7 @@
  		UI.FlashMinimap(false)
  		-- the Fold: this page's width at once (no tween while the window zooms in)
  		if UI.Fold then W.Safe("fold", UI.Fold.Apply, true) end
-@@ -1058,7 +1095,7 @@
+@@ -1175,7 +1212,7 @@
  	raise()
  	W.Safe("status bar", UI.UpdateStatusBar)
  	W.Safe("close", UI.SyncClose)
@@ -135,11 +135,17 @@
  	local want = wantedScreen()
  
  	if want ~= ui.screen then goTo(want) end
-@@ -1298,6 +1335,7 @@
+@@ -1449,11 +1486,13 @@
  	unfolded = unfolded and true or false
  	if ui.foldWas == unfolded then return end
  	ui.foldWas = unfolded
 +	ui.headKey = nil
  	A.StopPage()
  end)
- W.Listen("NETWORK", function() UI.Refresh() end)
+ W.Listen("RESIZE", function()
+ 	local win = ui.win
+ 	if not win then return end
++	ui.headKey = nil
+ 	win:SetHeight(KitMod.WinH())
+ 	for _, tab in ipairs(ui.tabs) do
+ 		if tab.body then

@@ -1,6 +1,6 @@
 --- a/Wuber/Core/Runtime.lua
 +++ b/Wuber/Core/Runtime.lua
-@@ -422,12 +422,35 @@
+@@ -434,12 +434,35 @@
  	return v
  end
  
@@ -40,7 +40,7 @@
  end
  
  -- Runs fn now, or as soon as combat ends (secure frames can't change during combat).
-@@ -512,6 +535,7 @@
+@@ -524,6 +547,7 @@
  	local ok, result = pcall(fn, ...)
  	guard = nil
  	if cacheDepth > 0 then clearCache() end
