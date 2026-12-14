@@ -1,0 +1,8 @@
+{
+ "id": "keeper2-va77680b-1",
+ "goal": "desync",
+ "file": "Wuber/Net/Rides.lua",
+ "idea": "the kept change to Wuber/Net/Rides.lua",
+ "added_so_far": 0,
+ "retest": true
+}
