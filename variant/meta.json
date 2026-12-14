@@ -1,0 +1,7 @@
+{
+ "id": "20261214-155441-56",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Console.lua",
+ "idea": "Skip redrawing the hidden console, welcome, or provider base view in `refreshNow` while a subscreen is covering it, and redraw it immediately when returning to `\"console\"` in `D.ShowScreen`.",
+ "added_so_far": 0
+}
