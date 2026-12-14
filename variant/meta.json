@@ -1,0 +1,7 @@
+{
+ "id": "20261214-143116-8",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Theme/Forms.lua",
+ "idea": "Stop `T.EdgeFade` from running its 0.2 s `OnUpdate` poll on `T.Scroll` frames (which already call `fd:Update()` on every scroll, resize, show, and content change) and skip redundant `SetHeight` and `S",
+ "added_so_far": 0
+}
