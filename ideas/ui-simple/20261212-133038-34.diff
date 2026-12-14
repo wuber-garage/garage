@@ -1,6 +1,6 @@
 --- a/Wuber/UI/Driver/Earnings.lua
 +++ b/Wuber/UI/Driver/Earnings.lua
-@@ -1326,30 +1326,9 @@
+@@ -1337,30 +1337,9 @@
  	hm.key:SetPoint("BOTTOMRIGHT", hm, "BOTTOMRIGHT", -14, 12)
  	hm.hollow = T.Text(hm, "caption", "muted", "LEFT", "regular")
  	hm.hollow:SetPoint("BOTTOMLEFT", hm, "BOTTOMLEFT", 14, 12)
