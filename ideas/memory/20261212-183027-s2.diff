@@ -1,6 +1,6 @@
 --- a/Wuber/Theme/Tokens.lua
 +++ b/Wuber/Theme/Tokens.lua
-@@ -576,22 +576,24 @@
+@@ -661,22 +661,24 @@
  	return math.max(box.min, most)
  end
  -- another frame or label of the same parent is placed off this one: growing would push it (a row: the 2.6.0 flow)
@@ -38,7 +38,7 @@
  	return false
  end
  function Box.size(box, how, v)
-@@ -1485,22 +1487,33 @@
+@@ -1570,22 +1572,33 @@
  	return list
  end
  
@@ -81,7 +81,7 @@
  	end
  	return fs
  end
-@@ -1509,16 +1522,9 @@
+@@ -1594,16 +1607,9 @@
  	if type(t) ~= "table" then return end
  	if type(col) == "string" and T.C[col] then t.wuberColor = col end
  	local rawSet = t.SetVertexColor
