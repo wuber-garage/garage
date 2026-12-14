@@ -1,0 +1,28 @@
+--- a/Wuber/Drive/Log.lua
++++ b/Wuber/Drive/Log.lua
+@@ -982,11 +982,23 @@
+ 	return mins
+ end
+ 
++local srvFn, srvAt, srvVal
+ local function serverNow()
+ 	local fn = rawget(_G, "GetServerTime")
+ 	if type(fn) == "function" then
+-		local ok, t = pcall(fn)
+-		if ok and type(t) == "number" then return t end
++		local t
++		if type(time) == "function" then
++			local ok, v = pcall(time)
++			if ok and type(v) == "number" then t = v end
++		end
++		if t and srvFn == fn and srvAt and t >= srvAt and t - srvAt < 60 then
++			return srvVal + (t - srvAt)
++		end
++		local ok, v = pcall(fn)
++		if ok and type(v) == "number" then
++			if t then srvFn, srvAt, srvVal = fn, t, v end
++			return v
++		end
+ 	end
+ 	return now()
+ end

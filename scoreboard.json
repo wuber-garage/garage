@@ -1,5 +1,5 @@
 {
- "tries": 54,
+ "tries": 64,
  "kept": 1,
  "history": [
   {
@@ -8974,6 +8974,223 @@
    "why": "rules: 62 added lines on this file over the run, at most 60",
    "scores": {},
    "when": "2026-12-14 15:54 UTC"
+  },
+  {
+   "id": "20261214-155307-50",
+   "goal": "calls-and-messages",
+   "file": "Wuber/FX/Effects.lua",
+   "idea": "Track the shared driver frame's shown state in `driverShown` so `driverOn` skips redundant `driver:Show()` and `driver:Hide()` calls on every `OnUpdate` tick.",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 512240.5 -> 511640.4, rider 393649.7 -> 393649.7)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 511640.4
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 393649.7
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-14 16:02 UTC"
+  },
+  {
+   "id": "20261214-155307-52",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Draw.lua",
+   "idea": "Cache the open header's painted state and vertical anchor on the card in `D.PaintOpenHeader` and `drawOpenHeader` to skip redundant `SetWidth`, `SetColor`, `SetFont`, `WrapLines`, `ClearAllPoints`, `S",
+   "result": "reject",
+   "why": "check.lua failed: FAIL UI/Driver/Draw.lua:0 2022 lines (a module's cap is 2000)\ntest files: 1 H.* assignment(s) at file load (L6)\nlab: 51 files scanned\ncheck: 175 files, 175 modules, 1 failures, 17 warnings (--warn lists them)",
+   "scores": {},
+   "when": "2026-12-14 16:02 UTC"
+  },
+  {
+   "id": "20261214-155314-57",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Drive/Log.lua",
+   "idea": "Cache `GetServerTime()` in `serverNow()` for up to 60 seconds using Lua's `time()` offset to save ~161 `GetServerTime` game calls per minute.",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 512240.5 -> 512113.3, rider 393649.7 -> 393616.4)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 512113.3
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 393616.4
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-14 16:02 UTC"
+  },
+  {
+   "id": "20261214-155321-58",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/State.lua",
+   "idea": "Check cheap Lua state (`which`, `D.sub`, `Provider`, `Char`, `D.Role`, `RaidMode`, `IsOpen`, and `advertOn`) in `D.AdvertTarget` before calling `v:IsVisible()`, `D.SheetOpen()`, and `inCombat()`, skip",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 512240.5 -> 512076.7, rider 393649.7 -> 393649.7)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 512076.7
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 393649.7
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-14 16:02 UTC"
+  },
+  {
+   "id": "20261214-155327-54",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Earnings.lua",
+   "idea": "Cache bar heights, visibility, colours, target-dash positions, and target-label state in `paintChart` (and hide `b.shine` once in `buildChart`) so unchanged chart updates skip ~335 widget setter calls",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 512240.5 -> 512240.5, rider 393649.7 -> 393649.7)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 512240.5
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 393649.7
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-14 16:02 UTC"
+  },
+  {
+   "id": "20261214-155346-64",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Drive/Core.lua",
+   "idea": "Keep the player's cached class in DR.Class() across DR.Changed(), DRIVE redraws, and DR.Tick() instead of clearing classCache every redraw and tick, saving repeated UnitClass(\"player\") calls.",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 481548.1 -> 480675.1, rider 366671.1 -> 365504.1)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 481548.1,
+     "variant": 480675.1
+    },
+    "calls_rider": {
+     "untouched": 366671.1,
+     "variant": 365504.1
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-14 16:02 UTC"
+  },
+  {
+   "id": "20261214-155414-61",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Theme/Tokens.lua",
+   "idea": "Skip SetVertexColor calls in Slice:SetColor and Pill3:SetColor when the resolved RGBA colour matches the one already applied.",
+   "result": "reject",
+   "why": "driver memory held at the end (KB) rose from 74160 to 74478; rider memory held at the end (KB) rose from 83632 to 83947; screens Hide calls rose from 6887 to 6908",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 502940.2
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 391849.7
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-14 16:02 UTC"
+  },
+  {
+   "id": "20261214-155437-62",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Window.lua",
+   "idea": "Skip redundant `IsShown()` on the close button, skip `ui.win:GetWidth()` for fixed `where` modes, and reuse the fixed creation widths of the close and gear buttons in `UI.HeadRoom` and `UI.HeadLayout`",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 512240.5 -> 508497.5, rider 393649.7 -> 393373.2)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 508497.5
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 393373.2
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-14 16:02 UTC"
+  },
+  {
+   "id": "20261214-155441-56",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Console.lua",
+   "idea": "Skip redrawing the hidden console, welcome, or provider base view in `refreshNow` while a subscreen is covering it, and redraw it immediately when returning to `\"console\"` in `D.ShowScreen`.",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 512240.5 -> 512240.5, rider 393649.7 -> 393649.7)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 512240.5
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 393649.7
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-14 16:02 UTC"
+  },
+  {
+   "id": "20261214-155612-49",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Rows.lua",
+   "idea": "Skip redundant widget updates, layout, and truncation checks in D.PaintRow when a row's rendered inputs and dimensions have not changed since its last paint.",
+   "result": "reject",
+   "why": "calls_driver rose from 471381.3 to 497803.5; calls_rider rose from 369203.1 to 387935.7",
+   "scores": {
+    "calls_driver": {
+     "untouched": 471381.3,
+     "variant": 497803.5
+    },
+    "calls_rider": {
+     "untouched": 369203.1,
+     "variant": 387935.7
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-14 16:02 UTC"
   }
  ],
  "goal": "calls-and-messages",

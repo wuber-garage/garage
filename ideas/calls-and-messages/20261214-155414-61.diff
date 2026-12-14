@@ -1,0 +1,30 @@
+--- a/Wuber/Theme/Tokens.lua
++++ b/Wuber/Theme/Tokens.lua
+@@ -1238,8 +1238,10 @@
+ Slice.__index = Slice
+ function Slice:SetColor(c, alpha)
+ 	local r, g, b, a = T.RGB(c, alpha)
++	self.colour, self.alpha = c, alpha
++	if self._r == r and self._g == g and self._b == b and self._a == a then return end
++	self._r, self._g, self._b, self._a = r, g, b, a
+ 	for _, t in pairs(self.parts) do t:SetVertexColor(r, g, b, a) end
+-	self.colour, self.alpha = c, alpha
+ end
+ function Slice:SetShown(shown)
+ 	for _, t in pairs(self.parts) do
+@@ -1335,9 +1337,14 @@
+ end
+ function Pill3:SetColor(c, alpha)
+ 	local r, g, b, a = T.RGB(c, alpha)
++	self.colour, self.alpha = c, alpha
++	if self._r == r and self._g == g and self._b == b and self._a == a then
++		if self.rect then self.rect.colour, self.rect.alpha = c, alpha end
++		return
++	end
++	self._r, self._g, self._b, self._a = r, g, b, a
+ 	for _, t in ipairs(self.parts) do t:SetVertexColor(r, g, b, a) end
+ 	if self.rect then self.rect:SetColor(c, alpha) end
+-	self.colour, self.alpha = c, alpha
+ end
+ function Pill3:SetHeight(h)
+ 	h = tonumber(h) or 0

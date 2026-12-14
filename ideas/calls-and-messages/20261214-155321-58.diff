@@ -1,0 +1,39 @@
+--- a/Wuber/UI/Driver/State.lua
++++ b/Wuber/UI/Driver/State.lua
+@@ -704,14 +704,19 @@
+ -- The frame a secure advert button lies over now, or nil: "go" (the Open pill while closed,
+ -- when opening would also post the advert) or "advert" (the Advertise pill, while open).
+ function D.AdvertTarget(which)
++	if which ~= "go" and which ~= "advert" then return nil end
+ 	local v = D.ui and D.ui.console
+-	if not (v and v:IsVisible()) or D.sub or D.SheetOpen() or Provider() or not Char() then return nil end
++	if not v or D.sub or Provider() or not Char() then return nil end
+ 	-- any class may run (and advertise) a service; raid summons never advertise
+ 	if D.Role() ~= "driver" or RaidMode() then return nil end
+-	if inCombat() then return nil end
+ 	local open = IsOpen()
+ 	if which == "go" then
+ 		if open or not advertOn() then return nil end
++	elseif not open then
++		return nil
++	end
++	if not v:IsVisible() or D.SheetOpen() or inCombat() then return nil end
++	if which == "go" then
+ 		if not v.open:IsVisible() then return nil end
+ 		-- (AUD-130) Open would be refused (a non-Warlock with nobody to summon): no advert goes out
+ 		if not IsWarlock() then
+@@ -722,12 +727,11 @@
+ 		if dr("CrewStops") == true then return nil end
+ 		if not D.AdvertPlan() then return nil end
+ 		return v.open
+-	elseif which == "advert" then
+-		if not open or not v.advert:IsVisible() then return nil end
++	else
++		if not v.advert:IsVisible() then return nil end
+ 		if not D.AdvertPlan() then return nil end
+ 		return v.advert
+ 	end
+-	return nil
+ end
+ 
+ local function channelLabel(plan)

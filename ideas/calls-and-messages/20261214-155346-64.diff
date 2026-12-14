@@ -1,0 +1,29 @@
+--- a/Wuber/Drive/Core.lua
++++ b/Wuber/Drive/Core.lua
+@@ -427,14 +427,12 @@
+ 
+ local dirty = false
+ function DR.Changed()
+-	classCache = nil
+ 	if dirty then return end
+ 	dirty = true
+ 	W.After(0.05, function()
+ 		dirty = false
+-		classReady, classCache = true, nil
++		classReady = true
+ 		W.Fire("DRIVE")
+-		classCache = nil
+ 	end)
+ end
+ 
+@@ -1470,9 +1468,8 @@
+ 	if DR.SyncRoster then DR.SyncRoster() end
+ 	if W.InGroup() and DR.Hello then DR.Hello(true) end
+ 	W.Every(1, function()
+-		classReady, classCache = true, nil
++		classReady = true
+ 		if DR.Tick then DR.Tick() end
+-		classCache = nil
+ 	end)
+ 	DR.Changed()
+ end)
