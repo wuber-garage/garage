@@ -1,6 +1,6 @@
 --- a/Wuber/FX/Effects.lua
 +++ b/Wuber/FX/Effects.lua
-@@ -562,8 +562,11 @@
+@@ -657,8 +657,11 @@
  	-- the glow breathing behind it
  	if book.glow then
  		local a = 0.42
@@ -14,7 +14,7 @@
  	end
  	-- a glint flashing on a gem every few seconds
  	if book.glint then
-@@ -580,7 +583,11 @@
+@@ -675,7 +678,11 @@
  				book.glint:SetSize(s, s)
  				book.glint:ClearAllPoints()
  				book.glint:SetPoint("CENTER", book, "CENTER", spot[1] * size, spot[2] * size)
@@ -27,7 +27,7 @@
  				book.glint:Show()
  			else
  				book.glint:Hide()
-@@ -599,7 +606,11 @@
+@@ -694,7 +701,11 @@
  				m:SetPoint("CENTER", book, "CENTER", cos(a) * size * 0.56, -0.08 * size + depth * size * 0.12 + sin(t * 3 + i) * size * 0.05)
  				local s = size * (0.12 + 0.05 * depth)
  				m:SetSize(s, s)

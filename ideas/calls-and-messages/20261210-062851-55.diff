@@ -1,6 +1,6 @@
 --- a/Wuber/FX/Effects.lua
 +++ b/Wuber/FX/Effects.lua
-@@ -246,6 +246,7 @@
+@@ -339,6 +339,7 @@
  ---------------------------------------------------------------------------
  
  local driver
@@ -8,7 +8,7 @@
  local live, liveCount = {}, 0   -- flipbooks animating now
  local waiting = {}               -- flipbooks that want to animate (over the cap): shown static
  local playing = {}               -- screen effects running
-@@ -254,7 +255,10 @@
+@@ -347,7 +348,10 @@
  
  local function driverOn()
  	if not driver then return end
@@ -20,7 +20,7 @@
  end
  
  local stepBook, applyFrame, updateEffect, releaseEffect, loadSprites
-@@ -302,6 +306,7 @@
+@@ -395,6 +399,7 @@
  	if driver then return driver end
  	driver = CreateFrame("Frame", nil, UIParent)
  	driver:Hide()
