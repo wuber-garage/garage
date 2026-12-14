@@ -1,7 +1,7 @@
 --- a/Wuber/UI/Driver/Rows.lua
 +++ b/Wuber/UI/Driver/Rows.lua
-@@ -932,15 +932,33 @@
- 	b:Show()
+@@ -977,15 +977,33 @@
+ 	setChipShown(b, true)
  end
  
 +local function setTextColor(fs, cr, cg, cb, ca)
@@ -37,7 +37,7 @@
  end
  
  -- the Pioneer badge on the initial's top-left (made only for a listed rider)
-@@ -972,11 +990,11 @@
+@@ -1018,11 +1036,11 @@
  	local what, right, rc = D.DescribeRaid(row, t)
  	local name = short(row.name)
  	r.name:SetText(name)
@@ -50,17 +50,17 @@
 +	setTextColor(r.right, T.RGB("muted"))
  	paintDisc(r, name, rc)
  	paintPioneer(r, row.name)
- 	r.app:Hide()
-@@ -1106,7 +1124,7 @@
+ 	setChipShown(r.app, false)
+@@ -1165,7 +1183,7 @@
  	if S(c.helperOf) then colour = "off" end
  	local name = short(c.name)
  	r.name:SetText(name)
 -	r.name:SetTextColor(T.RGB(colour == "off" and "muted" or "white"))
 +	setTextColor(r.name, T.RGB(colour == "off" and "muted" or "white"))
- 	local via = c.state == "lead" and S(c.heardVia) or nil
- 	local src = via and W.Lf("heard by %s", short(S(dr("WhoIs", via)) or via)) or SOURCE_TEXT[c.source or ""]
- 	local forms = c.state == "lead" and leadForms(c, what, src) or SUMMON.forms[what] or { what } -- (2.4) the summon's forms
-@@ -1116,7 +1134,7 @@
+ 	local via
+ 	if c.state ~= "done" and not S(c.helperOf) then via = S(c.heardVia) end
+ 	local heard = via and W.Lf("heard by %s", short(S(dr("WhoIs", via)) or via)) or nil
+@@ -1192,7 +1210,7 @@
  	paintOwes(r, owes and right or nil)
  	if owes then right = "" end -- the Options button keeps the right end
  	r.right:SetText(right or "")
@@ -68,10 +68,10 @@
 +	setTextColor(r.right, T.RGB(rc == "white" and "muted" or (rc or "muted")))
  	paintDisc(r, name, (c.state == "joined") and "accent" or colour)
  	paintPioneer(r, c.name)
- 	setShown(r.app, c.source == "wuber")
-@@ -1140,7 +1158,7 @@
- 	-- out again for that form, which sends the button to the row's second line when the words need the room (layRow)
- 	if not fit and not fits(r.what, whatW) then layRow(r, wdt) end
+ 	setChipShown(r.app, c.source == "wuber")
+@@ -1223,7 +1241,7 @@
+ 		r._fitPx, r._fitPop, r._fitRefit = r.what.wuberPx, T.poppins, refit
+ 	end
  	rowArcane(r, c)
 -	r:SetAlpha((c.state == "lead" and c.busy) and 0.5 or 1)
 +	setAlpha(r, (c.state == "lead" and c.busy) and 0.5 or 1)

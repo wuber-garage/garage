@@ -1,6 +1,6 @@
 --- a/Wuber/UI/Window.lua
 +++ b/Wuber/UI/Window.lua
-@@ -348,9 +348,9 @@
+@@ -416,9 +416,9 @@
  local headControls = {}
  local headRight = {} -- (#288) registered controls the strip ends before (its hit rect is cut from the right)
  -- true when a clipping ancestor of frame cuts the point (x, y) off (the game does not draw or hit it there)
@@ -12,7 +12,7 @@
  		if p.DoesClipChildren and p:DoesClipChildren() then
  			local l, r, t, b = N(p:GetLeft()), N(p:GetRight()), N(p:GetTop()), N(p:GetBottom())
  			if not (l and r and t and b) or x < l or x > r or y > t or y < b then return true end
-@@ -371,27 +371,42 @@
+@@ -439,27 +439,42 @@
  	local list = {}
  	for i = 1, #headControls do list[#list + 1] = headControls[i] end
  	backButtons(list)
