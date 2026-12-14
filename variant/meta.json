@@ -1,0 +1,7 @@
+{
+ "id": "20261214-160633-72",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Draw.lua",
+ "idea": "Cache unchanged state on the console's fixed header widgets (`D.PaintFuel`, `drawStatus`, `drawSlot`, and `drawControls`) to skip redundant `ClearAllPoints`, `SetPoint`, `SetVertexColor`, `SetTextColo",
+ "added_so_far": 0
+}
