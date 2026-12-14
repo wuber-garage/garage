@@ -1,0 +1,7 @@
+{
+ "id": "20261214-143149-14",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Build.lua",
+ "idea": "Skip redundant icon, color, text, T.Fit, sizing, anchoring, and show/hide calls in drawFirstShift, hideFirstShift, drawFirstShiftCard, and hideFirstShiftCard when the tick state, text, position, and v",
+ "added_so_far": 0
+}
