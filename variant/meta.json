@@ -1,0 +1,7 @@
+{
+ "id": "20261214-152131-41",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Theme/Tokens.lua",
+ "idea": "Cache whether a T.Text font string is anchored on both left and right edges (and its Box.pad horizontal inset), invalidating only when its anchor points change, to avoid repeated GetNumPoints and GetP",
+ "added_so_far": 0
+}
