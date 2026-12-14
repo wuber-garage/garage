@@ -1,0 +1,8 @@
+{
+ "id": "20261212-194916-56-va77680b-1",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Rows.lua",
+ "idea": "Memoize each row's computed paint state and dimensions in D.PaintRow so unchanged repaints (including stopwatch ticks that keep the same right-hand text width) skip widget setters, sub-painters, layRo",
+ "added_so_far": 0,
+ "retest": true
+}
