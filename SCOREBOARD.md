@@ -1,9 +1,10 @@
 # Scoreboard
 
-Goal calls-and-messages: 16 tries, 0 kept.
+Goal calls-and-messages: 16 tries, 1 kept.
 
 | When | Goal | File | Result | Numbers (before, after) | Idea | Why |
 |---|---|---|---|---|---|---|
+| 2026-12-14 15:02 UTC | calls-and-messages | Wuber/UI/Driver/Build.lua | kept | calls_driver 512240.5, 502019.2; calls_rider 393649.7, 393649.7; msg_bytes 448.0, 448.0 | Skip redundant icon, color, text, T.Fit, sizing, anchoring, and show/hide calls in drawFirstShift, hideFirstShift, drawFirstShiftCard, and hideFirstShiftCard wh | calls_driver 512240.5 -> 502019.2 a minute |
 | 2026-12-14 14:38 UTC | calls-and-messages | Wuber/Drive/Log.lua | rejected | calls_driver 512240.5, 512096.7; calls_rider 393649.7, 393434.3; msg_bytes 448.0, 448.0 | Use `now()` (`time()`) instead of `GetTime()` in `DR.LogTick()` to avoid ~359 `GetTime` game calls per minute. | no session's calls lower by 1% and message bytes not lower by 5% (driver 512240.5 -> 512096.7, rider 393649.7 -> 393434.3) |
 | 2026-12-14 14:38 UTC | calls-and-messages | Wuber/Drive/Places.lua | rejected | calls_driver 512240.5, 509132.5; calls_rider 393649.7, 391175.7; msg_bytes 448.0, 448.0 | Skip the helpers/captain pass in DR.WorkStations when no stations exist, skip looking up runnerPlace when there is only one station, and reuse already-fetched D | no session's calls lower by 1% and message bytes not lower by 5% (driver 512240.5 -> 509132.5, rider 393649.7 -> 391175.7) |
 | 2026-12-14 14:38 UTC | calls-and-messages | Wuber/Core/Runtime.lua | rejected | calls_driver 512240.5, 503380.9; calls_rider 393649.7, 381593.0; msg_bytes 448.0, 448.0 | Cache W.UnitName results for player, target, party1..4, and raid1..40 across dispatches until group, target, unit-name, world, or W.Try invalidation, saving rep | screens Hide calls rose from 6787 to 6861; screens SetSize calls rose from 41218 to 41832; screens SetText calls rose from 23906 to 24125 |
