@@ -1,0 +1,7 @@
+{
+ "id": "20261214-143150-3",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Core/Runtime.lua",
+ "idea": "Cache W.UnitName results for player, target, party1..4, and raid1..40 across dispatches until group, target, unit-name, world, or W.Try invalidation, saving repeated UnitName game calls.",
+ "added_so_far": 0
+}
