@@ -1,0 +1,7 @@
+{
+ "id": "20261214-160556-65",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Rows.lua",
+ "idea": "Skip redundant IsTruncated and T.TextWidth calls in fits() during D.PaintRow when a row has only one status form, when the first form already fit in a narrower or equal width, or when layRow already m",
+ "added_so_far": 0
+}
