@@ -1,0 +1,285 @@
+--- a/Wuber/UI/Driver/Rows.lua
++++ b/Wuber/UI/Driver/Rows.lua
+@@ -577,9 +577,13 @@
+ 
+ -- room for the right-hand text before it is set, so T.Fit measures it at its base size, not
+ -- at the width the last (shorter) text left behind
+-local function roomRight(r)
++local function setRight(r, text)
+ 	local wdt = N(r:GetWidth()) or 300
+-	r.right:SetWidth(math.max(68, wdt * 0.5))
++	if r.right.wuberText ~= text or r._layRightPx ~= r.right.wuberPx or r._layWdt ~= wdt or r._layPop ~= T.poppins then
++		r.right:SetWidth(math.max(68, wdt * 0.5))
++		r._rightWide = true
++		r.right:SetText(text)
++	end
+ 	return wdt
+ end
+ 
+@@ -597,9 +601,20 @@
+ -- second (r.grown; base height = what the list gave the row). Lists place the next row by r:GetHeight().
+ local CHIP_LINE = 22 -- an 18-high chip and 4 clear
+ local RowsTextW = textW
+-local function setChipShown(w, on)
++local function setChipShown(w, on, r)
+ 	on = on == true
+-	if w._shown ~= on then w._shown = on; if on then w:Show() else w:Hide() end end
++	if w._shown ~= on then
++		w._shown = on
++		if on then w:Show() else w:Hide() end
++		if r then r._layGen = (r._layGen or 0) + 1 end
++	end
++end
++local function setChip(r, chip, txt, col)
++	if chip._chipText ~= txt or chip._chipCol ~= col or chip._chipPop ~= T.poppins then
++		chip._chipText, chip._chipCol, chip._chipPop = txt, col, T.poppins
++		chip:SetChip(txt, col)
++		r._layGen = (r._layGen or 0) + 1
++	end
+ end
+ local function chipShown(chip, fromPaint)
+ 	if not chip then return false end
+@@ -614,15 +629,28 @@
+ 	-- the height the list gave the row: ours less what we added, unless the list has set it again since
+ 	local hNow = N(r:GetHeight()) or ROW_H
+ 	local base = (r.laidH and math.abs(hNow - r.laidH) < 0.5) and (hNow - (r.grown or 0)) or hNow
++	local rwRaw = (r._layRight == r.right.wuberText and r._layRightPx == r.right.wuberPx and r._layPop == T.poppins and r._layRwRaw)
++		or RowsTextW(r.right)
++	local rw = math.ceil(rwRaw * 1.07)
++	local layGen = r._layGen or 0
++	if fromPaint and r._layWdt == wdt and r._layBase == base and r._layPop == T.poppins
++		and r._layGenDone == layGen and r._layRwRaw == rwRaw
++		and r._layName == r.name.wuberText and r._layNamePx == r.name.wuberPx
++		and ((needOverride and needOverride == r._layNeed)
++			or (not needOverride and r._layWhat == r.what.wuberText and r._layWhatPx == r.what.wuberPx))
++		and math.abs(hNow - (r.laidH or 0)) <= 0.01 then
++		if r._rightWide then r._rightWide = nil; r.right:SetWidth(math.max(1, rw)) end
++		r._layRight, r._layRightPx = r.right.wuberText, r.right.wuberPx
++		return r._layWhatW, r._layNeed
++	end
++	r._rightWide = nil
+ 	local x0 = 52
+-	local rw = textW(r.right)
+ 	r.right:SetWidth(math.max(1, rw))
+ 	-- (design 1 J) the words keep their room: when they do not fit beside the Options button, the
+ 	-- button drops to the row's second line (right end) and the words take the full width
+ 	local gap = rw > 0 and rw + 10 or 0
+ 	-- (#260) the 7% spare is for the width each word gets, not for the choice of line: that choice is made on the font table's own
+ 	-- widths, as before #260, so a narrow row does not tip into a third chip line only because of the spare
+-	local rwRaw = RowsTextW(r.right)
+ 	local gapRaw = rwRaw > 0 and rwRaw + 10 or 0
+ 	-- (the same measure as fits() below, T.TextWidth: with a narrower one the words were judged to fit beside the
+ 	-- button, then failed the stricter check and stepped down to a shorter form)
+@@ -730,6 +758,11 @@
+ 		put(r.pass, "LEFT", passX, -11 - lift - (passLine - 1) * CHIP_LINE)
+ 		r.pass:SetWidth(passW)
+ 	end
++	r._layWdt, r._layBase, r._layPop, r._layGenDone = wdt, base, T.poppins, fromPaint and layGen or nil
++	r._layRwRaw, r._layRight, r._layRightPx = rwRaw, r.right.wuberText, r.right.wuberPx
++	r._layName, r._layNamePx = r.name.wuberText, r.name.wuberPx
++	r._layWhat, r._layWhatPx = (not needOverride) and r.what.wuberText or nil, r.what.wuberPx
++	r._layWhatW, r._layNeed = whatW, need
+ 	return whatW, need
+ end
+ D.LayRow = function(r, wdt) return (layRow(r, wdt)) end
+@@ -739,15 +772,19 @@
+ -- card (D.FlatRow); the floating mini console keeps the words at the row's right end. nil hides it.
+ local function paintOwes(r, words)
+ 	if not words then
+-		if r.owes then setChipShown(r.owes, false) end
++		if r.owes then setChipShown(r.owes, false, r) end
+ 		return
+ 	end
+ 	if not r.owes then
+ 		r.owes = T.Tag(r, words, { fill = "gold", text = "gold", size = "sub", weight = "medium", h = 18, pad = 7 })
+ 		r.owes.fill:SetColor("gold", 0.18)
+ 	end
+-	r.owes:SetTag(words)
+-	setChipShown(r.owes, true)
++	if r.owes._tagText ~= words or r.owes._tagPop ~= T.poppins then
++		r.owes._tagText, r.owes._tagPop = words, T.poppins
++		r.owes:SetTag(words)
++		r._layGen = (r._layGen or 0) + 1
++	end
++	setChipShown(r.owes, true, r)
+ end
+ 
+ -- (#766) lazy coupon chip ("Coupon available" teal / "Coupon redeemed" gold)
+@@ -772,25 +809,22 @@
+ 		end
+ 	end
+ 	if not tag then
+-		if r.coupon then setChipShown(r.coupon, false) end
++		if r.coupon then setChipShown(r.coupon, false, r) end
+ 		return
+ 	end
+ 	if not r.coupon then r.coupon = T.Chip(r, "", "teal") end
+-	if tag == "redeemed" then
+-		r.coupon:SetChip(W.L["Coupon redeemed"], "gold")
+-	else
+-		r.coupon:SetChip(W.L["Coupon available"], "teal")
+-	end
+-	setChipShown(r.coupon, true)
++	local redeemed = tag == "redeemed"
++	setChip(r, r.coupon, redeemed and W.L["Coupon redeemed"] or W.L["Coupon available"], redeemed and "gold" or "teal")
++	setChipShown(r.coupon, true, r)
+ end
+ 
+ -- the station chip (2+ stations only)
+ local function paintStation(r, place)
+ 	if place then
+-		r.station:SetChip(W.Clean(W.PlaceLabel(place), 14), "glow")
+-		setChipShown(r.station, true)
++		setChip(r, r.station, W.Clean(W.PlaceLabel(place), 14), "glow")
++		setChipShown(r.station, true, r)
+ 	else
+-		setChipShown(r.station, false)
++		setChipShown(r.station, false, r)
+ 	end
+ end
+ 
+@@ -818,45 +852,43 @@
+ -- the "3rd ride with you" chip (none for a first ride, or a raid row); a lead's row says "2 rides with you"
+ local function paintAgain(r, c)
+ 	if not adv() then
+-		setChipShown(r.again, false)
++		setChipShown(r.again, false, r)
+ 		return
+ 	end
+ 	local before = c and D.RideCount(c.name) or 0
+ 	if before < 1 then
+-		setChipShown(r.again, false)
++		setChipShown(r.again, false, r)
+ 		return
+ 	end
+ 	-- (playtest) a lead is a whisper, not a ride yet: it shows the rides so far ("1 ride with you"), never "2nd"
+-	if c.state == "lead" then
+-		r.again:SetChip(W.Plural(before, "%d ride with you", "%d rides with you"), "muted")
+-		setChipShown(r.again, true)
+-		return
+-	end
+-	local nth = before + 1
+-	r.again:SetChip(W.Lf("%s ride with you", W.UI.Ordinal(nth)), "muted")
+-	setChipShown(r.again, true)
++	local txt = c.state == "lead"
++		and W.Plural(before, "%d ride with you", "%d rides with you")
++		or W.Lf("%s ride with you", W.UI.Ordinal(before + 1))
++	setChip(r, r.again, txt, "muted")
++	setChipShown(r.again, true, r)
+ end
+ D.PaintAgain = paintAgain
+ 
+ -- the passphrase on the second line (made on first use: idle rows keep their 2.2 widgets)
+ local function paintPass(r, words)
+ 	if not words then
+-		if r.pass then setChipShown(r.pass, false) end
++		if r.pass then setChipShown(r.pass, false, r) end
+ 		return
+ 	end
+ 	if not r.pass then
+ 		r.pass = T.Text(r, "caption", "glow", "LEFT", "medium")
+ 	end
+-	r.pass:SetText("· " .. words)
+-	setChipShown(r.pass, true)
++	local txt = "· " .. words
++	if r.pass.wuberText ~= txt then r.pass:SetText(txt); r._layGen = (r._layGen or 0) + 1 end
++	setChipShown(r.pass, true, r)
+ end
+ 
+ local function paintHeard(r, words)
+ 	if words then
+ 		if not r.heard then r.heard = T.Chip(r, "", "muted") end
+-		r.heard:SetChip(words, "muted")
+-	end
+-	if r.heard then setChipShown(r.heard, words ~= nil) end
++		setChip(r, r.heard, words, "muted")
++	end
++	if r.heard then setChipShown(r.heard, words ~= nil, r) end
+ end
+ 
+ -- the whisper-back chip on a lead's second line (made on first use)
+@@ -864,9 +896,9 @@
+ 	local on = c and dr("ReplyStatus", c) == "sent"
+ 	if on then
+ 		if not r.reply then r.reply = T.Chip(r, "", "glow") end
+-		r.reply:SetChip(W.L["whispered"], "glow")
+-	end
+-	if r.reply then setChipShown(r.reply, on == true) end
++		setChip(r, r.reply, W.L["whispered"], "glow")
++	end
++	if r.reply then setChipShown(r.reply, on == true, r) end
+ end
+ 
+ -- the manual Reply pill on a chat lead's second line (made on first use, plain Button)
+@@ -898,7 +930,7 @@
+ local function paintReplyBtn(r, c)
+ 	local state = c and dr("ManualReplyState", c) or nil
+ 	if state ~= "live" and state ~= "grey" then
+-		if r.replyBtn then setChipShown(r.replyBtn, false) end
++		if r.replyBtn then setChipShown(r.replyBtn, false, r) end
+ 		return
+ 	end
+ 	if not r.replyBtn then r.replyBtn = replyPill(r) end
+@@ -913,9 +945,10 @@
+ 		local width = T.TextWidth(b.label, text)
+ 		if width <= 0 then width = #text * 6 end
+ 		local bw = math.floor(width + 14); b._w = bw; b:SetWidth(bw)
++		r._layGen = (r._layGen or 0) + 1
+ 		T.RefreshTip(b)
+ 	end
+-	setChipShown(b, true)
++	setChipShown(b, true, r)
+ end
+ 
+ -- the "Invite to Wuber" pill on the second line: offered (teal tint) or queued (violet,
+@@ -948,13 +981,13 @@
+ 
+ local function paintGetApp(r, c)
+ 	if not adv() then
+-		if r.getapp then setChipShown(r.getapp, false) end
++		if r.getapp then setChipShown(r.getapp, false, r) end
+ 		return
+ 	end
+ 	local state = c and dr("GetAppState", c, true) or nil -- read only: painting writes no saved data
+ 	local on = state == "ok" or state == "queued"
+ 	if not on then
+-		if r.getapp then setChipShown(r.getapp, false) end
++		if r.getapp then setChipShown(r.getapp, false, r) end
+ 		return
+ 	end
+ 	if not r.getapp then r.getapp = getAppPill(r) end
+@@ -972,9 +1005,10 @@
+ 		local width = T.TextWidth(b.label, text)
+ 		if width <= 0 then width = #text * 6 end
+ 		local bw = math.floor(width + 27); b._w = bw; b:SetWidth(bw)
++		r._layGen = (r._layGen or 0) + 1
+ 		T.RefreshTip(b)
+ 	end
+-	setChipShown(b, true)
++	setChipShown(b, true, r)
+ end
+ 
+ -- the ring and initial in a state's colour
+@@ -1020,8 +1054,7 @@
+ 	r.name:SetText(name)
+ 	r.name:SetTextColor(T.RGB("white"))
+ 	r.what:SetText(" · " .. what)
+-	local wdt = roomRight(r)
+-	r.right:SetText(right or "")
++	local wdt = setRight(r, right or "")
+ 	r.right:SetTextColor(T.RGB("muted"))
+ 	paintDisc(r, name, rc)
+ 	paintPioneer(r, row.name)
+@@ -1187,11 +1220,10 @@
+ 		and r._fitText ~= nil and r.what.wuberText == r._fitText and sameForms(r._fitForms, forms)
+ 	if not formHit then r.what:SetText(" · " .. forms[1]) end
+ 	paintHeard(r, nil)
+-	local wdt = roomRight(r)
+ 	local owes = r.flat and c.state == "arrived" and rc == "gold" and S(right) ~= nil and right ~= "" -- (look 2.6) the tag
+ 	paintOwes(r, owes and right or nil)
+ 	if owes then right = "" end -- the Options button keeps the right end
+-	r.right:SetText(right or "")
++	local wdt = setRight(r, right or "")
+ 	r.right:SetTextColor(T.RGB(rc == "white" and "muted" or (rc or "muted")))
+ 	paintDisc(r, name, (c.state == "joined") and "accent" or colour)
+ 	paintPioneer(r, c.name)

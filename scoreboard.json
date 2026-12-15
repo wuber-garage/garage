@@ -9595,6 +9595,361 @@
     }
    },
    "when": "2026-12-14 16:20 UTC"
+  },
+  {
+   "id": "20261215-020323-s14",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Build.lua",
+   "idea": "stack of 20261214-151911-35 + 20261214-160435-75 + 20261214-161411-95: Cache unchanged state in FuelGauge (SetShards/SetCrystal), mode-bar wordWidth, and the goal bar (BuildGoalBar/PaintGoalBar/drawGo",
+   "result": "reject",
+   "why": "rules: 68 added lines on this file over the run, at most 60",
+   "scores": {},
+   "when": "2026-12-15 02:03 UTC"
+  },
+  {
+   "id": "20261210-040919-25r-g2",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Core/Runtime.lua",
+   "idea": "Cache W.UnitName results for player, party1..4, and raid1..40 after login and invalidate on roster/name/world events to avoid repeated UnitName calls.",
+   "result": "promising",
+   "why": "calls_driver 512240.5 -> 503380.9 a minute; calls_rider 393649.7 -> 381584.2 a minute",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 503380.9
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 381584.2
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-15 02:08 UTC"
+  },
+  {
+   "id": "20261210-123730-96-g1",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Core/Runtime.lua",
+   "idea": "Cache W.InCombat() and W.InGroup() across dispatches after login and invalidate on combat, group, world, and login events, W.Try, or function replacement to avoid repeated InCombatLockdown and IsInGro",
+   "result": "promising",
+   "why": "calls_driver 512240.5 -> 503936.1 a minute; calls_rider 393649.7 -> 386642.7 a minute",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 503936.1
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 386642.7
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-15 02:08 UTC"
+  },
+  {
+   "id": "20261214-152159-33-r1",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Rows.lua",
+   "idea": "repair of 20261214-152159-33: Cache each row's layout signature in layRow (and skip redundant right-text SetWidth/SetText and chip SetChip/SetTag updates without calling SetText on an unwidened r.righ",
+   "result": "reject",
+   "why": "screens SetSize calls rose from 42038 to 42471; screens SetText calls rose from 24186 to 24383; screens Show calls rose from 22921 to 23088",
+   "scores": {
+    "calls_driver": {
+     "untouched": 471381.3,
+     "variant": 464103.4
+    },
+    "calls_rider": {
+     "untouched": 369203.1,
+     "variant": 365017.1
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-15 02:08 UTC"
+  },
+  {
+   "id": "20261212-194819-55-g1",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Window.lua",
+   "idea": "Cache each pushed page's discovered `wuberBackArrow` buttons on its `pushed` entry once found, eliminating repeated recursive `GetChildren` walks in `backButtons` on every `UI.HeadHit` and `UI.HeadAbo",
+   "result": "reject",
+   "why": "screens Hide calls rose from 6871 to 6885; screens SetSize calls rose from 41656 to 42252; screens SetText calls rose from 24047 to 24296",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 506998.9
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 388340.9
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-15 02:08 UTC"
+  },
+  {
+   "id": "20261210-055355-49-g1",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Core/Runtime.lua",
+   "idea": "Cache W.InCombat() after login and invalidate it on combat, world, and login events (or when InCombatLockdown changes) to avoid repeated InCombatLockdown and W.Plain calls.",
+   "result": "reject",
+   "why": "screens SetSize calls rose from 41849 to 41886; screens SetText calls rose from 24128 to 24164; screens Show calls rose from 22851 to 22875",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 507817.5
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 389040.5
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-15 02:08 UTC"
+  },
+  {
+   "id": "20261212-223243-100-g2",
+   "goal": "calls-and-messages",
+   "file": "Wuber/FX/Effects.lua",
+   "idea": "Throttle `book.extra` (`crownExtra`) in `stepBook` to at most ~5 Hz (every 0.19 s) while keeping `refreshBook` immediate, cutting `crownExtra`'s `SetAlpha`, `ClearAllPoints`, `SetPoint`, `SetSize`, `S",
+   "result": "promising",
+   "why": "calls_driver 512240.5 -> 506956.5 a minute",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 506956.5
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 393649.7
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-15 02:08 UTC"
+  },
+  {
+   "id": "20261212-235936-108-g2",
+   "goal": "calls-and-messages",
+   "file": "Wuber/FX/Effects.lua",
+   "idea": "Throttle `crownExtra` to update every 4 animation steps (5 Hz) during `OnUpdate` ticks while still updating immediately on refresh or resize, halving its `SetAlpha`, `ClearAllPoints`, `SetPoint`, `Set",
+   "result": "promising",
+   "why": "calls_driver 512240.5 -> 506954.8 a minute",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 506954.8
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 393649.7
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-15 02:08 UTC"
+  },
+  {
+   "id": "20261215-020323-s7",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Theme/Tokens.lua",
+   "idea": "stack of 20261214-143042-1 + 20261214-161404-81 + 20261214-150701-21: Skip redundant SetWidth, SetText, and T.Fit calls in T.Text wrappers and skip unnecessary T.FitWidth probe calls in Box.fit and Bo",
+   "result": "reject",
+   "why": "driver memory held at the end (KB) rose from 74188 to 74595; rider memory held at the end (KB) rose from 83632 to 84088",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 502461.6
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 387625.3
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-15 02:08 UTC"
+  },
+  {
+   "id": "20261215-020323-s8",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Map/Map.lua",
+   "idea": "stack of 20261214-143024-7 + 20261214-152023-47: Pass the already-read canvas, shown map ID, and stitched state through the map tick into `Layout`, `UpdateHover`, and `M.PlaceUnderCursor` while tracki",
+   "result": "promising",
+   "why": "calls_driver 512240.5 -> 506839.6 a minute; calls_rider 393649.7 -> 388247.6 a minute",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 506839.6
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 388247.6
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-15 02:08 UTC"
+  },
+  {
+   "id": "20261215-020323-s9",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Window.lua",
+   "idea": "stack of 20261212-201000-61 + 20261214-155437-62 + 20261212-221042-91: Cache `IsShown()` on `ui.win` and the header buttons, skip `ui.win:GetWidth()` in `UI.HeadRoom` for fixed `where` modes, check `i",
+   "result": "reject",
+   "why": "screens Hide calls rose from 6815 to 6897; screens SetSize calls rose from 41678 to 42804; screens SetText calls rose from 24098 to 24494",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 506572.7
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 392704.4
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-15 02:08 UTC"
+  },
+  {
+   "id": "20261215-020323-s10",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Driver/Rows.lua",
+   "idea": "stack of 20261212-205612-74 + 20261214-150519-17 + 20261210-073349-72: Cache the last RGBA/alpha values on row widgets to skip redundant SetTextColor, SetVertexColor, and SetAlpha calls, and pre-check",
+   "result": "reject",
+   "why": "screens SetText calls rose from 24008 to 24026",
+   "scores": {
+    "calls_driver": {
+     "untouched": 471381.3,
+     "variant": 467251.4
+    },
+    "calls_rider": {
+     "untouched": 369203.1,
+     "variant": 365231.7
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-15 02:08 UTC"
+  },
+  {
+   "id": "20261215-020323-s11",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Theme/Forms.lua",
+   "idea": "stack of 20261214-143116-8 + 20261214-160748-69 + 20261214-150738-28: Skip redundant `EdgeFade` polling and fade setters, `T.Scroll` resnapping/re-anchoring/duplicate updates, and `T.Tag` colour/width",
+   "result": "promising",
+   "why": "calls_driver 512240.5 -> 506946.3 a minute",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 506946.3
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 389754.6
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-15 02:08 UTC"
+  },
+  {
+   "id": "20261215-020323-s12",
+   "goal": "calls-and-messages",
+   "file": "Wuber/FX/Effects.lua",
+   "idea": "stack of 20261214-143032-9 + 20261212-194723-58 + 20261212-220201-90: Track crown glow alpha, glint/mote shown state, and glint offset in `crownExtra`, and drop redundant `ClearAllPoints()` calls befo",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 512240.5 -> 507924.9, rider 393649.7 -> 393649.7)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 507924.9
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 393649.7
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-15 02:08 UTC"
+  },
+  {
+   "id": "20261215-020323-s13",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Drive/Core.lua",
+   "idea": "stack of 20261214-143042-4 + 20261214-155346-64 + 20261214-161421-85: Keep DR.Class() cached across redraws and ticks, cache DR.Shards() between bag/cast/trade/loot/world events, and cache a known sum",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 481548.1 -> 477347.9, rider 366671.1 -> 363921.3)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 481548.1,
+     "variant": 477347.9
+    },
+    "calls_rider": {
+     "untouched": 366671.1,
+     "variant": 363921.3
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-15 02:08 UTC"
+  },
+  {
+   "id": "20261215-020323-s15",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Drive/Log.lua",
+   "idea": "stack of 20261214-143255-16 + 20261214-155314-57: Use Lua's `time()` via `now()` instead of `GetTime()` in `DR.LogTick()` and cache `GetServerTime()` in `serverNow()` for up to 60 seconds using a `tim",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 512240.5 -> 511969.5, rider 393649.7 -> 393401)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 511969.5
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 393401.0
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-15 02:08 UTC"
   }
  ],
  "goal": "desync",

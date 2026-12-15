@@ -1,0 +1,116 @@
+--- a/Wuber/Theme/Tokens.lua
++++ b/Wuber/Theme/Tokens.lua
+@@ -432,7 +432,11 @@
+ 	if type(size) == "string" and not weight then weight = T.WEIGHT[size] end
+ 	-- remembered for fitting: the size asked for (base) and the size drawn now
+ 	if type(fs) == "table" then
+-		fs.wuberPx, fs.wuberWeight = px, weight or "medium"
++		local w = weight or "medium"
++		if not fs.wuberFitting and (fs.wuberBase ~= px or fs.wuberWeight ~= w) then
++			fs.wuberWidth = nil
++		end
++		fs.wuberPx, fs.wuberWeight = px, w
+ 		if not fs.wuberFitting then fs.wuberBase = px end
+ 		T.allText[fs] = true
+ 	end
+@@ -705,8 +709,6 @@
+ function Box.fit(fs, box)
+ 	local f = box.frame
+ 	Box.pad(fs, box)
+-	local text = fs.wuberText or ""
+-	local need = T.FitWidth(fs, text)
+ 	-- not placed yet (a call site sets its points after it is made): sized once it is, a moment later
+ 	if not box.free and (tonumber(Try(f, "GetNumPoints")) or 0) == 0 then
+ 		-- (a few asks only: a frame never placed must not ask every frame; it is fitted when shown, or at its next SetText)
+@@ -731,16 +733,26 @@
+ 	fs.wuberBoxAsks = nil
+ 	local frozen = Box.frozen(box)
+ 	local width = tonumber((Try(f, "GetWidth"))) or box.min
+-	local raw = need / T.FIT.margin
++	local need
+ 	if not frozen and not Box.pinned(f, "LEFT", "RIGHT") then
+ 		-- step 1: words that fit the width they were given (by the game's measure and Inter's) keep it; else the margin
+-		width = raw <= box.min - box.pad and box.min or math.max(box.min, math.min(math.ceil(need + box.pad), Box.max(box)))
++		if box.keep then
++			width = box.min
++		else
++			need = T.FitWidth(fs, fs.wuberText or "")
++			local raw = need / T.FIT.margin
++			width = raw <= box.min - box.pad and box.min or math.max(box.min, math.min(math.ceil(need + box.pad), Box.max(box)))
++		end
+ 		Box.size(box, "SetWidth", width)
+ 	end
+ 	fs.wuberBoxRoom = math.max(1, width - box.pad)
+ 	-- a label that keeps its own room (a pill's) follows the box; any other reads its anchors, as always
+ 	if fs.wuberRoom then fs.wuberRoom = fs.wuberBoxRoom end
+-	local two = box.lines >= 2 and raw > fs.wuberBoxRoom
++	local two = false
++	if box.lines >= 2 then
++		need = need or T.FitWidth(fs, fs.wuberText or "")
++		two = need / T.FIT.margin > fs.wuberBoxRoom
++	end
+ 	if two then fs.wuberLines = math.max(tonumber(fs.wuberLines) or 1, box.lines) end
+ 	if box.tall and not frozen and not Box.pinned(f, "TOP", "BOTTOM") then
+ 		Box.size(box, "SetHeight", two and (box.minH + T.DrawnSize(fs.wuberBase) + T.Spacing(fs.wuberBase)) or box.minH)
+@@ -769,9 +781,11 @@
+ 	local text = fs.wuberText or ""
+ 	local game = Try(fs, "IsTruncated")
+ 	local room = fs.wuberBoxRoom
+-	local need = text ~= "" and T.FitWidth(fs, text) or 0
+-	local bad = game == true
+-	if game == nil and room then bad = need > room * ((fs.wuberWrapped and 2) or 1) end
++	local bad, need = game == true, 0
++	if bad or (game == nil and room) then
++		need = text ~= "" and T.FitWidth(fs, text) or 0
++		if game == nil then bad = need > room * ((fs.wuberWrapped and 2) or 1) end
++	end
+ 	local e, list = fs.wuberFail, T.fitFails
+ 	if bad then
+ 		if not e then
+@@ -1091,11 +1105,19 @@
+ 	fs:SetJustifyH(justify or "LEFT")
+ 	Try(fs, "SetJustifyV", "MIDDLE")
+ 	Try(fs, "SetWordWrap", false)
+-	local setText, setWidth, setWrap, setMax = fs.SetText, fs.SetWidth, fs.SetWordWrap, fs.SetMaxLines
++	local setText, setWidth, setWrap, setMax, setSize = fs.SetText, fs.SetWidth, fs.SetWordWrap, fs.SetMaxLines, fs.SetSize
++	if type(setSize) == "function" then
++		fs.SetSize = function(self, w, h, ...)
++			self.wuberWidth = nil
++			return setSize(self, w, h, ...)
++		end
++	end
+ 	if type(setMax) == "function" then
+ 		-- (2.4 fix round 3) T.Fit knows the lines a label may take
+ 		fs.SetMaxLines = function(self, n, ...)
+-			self.wuberMaxLines = tonumber(n)
++			local m = tonumber(n)
++			if self.wuberMaxLines ~= m then self.wuberWidth = nil end
++			self.wuberMaxLines = m
+ 			return setMax(self, n, ...)
+ 		end
+ 	end
+@@ -1110,16 +1132,18 @@
+ 	end
+ 	if type(setText) == "function" and type(setWidth) == "function" then
+ 		fs.SetText = function(self, text)
++			local t = text ~= nil and tostring(text) or ""
++			if t == self.wuberText then return end
+ 			setText(self, text)
+-			local t = text ~= nil and tostring(text) or ""
+-			if t ~= self.wuberText then
+-				self.wuberText = t
+-				T.Fit(self)
+-			end
++			self.wuberText = t
++			T.Fit(self)
+ 		end
+ 		fs.SetWidth = function(self, w)
++			local n = tonumber(w)
++			if n ~= nil and n == self.wuberRoom and n == self.wuberWidth then return end
+ 			setWidth(self, w)
+-			self.wuberRoom = tonumber(w)
++			self.wuberRoom = n
++			self.wuberWidth = n
+ 			T.Fit(self)
+ 		end
+ 	end

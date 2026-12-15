@@ -1,0 +1,141 @@
+--- a/Wuber/Drive/Core.lua
++++ b/Wuber/Drive/Core.lua
+@@ -424,17 +424,16 @@
+ ---------------------------------------------------------------------------
+ 
+ local classReady, classCache, classFn, classKey, classSecretFn = false, nil, nil, nil, nil
++local shardCache, shardFn, shardKey, shardSecretFn
+ 
+ local dirty = false
+ function DR.Changed()
+-	classCache = nil
+ 	if dirty then return end
+ 	dirty = true
+ 	W.After(0.05, function()
+ 		dirty = false
+-		classReady, classCache = true, nil
++		classReady = true
+ 		W.Fire("DRIVE")
+-		classCache = nil
+ 	end)
+ end
+ 
+@@ -800,9 +799,24 @@
+ 	end
+ 	local count = (C_Item and C_Item.GetItemCount) or rawget(_G, "GetItemCount")
+ 	if type(count) ~= "function" then return nil end
++	if classReady and shardCache ~= nil and count == shardFn and W.myKey == shardKey and issecretvalue == shardSecretFn then
++		return shardCache
++	end
+ 	local ok, n = pcall(count, DR.SHARD_ITEM)
+-	return ok and num(n) or nil
+-end
++	local res = ok and num(n) or nil
++	if classReady and res ~= nil then
++		shardCache, shardFn, shardKey, shardSecretFn = res, count, W.myKey, issecretvalue
++	end
++	return res
++end
++
++local function clearShards() shardCache = nil end
++W.On("BAG_UPDATE", clearShards)
++W.On("BAG_UPDATE_DELAYED", clearShards)
++W.On("UNIT_SPELLCAST_SUCCEEDED", clearShards)
++W.On("PLAYER_ENTERING_WORLD", clearShards)
++W.On("TRADE_CLOSED", clearShards)
++W.On("LOOT_CLOSED", clearShards)
+ 
+ local function knownSpell(name)
+ 	if type(name) ~= "string" or name == "" then return false end
+@@ -823,6 +837,7 @@
+ -- a third value, true: "not sure yet", and the callers say nothing about it.
+ local BOOK_WAIT, BOOK_PROBE = 10, 686 -- (686: Shadow Bolt, a Warlock's first spell)
+ local loginAt, bookSig
++local ritName, ritOpt, ritSpell, ritInfoFn, ritGetNameFn, ritSecretFn, ritKey
+ 
+ local function bookReadable()
+ 	local known = rawget(_G, "IsPlayerSpell") or rawget(_G, "IsSpellKnown")
+@@ -838,26 +853,44 @@
+ -- The summoning spell's name for /cast, whether this Warlock knows it, and (when not) whether
+ -- that "no" is too early to trust.
+ function DR.Ritual()
++	local o = DR.opts()
++	local custom = type(o.ritual) == "string" and o.ritual or ""
++	local cs = C_Spell
++	local infoFn = cs and cs.GetSpellInfo
++	local getName = cs and cs.GetSpellName
++	if classReady and ritName ~= nil and custom == ritOpt and cs == ritSpell and infoFn == ritInfoFn and getName == ritGetNameFn and issecretvalue == ritSecretFn and W.myKey == ritKey then
++		return ritName, true
++	end
++	local found
++	if custom ~= "" and knownSpell(custom) then
++		found = custom
++	elseif knownSpell(DR.RITUAL_NAME) then
++		found = DR.RITUAL_NAME
++	end
+ 	local byId
+-	local getName = C_Spell and C_Spell.GetSpellName
+-	if type(getName) == "function" then
+-		local ok, n = pcall(getName, DR.RITUAL_ID)
+-		byId = ok and str(n) or nil
+-	end
+-	local o = DR.opts()
+-	local names = { type(o.ritual) == "string" and o.ritual or "", DR.RITUAL_NAME, byId or "" }
+-	for _, n in ipairs(names) do
+-		if knownSpell(n) then return n, true end
++	if not found then
++		if type(getName) == "function" then
++			local ok, n = pcall(getName, DR.RITUAL_ID)
++			byId = ok and str(n) or nil
++		end
++		if byId and byId ~= "" and knownSpell(byId) then found = byId end
++	end
++	if found then
++		if classReady then
++			ritName, ritOpt, ritSpell, ritInfoFn, ritGetNameFn, ritSecretFn, ritKey = found, custom, cs, infoFn, getName, issecretvalue, W.myKey
++		end
++		return found, true
+ 	end
+ 	local doubt = bookDoubt() or nil
+-	for _, n in ipairs(names) do
+-		if n ~= "" then return n, false, doubt end
+-	end
++	if custom ~= "" then return custom, false, doubt end
++	if type(DR.RITUAL_NAME) == "string" and DR.RITUAL_NAME ~= "" then return DR.RITUAL_NAME, false, doubt end
++	if byId and byId ~= "" then return byId, false, doubt end
+ 	return DR.RITUAL_NAME, false, doubt
+ end
+ 
+ -- Ask again (2 s, 5 s, the end of the window, and SPELLS_CHANGED); screens refresh only when the answer changed.
+ local function askBookAgain()
++	ritName = nil
+ 	local _, known, doubt = DR.Ritual()
+ 	local sig = known and "yes" or (doubt and "wait" or "no")
+ 	if sig ~= bookSig then
+@@ -870,6 +903,7 @@
+ 
+ W.OnLogin(function()
+ 	loginAt = GetTime()
++	ritName = nil
+ 	local _, known, doubt = DR.Ritual()
+ 	bookSig = known and "yes" or (doubt and "wait" or "no")
+ 	for _, s in ipairs({ 2, 5, BOOK_WAIT + 0.1 }) do W.After(s, askBookAgain) end
+@@ -1457,6 +1491,7 @@
+ 
+ W.OnLogin(function()
+ 	classReady, classCache, classFn, classKey, classSecretFn = false, nil, nil, nil, nil
++	shardCache, shardFn, shardKey, shardSecretFn, ritName = nil, nil, nil, nil, nil
+ 	DR.InitDB()
+ 	rrLock = rrDriving()
+ 	DR.char()
+@@ -1470,9 +1505,8 @@
+ 	if DR.SyncRoster then DR.SyncRoster() end
+ 	if W.InGroup() and DR.Hello then DR.Hello(true) end
+ 	W.Every(1, function()
+-		classReady, classCache = true, nil
++		classReady = true
+ 		if DR.Tick then DR.Tick() end
+-		classCache = nil
+ 	end)
+ 	DR.Changed()
+ end)

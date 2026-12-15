@@ -1,0 +1,62 @@
+--- a/Wuber/UI/Window.lua
++++ b/Wuber/UI/Window.lua
+@@ -346,17 +346,31 @@
+ -- the round "back" chevrons of the pushed pages (UI.HeadPush's frames): Button children flagged wuberBackArrow (T.RoundButton with the "back" glyph), looked
+ -- for down to four levels (each page makes its own; none has a name to look up)
+ local function backButtons(list)
+-	local function walk(f, depth)
++	local function walk(f, depth, out)
+ 		if type(f) ~= "table" or type(f.GetChildren) ~= "function" then return end
+ 		for _, c in ipairs({ f:GetChildren() }) do
+ 			if type(c) == "table" and rawget(c, "wuberBackArrow") and type(c.SetFrameStrata) == "function" then
+-				list[#list + 1] = c
++				out[#out + 1] = c
+ 			elseif depth < 4 then
+-				walk(c, depth + 1)
++				walk(c, depth + 1, out)
+ 			end
+ 		end
+ 	end
+-	for i = 1, #pushed do walk(pushed[i], 1) end
++	for i = 1, #pushed do
++		local entry = pushed[i]
++		local backs = entry.backs
++		if not backs then
++			local found = {}
++			walk(entry.frame, 1, found)
++			if #found > 0 then
++				entry.backs = found
++				backs = found
++			end
++		end
++		if backs then
++			for j = 1, #backs do list[#list + 1] = backs[j] end
++		end
++	end
+ 	return list
+ end
+ 
+@@ -471,11 +485,21 @@
+ -- it is visible (Settings and Help count by themselves: ui.settingsOpen). No argument: looks again (a pushed
+ -- page came or went) and says whether any is up.
+ function UI.HeadPush(frame)
+-	if type(frame) == "table" and type(frame.IsVisible) == "function" then pushed[#pushed + 1] = frame end
++	if type(frame) == "table" and type(frame.IsVisible) == "function" then
++		local entry
++		for i = 1, #pushed do
++			if pushed[i].frame == frame then entry = pushed[i] break end
++		end
++		if entry then
++			entry.backs = nil
++		else
++			pushed[#pushed + 1] = { frame = frame }
++		end
++	end
+ 	local any = ui.settingsOpen == true
+ 	if not any then
+ 		for i = 1, #pushed do
+-			if pushed[i]:IsVisible() then any = true break end
++			if pushed[i].frame:IsVisible() then any = true break end
+ 		end
+ 	end
+ 	UI.HeadHit()
