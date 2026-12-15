@@ -1,0 +1,229 @@
+--- a/Wuber/Theme/Forms.lua
++++ b/Wuber/Theme/Forms.lua
+@@ -329,7 +329,7 @@
+ 	local holder = CreateFrame("Frame", nil, view)
+ 	holder:SetAllPoints(view)
+ 	local fd = { view = view, holder = holder, colour = opts.colour or "black", size = opts.size or 24,
+-		content = opts.content, source = opts.source, lift = tonumber(opts.lift) or 40, wait = 0 }
++		content = opts.content, source = opts.source, lift = tonumber(opts.lift) or 40, wait = 0, topShown = false, botShown = false }
+ 	fd.top, fd.bottom = fadeTex(holder, true), fadeTex(holder, false)
+ 	if opts.bar ~= false then
+ 		fd.track = barTex(holder, "white", 0.08)
+@@ -371,25 +371,27 @@
+ 		if self.source then self.fOff, self.fMax = above, above + below end
+ 		paintBar(self, above, below, h)
+ 		local size = math.max(4, math.min(self.size, math.floor(h / 4)))
+-		self.top:SetHeight(size)
+-		self.bottom:SetHeight(size)
+-		self.top:SetShown(above > 1)
+-		self.bottom:SetShown(below > 1)
++		if self.fadeSize ~= size then self.fadeSize = size self.top:SetHeight(size) self.bottom:SetHeight(size) end
++		local showTop, showBot = above > 1, below > 1
++		if self.topShown ~= showTop then self.topShown = showTop self.top:SetShown(showTop) end
++		if self.botShown ~= showBot then self.botShown = showBot self.bottom:SetShown(showBot) end
+ 	end
+ 	fd:SetColour(fd.colour)
+ 	if type(T.OnTheme) == "function" then
+ 		T.OnTheme(fd, function(self) self:SetColour(self.colour) end)
+ 	end
+-	holder:SetScript("OnUpdate", function(_, elapsed)
+-		fd.wait = fd.wait - (tonumber(elapsed) or 0)
+-		if fd.wait > 0 then
+-			-- the bar follows the smooth scroll every frame (the fades 5 times a second)
+-			if fd.thumb then pcall(fd.Follow, fd) end
+-			return
+-		end
+-		fd.wait = 0.2
+-		pcall(fd.Update, fd)
+-	end)
++	if opts.poll ~= false then
++		holder:SetScript("OnUpdate", function(_, elapsed)
++			fd.wait = fd.wait - (tonumber(elapsed) or 0)
++			if fd.wait > 0 then
++				-- the bar follows the smooth scroll every frame (the fades 5 times a second)
++				if fd.thumb then pcall(fd.Follow, fd) end
++				return
++			end
++			fd.wait = 0.2
++			pcall(fd.Update, fd)
++		end)
++	end
+ 	view.edgeFade = fd
+ 	return fd
+ end
+@@ -564,25 +566,29 @@
+ 	s.content = c
+ 	s.offset, s.target, s.max = 0, 0, 0
+ 	local fd = T.EdgeFade(clip, { colour = opts and opts.colour, size = opts and opts.size, lift = opts and opts.lift, content = c,
+-		source = snapOn and function() return s.offset, s.max end or nil })
++		source = snapOn and function() return s.offset, s.max end or nil, poll = false })
+ 	s.edgeFade = fd -- (a snap list: the fade is also on s.clip, the frame that clips)
+-	local rows, stops, maxStop, spare
++	local rows, stops, maxStop, spare, snapView
++	local placed, fdDirty = 0, true
+ 	local function fullH() return tonumber(Try(s, "GetHeight")) or 0 end
+ 	-- the clip's bottom edge: spare px above the view's own bottom (0: the whole view)
+ 	local function setSpare(n)
+ 		n = (n and n > 0.5) and n or 0
+ 		if n == spare then return end
+-		spare = n
++		spare, fdDirty = n, true
+ 		clip:ClearAllPoints()
+ 		clip:SetPoint("TOPLEFT", s, "TOPLEFT", 0, 0)
+ 		clip:SetPoint("BOTTOMRIGHT", s, "BOTTOMRIGHT", 0, n)
+ 	end
+-	local function place(y)
++	local function place(y, quiet)
+ 		s.offset = y
+-		c:ClearAllPoints()
+-		c:SetPoint("TOPLEFT", s, "TOPLEFT", 0, y)
+-		c:SetPoint("RIGHT", s, "RIGHT", 0, 0)
+-		pcall(fd.Update, fd)
++		if placed ~= y then
++			c:ClearAllPoints()
++			c:SetPoint("TOPLEFT", s, "TOPLEFT", 0, y)
++			c:SetPoint("RIGHT", s, "RIGHT", 0, 0)
++			placed = y
++		end
++		if not quiet then pcall(fd.Update, fd) end
+ 	end
+ 	-- the stops: where the page may rest (the top of a row; 0 for the first), and the last one worth reaching (from there the
+ 	-- last row is whole)
+@@ -616,21 +622,22 @@
+ 		end
+ 		return h
+ 	end
+-	local function fitView(y)
+-		local full = fullH()
++	local function fitView(y, full)
++		full = full or fullH()
+ 		local h = heightAt(y, full)
+ 		setSpare(h and (full - h) or 0)
+ 	end
+ 	function s.Resnap(self)
+ 		if not (snapOn and rows and #rows > 0) then return end
+ 		local full = fullH()
+-		if full <= 1 then return end
++		if full <= 1 then fdDirty = true return end
++		snapView = full
+ 		build(full)
+ 		local old = self.target
+ 		local y = stops[stopIndex(old)]
+ 		self.target = y
+-		if math.abs(self.offset - old) < 0.5 then place(y) end
+-		fitView(y)
++		if math.abs(self.offset - old) < 0.5 then place(y, true) end
++		fitView(y, full)
+ 		pcall(fd.Update, fd)
+ 	end
+ 	function s.SetRows(self, list)
+@@ -640,7 +647,7 @@
+ 		if rows then
+ 			self:Resnap()
+ 		elseif was then
+-			stops, maxStop = nil, nil
++			stops, maxStop, snapView = nil, nil, nil
+ 			setSpare(0)
+ 			local view = fullH()
+ 			self.max = math.max(0, (tonumber(Try(c, "GetHeight")) or 0) - view)
+@@ -670,9 +677,9 @@
+ 		h = math.max(1, tonumber(h) or 1)
+ 		c:SetHeight(h)
+ 		local view = fullH()
+-		if view <= 0 then view = tonumber(Try(self, "GetHeight")) or h end
++		if view <= 0 then view, fdDirty = h, true end
+ 		if rows then
+-			self:Resnap()
++			if view ~= snapView then self:Resnap() end
+ 			return
+ 		end
+ 		self.max = math.max(0, h - view)
+@@ -682,13 +689,13 @@
+ 	function s.Refit(self)
+ 		if rows then self:Resnap() return end
+ 		local view = fullH()
+-		if view <= 1 then return end
++		if view <= 1 then fdDirty = true return end
+ 		local h = tonumber(Try(c, "GetHeight")) or 0
+ 		self.max = math.max(0, h - view)
+ 		if self.target > self.max then
+ 			self:ScrollTo(self.max, true)
+ 		elseif self.offset > self.max then
+-			place(self.max)
++			place(self.max, true)
+ 		end
+ 		pcall(fd.Update, fd)
+ 	end
+@@ -720,8 +727,10 @@
+ 	-- (#839) a list refits when its size changes or it is shown again, never by asking for its height every frame
+ 	s:SetScript("OnSizeChanged", function(self) self:Refit() end)
+ 	s:SetScript("OnShow", function(self) self:Refit() end)
++	s:SetScript("OnHide", function() fdDirty = true end)
+ 	s:SetScript("OnUpdate", function(self, elapsed)
+-		if self.offset == self.target then return end
++		if self.offset == self.target then if fdDirty then fdDirty = false pcall(fd.Update, fd) end return end
++		fdDirty = false
+ 		local k = math.min(1, (tonumber(elapsed) or 0) * 14)
+ 		local y = self.offset + (self.target - self.offset) * k
+ 		if math.abs(y - self.target) < 0.5 then y = self.target end
+@@ -1615,23 +1624,50 @@
+ 	end
+ 	f.label = T.Text(f, opts.size or "sub", litText(fill0, opts.text or "white"), "LEFT", opts.weight or "medium")
+ 	f.label:SetPoint("LEFT", f, "LEFT", lead, 0)
+-	f.lead, f.pad, f.minW = lead, pad, opts.min or 0
++	f.lead, f.pad, f.minW, f.tagW = lead, pad, opts.min or 0, 60
+ 	f.fillColour, f.textColour, f.iconColour = fill0, opts.text or "white", opts.iconColour or opts.text or "white"
++	f.fillR, f.fillG, f.fillB, f.fillA = T.RGB(fill0)
++	f.tcR, f.tcG, f.tcB, f.tcA = T.RGB(litText(fill0, f.textColour))
++	if f.icon then f.icR, f.icG, f.icB, f.icA = T.RGB(litText(fill0, f.iconColour)) end
++	if type(T.OnTheme) == "function" then T.OnTheme(f, function(self) self.fillR, self.tcR, self.icR = nil, nil, nil end) end
+ 	function f.SetTag(self, t, fill, tc)
+ 		t = t or ""
+-		if fill then self.fillColour = fill self.fill:SetColor(fill) end
++		if fill then
++			local fr, fg, fb, fa = T.RGB(fill)
++			if fill ~= self.fillColour or fr ~= self.fillR or fg ~= self.fillG or fb ~= self.fillB or fa ~= self.fillA then
++				self.fillColour, self.fillR, self.fillG, self.fillB, self.fillA = fill, fr, fg, fb, fa
++				self.fill:SetColor(fill)
++			end
++		end
+ 		if tc then self.textColour = tc end
+ 		if fill or tc then
+-			self.label:SetTextColor(T.RGB(litText(self.fillColour, self.textColour)))
+-			if self.icon then self.icon:SetVertexColor(T.RGB(litText(self.fillColour, self.iconColour))) end
+-		end
+-		if self.label.wuberText ~= t then self.label:SetText(t) end -- (the same words are not set again)
+-		local tw = T.TextWidth(self.label, t)
+-		if not tw or tw <= 0 then tw = #t * 6 end
+-		self:SetWidth(math.max(self.minW, math.floor(self.lead + tw + self.pad + 0.5)))
++			local tr, tg, tb, ta = T.RGB(litText(self.fillColour, self.textColour))
++			if tr ~= self.tcR or tg ~= self.tcG or tb ~= self.tcB or ta ~= self.tcA then
++				self.tcR, self.tcG, self.tcB, self.tcA = tr, tg, tb, ta
++				self.label:SetTextColor(tr, tg, tb, ta)
++			end
++			if self.icon then
++				local ir, ig, ib, ia = T.RGB(litText(self.fillColour, self.iconColour))
++				if ir ~= self.icR or ig ~= self.icG or ib ~= self.icB or ia ~= self.icA then
++					self.icR, self.icG, self.icB, self.icA = ir, ig, ib, ia
++					self.icon:SetVertexColor(ir, ig, ib, ia)
++				end
++			end
++		end
++		local epoch = T.textEpoch or 0
++		if self.label.wuberText ~= t or self.tagText ~= t or self.tagEpoch ~= epoch then
++			if self.label.wuberText ~= t then self.label:SetText(t) end -- (the same words are not set again)
++			local tw = T.TextWidth(self.label, t)
++			if not tw or tw <= 0 then tw = #t * 6 end
++			local w = math.max(self.minW, math.floor(self.lead + tw + self.pad + 0.5))
++			self.tagText, self.tagEpoch = t, epoch
++			if w ~= self.tagW then self.tagW = w self:SetWidth(w) end
++		end
+ 	end
+ 	function f.SetChosen(self, on)
+-		self:SetTag(self.label:GetText(), on and "accent" or "card", on and "ink" or "muted")
++		local txt = self.label.wuberText
++		if txt == nil then txt = self.label:GetText() end
++		self:SetTag(txt, on and "accent" or "card", on and "ink" or "muted")
+ 	end
+ 	f:SetTag(text)
+ 	return f

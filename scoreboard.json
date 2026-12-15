@@ -10269,6 +10269,52 @@
     }
    },
    "when": "2026-12-15 05:41 UTC"
+  },
+  {
+   "id": "20261215-020323-s8-r3",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Map/Map.lua",
+   "idea": "repair of 20261215-020323-s8: Create CornerButton before the early return and before HoverTag in UpdateHover so widget creation count and order match the untouched code while keeping all per-tick call",
+   "result": "promising",
+   "why": "calls_driver 512240.5 -> 506839.6 a minute; calls_rider 393649.7 -> 388247.6 a minute",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 506839.6
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 388247.6
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-15 06:35 UTC"
+  },
+  {
+   "id": "20261215-020323-s11-r2",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Theme/Forms.lua",
+   "idea": "repair of 20261215-020323-s11: Keep EdgeFade polling disabled on T.Scroll while running a one-shot fd:Update on the first visible OnUpdate (and after hide, clip-spare changes, or zero-height layout) s",
+   "result": "reject",
+   "why": "screens Hide calls rose from 6886 to 6911; screens SetText calls rose from 24206 to 24302; screens Show calls rose from 22935 to 23025",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 506947.5
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 389754.6
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-15 06:35 UTC"
   }
  ],
  "goal": "desync",
