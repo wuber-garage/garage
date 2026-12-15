@@ -1,0 +1,7 @@
+{
+ "id": "20261215-020323-s12",
+ "goal": "calls-and-messages",
+ "file": "Wuber/FX/Effects.lua",
+ "idea": "stack of 20261214-143032-9 + 20261212-194723-58 + 20261212-220201-90: Track crown glow alpha, glint/mote shown state, and glint offset in `crownExtra`, and drop redundant `ClearAllPoints()` calls befo",
+ "added_so_far": 0
+}
