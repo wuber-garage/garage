@@ -1,0 +1,7 @@
+{
+ "id": "20261215-020323-s10",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Rows.lua",
+ "idea": "stack of 20261212-205612-74 + 20261214-150519-17 + 20261210-073349-72: Cache the last RGBA/alpha values on row widgets to skip redundant SetTextColor, SetVertexColor, and SetAlpha calls, and pre-check",
+ "added_so_far": 0
+}
