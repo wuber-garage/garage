@@ -1,0 +1,7 @@
+{
+ "id": "20261215-020323-s13",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Drive/Core.lua",
+ "idea": "stack of 20261214-143042-4 + 20261214-155346-64 + 20261214-161421-85: Keep DR.Class() cached across redraws and ticks, cache DR.Shards() between bag/cast/trade/loot/world events, and cache a known sum",
+ "added_so_far": 0
+}
