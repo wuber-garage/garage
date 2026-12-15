@@ -1,0 +1,7 @@
+{
+ "id": "20261215-020323-s11-r2",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Theme/Forms.lua",
+ "idea": "repair of 20261215-020323-s11: Keep EdgeFade polling disabled on T.Scroll while running a one-shot fd:Update on the first visible OnUpdate (and after hide, clip-spare changes, or zero-height layout) s",
+ "added_so_far": 0
+}
