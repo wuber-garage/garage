@@ -1,0 +1,65 @@
+--- a/Wuber/Core/Runtime.lua
++++ b/Wuber/Core/Runtime.lua
+@@ -264,21 +264,57 @@
+ 	return n:match("^(%S+) ") or n
+ end
+ 
++-- Fixed 45-entry set of roster/player unit tokens; unitNameCache holds at most 45 entries (only these keys).
++local CACHEABLE_UNIT = { player = true }
++for i = 1, 4 do CACHEABLE_UNIT["party" .. i] = true end
++for i = 1, 40 do CACHEABLE_UNIT["raid" .. i] = true end
++local unitNameCache, unitNameFn, unitNameSep = {}, nil, nil
++local function clearUnitNames()
++	for k in pairs(unitNameCache) do unitNameCache[k] = nil end
++end
++W.On("GROUP_ROSTER_UPDATE", clearUnitNames)
++W.On("GROUP_JOINED", clearUnitNames)
++W.On("GROUP_LEFT", clearUnitNames)
++W.On("PLAYER_ENTERING_WORLD", clearUnitNames)
++W.On("PLAYER_LOGIN", clearUnitNames)
++W.On("UNIT_NAME_UPDATE", function(unit)
++	unit = W.Str(unit)
++	if unit then unitNameCache[unit] = nil else clearUnitNames() end
++end)
++
+ -- A unit's full name. Forever: the player's own UnitName carries both parts in its first
+ -- return; every other unit returns first name and surname separately.
+ function W.UnitName(unit)
+ 	if type(UnitName) ~= "function" or not unit then return nil end
++	local cacheable, sep = W.loggedIn and CACHEABLE_UNIT[unit], nil
++	if cacheable then
++		sep = W.Sep()
++		if UnitName ~= unitNameFn or sep ~= unitNameSep then
++			clearUnitNames()
++			unitNameFn, unitNameSep = UnitName, sep
++		end
++		local cached = unitNameCache[unit]
++		if cached ~= nil then return cached or nil end
++	end
+ 	local strUnit = cacheDepth > 0 and type(unit) == "string"
+ 	if strUnit and unitCache[unit] ~= nil then return unitCache[unit] or nil end
+-	local ok, first, surname = pcall(UnitName, unit)
++	local ok, rawFirst, surname = pcall(UnitName, unit)
+ 	local res
+ 	if ok then
+-		first, surname = W.Str(first), W.Str(surname)
+-		if first and first ~= UNKNOWNOBJECT and first ~= UNKNOWN and first ~= "Unknown" then
+-			res = surname and (first .. W.Sep() .. surname) or first
++		if rawFirst == nil then
++			if cacheable and unit ~= "player" then unitNameCache[unit] = false end
++		else
++			local first = W.Str(rawFirst)
++			surname = W.Str(surname)
++			if first and first ~= UNKNOWNOBJECT and first ~= UNKNOWN and first ~= "Unknown" then
++				res = surname and (first .. (sep or W.Sep()) .. surname) or first
++				if cacheable then unitNameCache[unit] = res end
++			end
+ 		end
+ 	end
+-	if strUnit and unitCacheN < UNIT_CACHE_MAX then unitCache[unit], unitCacheN = res or false, unitCacheN + 1 end
++	if strUnit and (not cacheable or unitNameCache[unit] == nil) and unitCacheN < UNIT_CACHE_MAX then
++		unitCache[unit], unitCacheN = res or false, unitCacheN + 1
++	end
+ 	return res
+ end
+ 
