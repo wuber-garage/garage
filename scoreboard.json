@@ -10190,6 +10190,62 @@
     }
    },
    "when": "2026-12-15 04:36 UTC"
+  },
+  {
+   "id": "20261215-043811-s2",
+   "goal": "calls-and-messages",
+   "file": "Wuber/FX/Effects.lua",
+   "idea": "stack of 20261212-220930-93 + 20261212-231657-105 + 20261214-155307-50: Track the shared driver frame's shown state in `driverShown` so `driverOn` skips redundant `driver:Show()` and `driver:Hide()` c",
+   "result": "reject",
+   "why": "this change was tried before",
+   "scores": {},
+   "when": "2026-12-15 04:38 UTC"
+  },
+  {
+   "id": "20261210-123730-96-r3",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Core/Runtime.lua",
+   "idea": "repair of 20261210-123730-96: Keep W.InCombat() per-dispatch cached (avoiding stale combat state when combat changes without PLAYER_REGEN_DISABLED) while keeping W.InGroup() cached across dispatches a",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 512240.5 -> 508359.1, rider 393649.7 -> 391251.9)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 508359.1
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 391251.9
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-15 04:52 UTC"
+  },
+  {
+   "id": "20261215-020323-s8-r2",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Map/Map.lua",
+   "idea": "repair of 20261215-020323-s8: Create the corner button at the start of `UpdateHover` (before the idle early return and before `HoverTag`) so the widget count and creation order match the untouched cod",
+   "result": "reject",
+   "why": "screens Hide calls rose from 6847 to 6878",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 506839.6
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 388247.6
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-15 04:52 UTC"
   }
  ],
  "goal": "desync",
