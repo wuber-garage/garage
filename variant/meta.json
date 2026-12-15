@@ -1,0 +1,7 @@
+{
+ "id": "20261215-020323-s7",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Theme/Tokens.lua",
+ "idea": "stack of 20261214-143042-1 + 20261214-161404-81 + 20261214-150701-21: Skip redundant SetWidth, SetText, and T.Fit calls in T.Text wrappers and skip unnecessary T.FitWidth probe calls in Box.fit and Bo",
+ "added_so_far": 0
+}
