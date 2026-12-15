@@ -1,0 +1,7 @@
+{
+ "id": "20261215-020323-s8-r2",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Map/Map.lua",
+ "idea": "repair of 20261215-020323-s8: Create the corner button at the start of `UpdateHover` (before the idle early return and before `HoverTag`) so the widget count and creation order match the untouched cod",
+ "added_so_far": 0
+}
