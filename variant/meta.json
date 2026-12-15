@@ -1,0 +1,7 @@
+{
+ "id": "20261215-020323-s11",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Theme/Forms.lua",
+ "idea": "stack of 20261214-143116-8 + 20261214-160748-69 + 20261214-150738-28: Skip redundant `EdgeFade` polling and fade setters, `T.Scroll` resnapping/re-anchoring/duplicate updates, and `T.Tag` colour/width",
+ "added_so_far": 0
+}
