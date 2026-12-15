@@ -1,0 +1,7 @@
+{
+ "id": "20261210-123730-96-r2",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Core/Runtime.lua",
+ "idea": "repair of 20261210-123730-96: Cache W.InGroup() across dispatches after login (invalidating on group, world, and login events, W.Try, or function replacement) while keeping W.InCombat() cached per-dis",
+ "added_so_far": 0
+}
