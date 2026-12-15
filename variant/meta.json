@@ -1,0 +1,7 @@
+{
+ "id": "20261215-030144-s2",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Window.lua",
+ "idea": "stack of 20261212-205707-73 + 20261212-213745-85: Defer `ui.win` rect reads and skip `UI.HeadRoom`/`top:GetWidth` calls when insets are zero in `UI.HeadHit`, stop `cutOff`'s ancestor walk at `ui.win`,",
+ "added_so_far": 0
+}
