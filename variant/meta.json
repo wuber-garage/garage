@@ -1,0 +1,7 @@
+{
+ "id": "20261215-020323-s8-r3",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Map/Map.lua",
+ "idea": "repair of 20261215-020323-s8: Create CornerButton before the early return and before HoverTag in UpdateHover so widget creation count and order match the untouched code while keeping all per-tick call",
+ "added_so_far": 0
+}
