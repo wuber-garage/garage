@@ -1,0 +1,7 @@
+{
+ "id": "20261215-030144-s3",
+ "goal": "calls-and-messages",
+ "file": "Wuber/FX/Effects.lua",
+ "idea": "stack of 20261212-230914-104 + 20261214-150608-29 + 20261212-221838-96: Omit redundant `ClearAllPoints` calls on crown glint, crown mote, and burst particle textures, cache the crown glint's `\"CENTER\"",
+ "added_so_far": 0
+}
