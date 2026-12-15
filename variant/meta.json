@@ -1,0 +1,7 @@
+{
+ "id": "20261215-020323-s8",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Map/Map.lua",
+ "idea": "stack of 20261214-143024-7 + 20261214-152023-47: Pass the already-read canvas, shown map ID, and stitched state through the map tick into `Layout`, `UpdateHover`, and `M.PlaceUnderCursor` while tracki",
+ "added_so_far": 0
+}
