@@ -1,0 +1,7 @@
+{
+ "id": "20261210-040919-25r-r3",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Core/Runtime.lua",
+ "idea": "repair of 20261210-040919-25r: Stop registering `UNIT_NAME_UPDATE` for the `W.UnitName` roster cache so no new game event is registered while keeping the `UnitName` call savings.",
+ "added_so_far": 0
+}
