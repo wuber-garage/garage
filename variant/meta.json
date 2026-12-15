@@ -1,0 +1,7 @@
+{
+ "id": "20261214-152159-33-r2",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Rows.lua",
+ "idea": "repair of 20261214-152159-33: Skip `r.right:SetText` whenever `roomRight` skips widening `r.right` (so `T.Fit` is never run against the narrowed width) and key chip/tag/passphrase caches on `T.poppins",
+ "added_so_far": 0
+}
