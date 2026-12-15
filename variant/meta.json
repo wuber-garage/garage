@@ -1,0 +1,7 @@
+{
+ "id": "20261210-123730-96-r3",
+ "goal": "calls-and-messages",
+ "file": "Wuber/Core/Runtime.lua",
+ "idea": "repair of 20261210-123730-96: Keep W.InCombat() per-dispatch cached (avoiding stale combat state when combat changes without PLAYER_REGEN_DISABLED) while keeping W.InGroup() cached across dispatches a",
+ "added_so_far": 0
+}
