@@ -10167,6 +10167,29 @@
     }
    },
    "when": "2026-12-15 03:57 UTC"
+  },
+  {
+   "id": "20261215-020323-s8",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Map/Map.lua",
+   "idea": "stack of 20261214-143024-7 + 20261214-152023-47: Pass the already-read canvas, shown map ID, and stitched state through the map tick into `Layout`, `UpdateHover`, and `M.PlaceUnderCursor` while tracki",
+   "result": "reject",
+   "why": "suite part 1: what players see differs",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 506839.6
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 388247.6
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-15 04:36 UTC"
   }
  ],
  "goal": "desync",
