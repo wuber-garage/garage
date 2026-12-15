@@ -1,0 +1,7 @@
+{
+ "id": "20261215-030144-s4",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/State.lua",
+ "idea": "stack of 20261214-155321-58 + 20261214-160412-78: Check cheap Lua state before calling `IsVisible`, `D.SheetOpen`, and `inCombat` in `D.AdvertTarget`, and defer `GetTime` calls via `now()` in `D.TenMo",
+ "added_so_far": 0
+}
