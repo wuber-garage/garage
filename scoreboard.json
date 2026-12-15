@@ -10111,6 +10111,62 @@
     }
    },
    "when": "2026-12-15 03:51 UTC"
+  },
+  {
+   "id": "20261210-040919-25r-r4",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Core/Runtime.lua",
+   "idea": "repair of 20261210-040919-25r: Cache W.UnitName results for player, party1..4, and raid1..40 after login and invalidate on already-registered roster/world/login events (without registering UNIT_NAME_U",
+   "result": "reject",
+   "why": "this change was tried before",
+   "scores": {},
+   "when": "2026-12-15 03:54 UTC"
+  },
+  {
+   "id": "20261210-123730-96-r2",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Core/Runtime.lua",
+   "idea": "repair of 20261210-123730-96: Cache W.InGroup() across dispatches after login (invalidating on group, world, and login events, W.Try, or function replacement) while keeping W.InCombat() cached per-dis",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 512240.5 -> 508359.1, rider 393649.7 -> 391251.9)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 508359.1
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 391251.9
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-15 03:57 UTC"
+  },
+  {
+   "id": "20261215-035418-s2",
+   "goal": "calls-and-messages",
+   "file": "Wuber/FX/Effects.lua",
+   "idea": "stack of 20261212-222653-98 + 20261212-235401-107 + 20261212-200900-64: Track the shared driver frame's shown state in `driverOn` to skip redundant `Show`/`Hide` calls, and cache the last applied alph",
+   "result": "reject",
+   "why": "no session's calls lower by 1% and message bytes not lower by 5% (driver 512240.5 -> 509957.5, rider 393649.7 -> 393649.7)",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 509957.5
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 393649.7
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-15 03:57 UTC"
   }
  ],
  "goal": "desync",

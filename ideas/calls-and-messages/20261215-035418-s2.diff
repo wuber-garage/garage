@@ -1,0 +1,70 @@
+--- a/Wuber/FX/Effects.lua
++++ b/Wuber/FX/Effects.lua
+@@ -339,6 +339,7 @@
+ ---------------------------------------------------------------------------
+ 
+ local driver
++local driverShown = false
+ local live, liveCount = {}, 0   -- flipbooks animating now
+ local waiting = {}               -- flipbooks that want to animate (over the cap): shown static
+ local playing = {}               -- screen effects running
+@@ -347,7 +348,10 @@
+ 
+ local function driverOn()
+ 	if not driver then return end
+-	if liveCount > 0 or next(playing) then driver:Show() else driver:Hide() end
++	local want = liveCount > 0 or next(playing) ~= nil
++	if want == driverShown then return end
++	if want then driver:Show() else driver:Hide() end
++	driverShown = want
+ end
+ 
+ local stepBook, applyFrame, updateEffect, releaseEffect, loadSprites
+@@ -650,6 +654,20 @@
+ -- Spots on the crown where a glint flashes (x, y as parts of the frame size)
+ local GLINTS = { { 0.18, 0.08 }, { -0.2, -0.18 }, { 0.05, 0.3 }, { 0.26, -0.2 }, { -0.08, 0.02 } }
+ 
++local function setAlphaCached(tex, a, eps)
++	local last = tex.wuberAlpha
++	if last ~= nil then
++		if a == last then return end
++		if eps then
++			local d = a - last
++			if d < 0 then d = -d end
++			if d < eps then return end
++		end
++	end
++	tex.wuberAlpha = a
++	tex:SetAlpha(a)
++end
++
+ local function crownExtra(book, t, steps)
+ 	local size = book.size or 32
+ 	local mode = FX.Mode()
+@@ -658,7 +676,7 @@
+ 	if book.glow then
+ 		local a = 0.42
+ 		if mode ~= "off" then a = 0.36 + 0.14 * sin(t * 2.1 + ph) end
+-		book.glow:SetAlpha(a)
++		setAlphaCached(book.glow, a, mode ~= "off" and 0.05 or nil)
+ 	end
+ 	-- a glint flashing on a gem every few seconds
+ 	if book.glint then
+@@ -675,7 +693,7 @@
+ 				book.glint:SetSize(s, s)
+ 				book.glint:ClearAllPoints()
+ 				book.glint:SetPoint("CENTER", book, "CENTER", spot[1] * size, spot[2] * size)
+-				book.glint:SetAlpha(k)
++				setAlphaCached(book.glint, k, 0.05)
+ 				book.glint:Show()
+ 			else
+ 				book.glint:Hide()
+@@ -694,7 +712,7 @@
+ 				m:SetPoint("CENTER", book, "CENTER", cos(a) * size * 0.56, -0.08 * size + depth * size * 0.12 + sin(t * 3 + i) * size * 0.05)
+ 				local s = size * (0.12 + 0.05 * depth)
+ 				m:SetSize(s, s)
+-				m:SetAlpha(0.35 + 0.45 * (depth + 1) / 2)
++				setAlphaCached(m, 0.35 + 0.45 * (depth + 1) / 2, 0.05)
+ 				m:Show()
+ 			end
+ 		end
