@@ -1,0 +1,7 @@
+{
+ "id": "20261215-020323-s9",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Window.lua",
+ "idea": "stack of 20261212-201000-61 + 20261214-155437-62 + 20261212-221042-91: Cache `IsShown()` on `ui.win` and the header buttons, skip `ui.win:GetWidth()` in `UI.HeadRoom` for fixed `where` modes, check `i",
+ "added_so_far": 0
+}
