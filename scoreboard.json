@@ -10315,6 +10315,29 @@
     }
    },
    "when": "2026-12-15 06:35 UTC"
+  },
+  {
+   "id": "20261215-020323-s8-r3",
+   "goal": "calls-and-messages",
+   "file": "Wuber/UI/Map/Map.lua",
+   "idea": "repair of 20261215-020323-s8: Create CornerButton before the early return and before HoverTag in UpdateHover so widget creation count and order match the untouched code while keeping all per-tick call",
+   "result": "reject",
+   "why": "suite part 32: what players see differs",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 506839.6
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 388247.6
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-15 06:55 UTC"
   }
  ],
  "goal": "desync",
