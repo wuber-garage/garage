@@ -1,0 +1,7 @@
+{
+ "id": "20261214-152159-33-r1",
+ "goal": "calls-and-messages",
+ "file": "Wuber/UI/Driver/Rows.lua",
+ "idea": "repair of 20261214-152159-33: Cache each row's layout signature in layRow (and skip redundant right-text SetWidth/SetText and chip SetChip/SetTag updates without calling SetText on an unwidened r.righ",
+ "added_so_far": 0
+}
