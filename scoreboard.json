@@ -10246,6 +10246,29 @@
     }
    },
    "when": "2026-12-15 04:52 UTC"
+  },
+  {
+   "id": "20261215-020323-s11",
+   "goal": "calls-and-messages",
+   "file": "Wuber/Theme/Forms.lua",
+   "idea": "stack of 20261214-143116-8 + 20261214-160748-69 + 20261214-150738-28: Skip redundant `EdgeFade` polling and fade setters, `T.Scroll` resnapping/re-anchoring/duplicate updates, and `T.Tag` colour/width",
+   "result": "reject",
+   "why": "suite part 1: what players see differs",
+   "scores": {
+    "calls_driver": {
+     "untouched": 512240.5,
+     "variant": 506946.3
+    },
+    "calls_rider": {
+     "untouched": 393649.7,
+     "variant": 389754.6
+    },
+    "msg_bytes": {
+     "untouched": 448.0,
+     "variant": 448.0
+    }
+   },
+   "when": "2026-12-15 05:41 UTC"
   }
  ],
  "goal": "desync",
